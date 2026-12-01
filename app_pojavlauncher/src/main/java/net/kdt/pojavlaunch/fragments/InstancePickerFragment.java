@@ -71,6 +71,35 @@ public class InstancePickerFragment extends Fragment {
                     Fragment parentFrag = getParentFragment();
                     if (parentFrag instanceof MainMenuFragment) {
                         ((MainMenuFragment) parentFrag).selectInstance(profileKey);
+                    } else {
+                        LauncherPreferences.DEFAULT_PREF.edit()
+                                .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, profileKey)
+                                .apply();
+                        try {
+                            LauncherProfiles.load();
+                            Map<String, MinecraftProfile> map = LauncherProfiles.mainProfileJson != null
+                                    ? LauncherProfiles.mainProfileJson.profiles : null;
+                            MinecraftProfile picked = map != null ? map.get(profileKey) : null;
+                            List<String> order = new ArrayList<>();
+                            for (Map.Entry<String, MinecraftProfile> e : LauncherProfiles.getOrderedEntries()) {
+                                if (e.getKey() != null && !e.getKey().isEmpty()) order.add(e.getKey());
+                            }
+                            order.remove(profileKey);
+                            if (picked != null && picked.favorite) {
+                                order.add(0, profileKey);
+                            } else {
+                                int favs = 0;
+                                if (map != null) {
+                                    for (String k : order) {
+                                        MinecraftProfile mp = map.get(k);
+                                        if (mp != null && mp.favorite) favs++;
+                                    }
+                                }
+                                order.add(Math.min(favs, order.size()), profileKey);
+                            }
+                            LauncherProfiles.applyProfileOrder(order);
+                        } catch (Throwable ignored) {}
+                        Tools.removeCurrentFragment(requireActivity());
                     }
                 },
                 () -> {
@@ -139,7 +168,7 @@ public class InstancePickerFragment extends Fragment {
                 mProfileAdapter.setViewExtra(h.itemView, extra);
                 h.itemView.setBackgroundResource(R.drawable.bg_zero_ripple_card);
                 if (h.itemView instanceof TextView) {
-                    ((TextView) h.itemView).setTextColor(0xFF00E5FF);
+                    ((TextView) h.itemView).setTextColor(0xFFA78BFA);
                 }
                 h.itemView.setOnClickListener(v -> mOnCreate.onCreate());
                 return;

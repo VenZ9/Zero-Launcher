@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zero Launcher left navigation rail surface with a subtle 1dp right divider. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#242933" />
+            <solid android:color="#0C0C0F" />
         </shape>
     </item>
-    <item android:right="1dp">
+    <item android:left="-2dp" android:top="-2dp" android:bottom="-2dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/zero_surface" />
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="1dp" android:color="#22222A" />
         </shape>
     </item>
 </layer-list>

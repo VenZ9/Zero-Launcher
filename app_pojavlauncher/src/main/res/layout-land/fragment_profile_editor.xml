@@ -2,7 +2,7 @@
 <!-- ═══════════════════════════════════════════════════════════════════
      PROFILE EDITOR — Zero Design System (landscape)
      Matte obsidian (#0E0F12), elevated surface cards (#14161A, 16dp),
-     electric cyan (#00E5FF) accents & ripples, Material3 TextInputLayout.
+     electric cyan (#7C3AED) accents & ripples, Material3 TextInputLayout.
      All legacy view IDs and types preserved.
      ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -141,7 +141,7 @@
             android:paddingHorizontal="20dp"
             android:text="@string/global_save"
             android:textAllCaps="true"
-            android:textColor="#000000"
+            android:textColor="#FFFFFF"
             android:textSize="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -231,7 +231,7 @@
                             android:background="@drawable/pe_zero_chip_accent"
                             android:gravity="center"
                             android:paddingHorizontal="11dp"
-                            android:textColor="#000000"
+                            android:textColor="#FFFFFF"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             tools:text="1.21" />
@@ -1072,7 +1072,7 @@
                             android:background="@drawable/bg_zero_btn_primary"
                             android:minHeight="0dp"
                             android:text="@string/zero_prof_logs_view"
-                            android:textColor="#000000"
+                            android:textColor="#FFFFFF"
                             android:textSize="10.5sp"
                             android:textStyle="bold" />
 

@@ -1145,7 +1145,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             if (nav instanceof TextView) {
                 boolean isVerticalSidebar = nav.getParent() instanceof LinearLayout
                         && ((LinearLayout) nav.getParent()).getOrientation() == LinearLayout.VERTICAL;
-                int activeColor = isVerticalSidebar ? 0xFF00E5FF : 0xFF000000;
+                int activeColor = isVerticalSidebar ? 0xFFA78BFA : 0xFFFFFFFF;
                 ((TextView) nav).setTextColor(active ? activeColor : 0xFFA0A5B0);
             }
             if (active) {

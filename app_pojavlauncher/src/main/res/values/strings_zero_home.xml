@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zero_home_add_account">Add account</string>
+    <string name="zero_home_notifications_cd">Notifications</string>
+    <string name="zero_home_help_cd">Help</string>
+    <string name="zero_home_apps_cd">Quick apps and tools</string>
+    <string name="zero_home_hero_title">ZERO</string>
+    <string name="zero_home_hero_subtitle">PLAY WITHOUT LIMITS</string>
+    <string name="zero_home_chip_fast">Fast</string>
+    <string name="zero_home_chip_stable">Stable</string>
+    <string name="zero_home_chip_customizable">Customizable</string>
+    <string name="zero_home_edit">Edit</string>
+    <string name="zero_home_play">PLAY</string>
+    <string name="zero_home_create">CREATE</string>
+    <string name="zero_home_browse_title">Browse resources</string>
+    <string name="zero_home_browse_sub">Mods, packs, shaders</string>
+    <string name="zero_home_manager_title">Manager</string>
+    <string name="zero_home_manager_sub">Mods, packs, worlds</string>
+    <string name="zero_home_not_played">Not played yet</string>
+    <string name="zero_home_vanilla">Vanilla</string>
+    <string name="zero_home_select_profile">Select Profile</string>
+    <string name="zero_home_new_profile">Create New Profile</string>
+</resources>

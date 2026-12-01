@@ -78,7 +78,7 @@
             android:contentDescription="@string/global_add"
             android:padding="9dp"
             android:src="@drawable/ic_add"
-            app:tint="#000000" />
+            app:tint="#FFFFFF" />
     </LinearLayout>
 
     <!-- ── MOD LIST ────────────────────────────────────────────────── -->

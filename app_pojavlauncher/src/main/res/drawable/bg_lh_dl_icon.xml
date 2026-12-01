@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cyan accent disc behind the home download glyph. -->
+<!-- Purple accent disc behind the home download glyph. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
     <gradient
         android:type="linear"
         android:angle="135"
-        android:startColor="#66F2FF"
+        android:startColor="@color/zero_accent_light"
         android:endColor="@color/zero_accent" />
 </shape>

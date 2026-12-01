@@ -12,6 +12,6 @@
 
     <!-- Rising launch beam -->
     <path
-        android:fillColor="#4FC3D9"
+        android:fillColor="#A78BFA"
         android:pathData="M54.00,23.76 L57.36,26.70 L57.36,45.18 L64.50,53.16 L64.50,60.72 L54.00,48.96 L43.50,60.72 L43.50,53.16 L50.64,45.18 L50.64,26.70 Z" />
 </vector>

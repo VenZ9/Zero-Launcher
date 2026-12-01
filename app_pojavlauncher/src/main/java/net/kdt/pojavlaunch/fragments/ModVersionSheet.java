@@ -491,7 +491,7 @@ public class ModVersionSheet extends DialogFragment {
         state.setIncludeFontPadding(false);
         state.setGravity(Gravity.CENTER);
         state.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        state.setTextColor(ok ? 0xFF00E5FF : 0xFFE8C989);
+        state.setTextColor(ok ? 0xFFA78BFA : 0xFFE8C989);
         state.setBackgroundResource(ok ? R.drawable.md_state_ok : R.drawable.md_state_warn);
         state.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), (int) (4 * d));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(

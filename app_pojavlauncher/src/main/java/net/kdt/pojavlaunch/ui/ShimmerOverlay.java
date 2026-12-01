@@ -39,7 +39,7 @@ public class ShimmerOverlay extends View {
     private ValueAnimator mAnimator;
     private float mProgress;
     private float mCornerRadius;
-    private int mBand = 0x2400E5FF;
+    private int mBand = 0x28A78BFA;
 
     public ShimmerOverlay(Context context) { this(context, null); }
 

@@ -659,7 +659,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
                 mDownloadButton.setOnClickListener(v -> confirmUninstall(index));
             } else {
                 mDownloadButton.setBackgroundResource(R.drawable.bg_zero_btn_primary);
-                mDownloadButton.setTextColor(0xFF000000);
+                mDownloadButton.setTextColor(0xFFFFFFFF);
                 mDownloadButton.setEnabled(ok);
                 mDownloadButton.setAlpha(ok ? 1f : 0.45f);
                 if (ok) mDownloadButton.setText(installLabel());

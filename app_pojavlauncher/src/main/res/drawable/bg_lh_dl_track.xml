@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Determinate progress bar for the home download card — cyan accent on dark surface. -->
+<!-- Determinate progress bar for the home download card — purple accent on dark surface. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="5dp" />
             <solid android:color="@color/zero_surface" />
-            <stroke android:width="0.75dp" android:color="#262C38" />
+            <stroke android:width="0.75dp" android:color="#27272A" />
         </shape>
     </item>
 
@@ -13,7 +13,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="5dp" />
-                <solid android:color="#3300E5FF" />
+                <solid android:color="#337C3AED" />
             </shape>
         </clip>
     </item>
@@ -25,9 +25,9 @@
                 <gradient
                     android:type="linear"
                     android:angle="0"
-                    android:startColor="#00B8D4"
+                    android:startColor="@color/zero_accent_dark"
                     android:centerColor="@color/zero_accent"
-                    android:endColor="#80F4FF" />
+                    android:endColor="@color/zero_accent_light" />
             </shape>
         </clip>
     </item>

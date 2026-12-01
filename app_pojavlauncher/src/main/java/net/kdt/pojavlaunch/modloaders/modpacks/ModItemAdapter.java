@@ -683,7 +683,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             if (mInstallButton instanceof TextView) {
                 TextView label = (TextView) mInstallButton;
                 label.setText(update ? "UPDATE" : "INSTALL");
-                label.setTextColor(Color.parseColor(update ? "#FFD07A" : "#000000"));
+                label.setTextColor(Color.parseColor(update ? "#FFD07A" : "#FFFFFF"));
             }
         }
 

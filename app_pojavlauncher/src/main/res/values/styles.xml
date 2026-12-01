@@ -29,20 +29,20 @@
         <item name="android:textColorSecondary">@color/zero_text_secondary</item>
         <!-- Explicit Material 3 Zero Launcher palette -->
         <item name="colorPrimary">@color/zero_accent</item>
-        <item name="colorOnPrimary">#000000</item>
-        <item name="colorPrimaryContainer">@color/zero_accent</item>
-        <item name="colorOnPrimaryContainer">#000000</item>
-        <item name="colorSecondary">@color/zero_accent</item>
-        <item name="colorOnSecondary">#000000</item>
-        <item name="colorSecondaryContainer">#25262D</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/zero_accent_dark</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">@color/zero_accent_light</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#27272A</item>
         <item name="colorOnSecondaryContainer">@color/zero_text_primary</item>
         <item name="colorTertiary">@color/zero_text_secondary</item>
-        <item name="colorOnTertiary">#000000</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
         <item name="colorAccent">@color/zero_accent</item>
         <item name="colorOnSurface">@color/zero_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/zero_text_secondary</item>
         <item name="colorSurface">@color/zero_surface</item>
-        <item name="colorSurfaceVariant">#1B1B22</item>
+        <item name="colorSurfaceVariant">#27272A</item>
         <item name="colorOnBackground">@color/zero_text_primary</item>
     </style>
 
@@ -773,6 +773,6 @@
         <item name="chipCornerRadius">12dp</item>
         <item name="android:textColor">@color/zero_text_primary</item>
         <item name="checkedIconVisible">true</item>
-        <item name="checkedIconTint">@color/zero_accent</item>
+        <item name="checkedIconTint">@color/zero_accent_light</item>
     </style>
 </resources>

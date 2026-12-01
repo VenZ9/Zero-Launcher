@@ -4,7 +4,7 @@
         <shape android:shape="rectangle"><corners android:radius="3dp" /><solid android:color="#232730" /></shape>
     </item>
     <item android:id="@android:id/secondaryProgress">
-        <clip><shape android:shape="rectangle"><corners android:radius="3dp" /><solid android:color="#3300E5FF" /></shape></clip>
+        <clip><shape android:shape="rectangle"><corners android:radius="3dp" /><solid android:color="#337C3AED" /></shape></clip>
     </item>
     <item android:id="@android:id/progress">
         <clip><shape android:shape="rectangle"><corners android:radius="3dp" /><solid android:color="@color/zero_accent" /></shape></clip>

@@ -74,7 +74,7 @@
             android:letterSpacing="0.04"
             android:paddingHorizontal="10dp"
             android:text="OPTIFINE"
-            android:textColor="#38BDF8"
+            android:textColor="@color/zero_accent_light"
             android:textSize="10.5sp"
             android:textStyle="bold" />
 

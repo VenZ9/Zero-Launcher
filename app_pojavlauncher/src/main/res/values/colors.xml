@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Zero Launcher Design System -->
-    <color name="zero_bg">#0E0F12</color>
-    <color name="zero_surface">#14161A</color>
-    <color name="zero_accent">#00E5FF</color>
+    <!-- Zero Launcher Design System (Purple/Violet) -->
+    <color name="zero_bg">#09090B</color>
+    <color name="zero_surface">#18181B</color>
+    <color name="zero_accent">#7C3AED</color>
+    <color name="zero_accent_light">#A78BFA</color>
+    <color name="zero_accent_dark">#6D28D9</color>
     <color name="zero_text_primary">#FFFFFF</color>
     <color name="zero_text_secondary">#A0A5B0</color>
 
@@ -121,7 +123,7 @@
 
     <!-- PLAY button -->
     <color name="play_btn_bg">@color/zero_accent</color>
-    <color name="play_btn_text">#000000</color>
+    <color name="play_btn_text">#FFFFFF</color>
 
     <!-- Settings UI Colors -->
     <color name="settings_bg">@color/zero_bg</color>

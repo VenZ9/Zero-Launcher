@@ -16,7 +16,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="3dp" />
-                <solid android:color="#2E00E5FF" />
+                <solid android:color="#2E7C3AED" />
             </shape>
         </clip>
     </item>
@@ -31,9 +31,9 @@
                         <corners android:radius="3dp" />
                         <gradient
                             android:angle="0"
-                            android:startColor="#2600E5FF"
-                            android:centerColor="#4D00E5FF"
-                            android:endColor="#8066F2FF" />
+                            android:startColor="#267C3AED"
+                            android:centerColor="#4D7C3AED"
+                            android:endColor="#80A78BFA" />
                     </shape>
                 </item>
                 <item android:left="0dp" android:right="0.5dp"
@@ -42,9 +42,9 @@
                         <corners android:radius="2.5dp" />
                         <gradient
                             android:angle="0"
-                            android:startColor="#00B8D4"
+                            android:startColor="@color/zero_accent_dark"
                             android:centerColor="@color/zero_accent"
-                            android:endColor="#73F3FF" />
+                            android:endColor="@color/zero_accent_light" />
                     </shape>
                 </item>
             </layer-list>

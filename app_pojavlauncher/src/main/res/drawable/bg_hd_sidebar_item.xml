@@ -1,17 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zero dock navigation item — idle (transparent), pressed (#14FFFFFF), selected (subtle cyan container). -->
+<!-- Left dock item — transparent idle, subtle hover/press, glowing purple rounded square when active. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#1A00E5FF" />
-            <corners android:radius="14dp" />
-            <stroke android:width="1dp" android:color="#6600E5FF" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="135"
+                        android:startColor="@color/zero_accent_light"
+                        android:centerColor="@color/zero_accent"
+                        android:endColor="@color/zero_accent_dark" />
+                    <corners android:radius="14dp" />
+                    <stroke android:width="1dp" android:color="#80C4B5FD" />
+                </shape>
+            </item>
+            <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="20dp">
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="270"
+                        android:startColor="#33FFFFFF"
+                        android:endColor="#00FFFFFF" />
+                    <corners android:topLeftRadius="13dp" android:topRightRadius="13dp" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#14FFFFFF" />
+            <solid android:color="#267C3AED" />
             <corners android:radius="14dp" />
+            <stroke android:width="1dp" android:color="#66A78BFA" />
         </shape>
     </item>
     <item>

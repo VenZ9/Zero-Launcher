@@ -481,7 +481,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             boolean wasActive = Boolean.TRUE.equals(chip.getTag());
             chip.setTag(active);
             chip.setBackgroundResource(active ? R.drawable.pe_zero_loader_chip_active : R.drawable.pe_zero_loader_chip);
-            chip.setTextColor(active ? 0xFF00E5FF : 0xFFA0A5B0);
+            chip.setTextColor(active ? 0xFFA78BFA : 0xFFA0A5B0);
             if (active && !wasActive) Anime.pulse(chip);
         }
 

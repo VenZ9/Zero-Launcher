@@ -103,21 +103,21 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private TextView mLaunchLabel;
     private TextView mHeroName;
     private PremiumPlayButtonView mLaunchButton;
+    private View mHeroCard;
+    private View mHeroVersionChip;
+    private TextView mHeroVersionText;
+    private View mActionRow;
     private View mProfileCard;
     private TextView mProfileName;
+    private TextView mProfileSubtitle;
     private View mEditBtn;
-    private View mLaunchSpecs;
-    private TextView mSpecVersionText;
-    private TextView mSpecJavaText;
-    private TextView mSpecLoaderText;
-    private TextView mSpecRendererText;
-    private TextView mSpecRamText;
-    private TextView mSpecModsText;
-    private View mActionFolder;
-    private View mActionMods;
-    private View mActionLogs;
-    private View mSkinHint;
-    private android.opengl.GLSurfaceView mPlayer;
+    private View mBottomRow;
+    private View mActionBrowse;
+    private View mActionManager;
+    private View mBtnNotifications;
+    private View mBtnHelp;
+    private View mBtnAppGrid;
+    private View mPlayer;
     private SkinGLRenderer mRenderer;
     /** Delayed re-fetch budget when the character had to fall back to Steve. */
     private int mSkinRetries = 0;
@@ -165,22 +165,22 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         mVoxelBg = view.findViewById(R.id.lh_voxel_bg);
         mDashboardScroll = view.findViewById(R.id.lh_dashboard_scroll);
+        mHeroCard = view.findViewById(R.id.lh_hero_card);
+        mHeroVersionChip = view.findViewById(R.id.lh_hero_version_chip);
+        mHeroVersionText = view.findViewById(R.id.lh_hero_version_text);
+        mActionRow = view.findViewById(R.id.lh_action_row);
         mLaunchButton = view.findViewById(R.id.lh_launch_button);
         mLaunchLabel = view.findViewById(R.id.lh_launch_label);
         mProfileCard = view.findViewById(R.id.lh_profile_card);
         mProfileName = view.findViewById(R.id.lh_profile_name);
+        mProfileSubtitle = view.findViewById(R.id.lh_profile_subtitle);
         mEditBtn = view.findViewById(R.id.lh_edit_btn);
-        mLaunchSpecs = view.findViewById(R.id.lh_launch_specs);
-        mSpecVersionText = view.findViewById(R.id.lh_spec_version_text);
-        mSpecJavaText = view.findViewById(R.id.lh_spec_java_text);
-        mSpecLoaderText = view.findViewById(R.id.lh_spec_loader_text);
-        mSpecRendererText = view.findViewById(R.id.lh_spec_renderer_text);
-        mSpecRamText = view.findViewById(R.id.lh_spec_ram_text);
-        mSpecModsText = view.findViewById(R.id.lh_spec_mods_text);
-        mActionFolder = view.findViewById(R.id.lh_action_folder);
-        mActionMods = view.findViewById(R.id.lh_action_mods);
-        mActionLogs = view.findViewById(R.id.lh_action_logs);
-        mSkinHint = view.findViewById(R.id.lh_skin_hint);
+        mBottomRow = view.findViewById(R.id.lh_bottom_row);
+        mActionBrowse = view.findViewById(R.id.lh_action_browse);
+        mActionManager = view.findViewById(R.id.lh_action_manager);
+        mBtnNotifications = view.findViewById(R.id.lh_btn_notifications);
+        mBtnHelp = view.findViewById(R.id.lh_btn_help);
+        mBtnAppGrid = view.findViewById(R.id.lh_btn_app_grid);
         mHeroName = view.findViewById(R.id.lh_hero_name);
         mPlayer = view.findViewById(R.id.lh_player);
         setupPlayer();
@@ -209,16 +209,48 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                     });
         }
 
-        if (mSkinHint != null) {
-            UiMotion.pressFeedback(mSkinHint);
-            mSkinHint.setOnClickListener(v -> {
+        // Top-right utility buttons: Notifications, Help, Quick App Grid
+        if (mBtnNotifications != null) {
+            UiMotion.pressFeedback(mBtnNotifications);
+            mBtnNotifications.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                Tools.swapFragment(requireActivity(), SkinLibraryOverviewFragment.class,
-                        SkinLibraryOverviewFragment.TAG, null);
+                net.kdt.pojavlaunch.notifications.CsNotifier.openHistory(requireActivity());
+            });
+        }
+        if (mBtnHelp != null) {
+            UiMotion.pressFeedback(mBtnHelp);
+            mBtnHelp.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                showHelpMenu(v);
+            });
+        }
+        if (mBtnAppGrid != null) {
+            UiMotion.pressFeedback(mBtnAppGrid);
+            mBtnAppGrid.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                showAppGridMenu(v);
             });
         }
 
-        // Manage → edit page of the SELECTED profile.
+        // Profile selector triggers (Hero version chip + Action Row profile card)
+        if (mHeroVersionChip != null) {
+            UiMotion.pressFeedback(mHeroVersionChip);
+            mHeroVersionChip.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                if (mKeys.isEmpty()) CreationTypeDialog.show(this);
+                else showProfilePickerMenu(v);
+            });
+        }
+        if (mProfileCard != null) {
+            UiMotion.pressFeedback(mProfileCard);
+            mProfileCard.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                if (mKeys.isEmpty()) CreationTypeDialog.show(this);
+                else showProfilePickerMenu(v);
+            });
+        }
+
+        // Manage -> edit page of the SELECTED profile.
         if (mEditBtn != null) {
             UiMotion.pressFeedback(mEditBtn);
             mEditBtn.setOnClickListener(v -> {
@@ -230,26 +262,19 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             });
         }
 
-        // Quick Actions Row: Game Folder, Manage Mods, View Logs
-        if (mActionFolder != null) {
-            UiMotion.pressFeedback(mActionFolder);
-            mActionFolder.setOnClickListener(v -> {
+        // Bottom Row Cards: Browse resources & Manager
+        if (mActionBrowse != null) {
+            UiMotion.pressFeedback(mActionBrowse);
+            mActionBrowse.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                openGameFolder();
+                showBrowseResourcesMenu(v);
             });
         }
-        if (mActionMods != null) {
-            UiMotion.pressFeedback(mActionMods);
-            mActionMods.setOnClickListener(v -> {
+        if (mActionManager != null) {
+            UiMotion.pressFeedback(mActionManager);
+            mActionManager.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                openManageMods();
-            });
-        }
-        if (mActionLogs != null) {
-            UiMotion.pressFeedback(mActionLogs);
-            mActionLogs.setOnClickListener(v -> {
-                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                openProfileLogs();
+                showManagerMenu(v);
             });
         }
 
@@ -271,12 +296,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         });
 
         mAccountChip.setOnClickListener(v -> switchAccount());
-
-        View brand = view.findViewById(R.id.lh_brand_cluster);
-        if (brand != null) {
-            net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-            net.kdt.pojavlaunch.Anime.in(mAccountChip, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-        }
 
         // One pass of elastic press feedback for everything on the stage.
         UiMotion.attachTouchFeedback(view.findViewById(R.id.lh_content));
@@ -369,10 +388,11 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     // ── 3D player (SHARED renderer — the exact Skin Management pipeline) ───
 
     private void setupPlayer() {
-        if (mPlayer == null) return;
+        if (!(mPlayer instanceof android.opengl.GLSurfaceView)) return;
+        final android.opengl.GLSurfaceView glPlayer = (android.opengl.GLSurfaceView) mPlayer;
         // A GLSurfaceView accepts setRenderer() exactly once. If this view
         // instance is already wired, just restart the pose driver + skin load.
-        if (Boolean.TRUE.equals(mPlayer.getTag())) {
+        if (Boolean.TRUE.equals(glPlayer.getTag())) {
             startPoseDriver();
             loadPlayerSkin();
             return;
@@ -380,71 +400,30 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mRenderer = new SkinGLRenderer(requireContext());
         mRenderer.mAngleX = PLAYER_BASE_YAW;   // front + char-left three-quarter
         mRenderer.mAngleY = 5f;
-        // Bigger, centred figure. Zoom is as large as possible while still
-        // keeping the WHOLE body — raised (left) hand up beside the head and
-        // both legs/feet — inside the surface. (Home framing only; Skin
-        // Management is separate.) The GL surface fills the middle band and is
-        // horizontally centred over the LAUNCH capsule.
-        // Framing tuned so the WHOLE figure fits inside the band whose top is
-        // the name tag: the head + raised hand keep clear top headroom (no
-        // clip at the surface's top edge) and the feet stay above the launch
-        // row. The band's top is now the account chip (tall), so the head, the
-        // raised hand AND the in-scene name tag above the head all have clear
-        // headroom and none of them touches the surface's top edge = no clip
-        // line. Skin size is unchanged (kept large per user request).
-        // Slightly bigger figure than last build (0.92 -> 0.96). A NEGATIVE
-        // vertical shift pushes the whole figure DOWN in the frame, keeping the
-        // head + raised (left) hand clear of the ortho frustum's top edge so
-        // NOTHING clips (empirically -1.4 was clean; -1.5 keeps that margin at
-        // the larger zoom), while the feet stay above the launch row.
         mRenderer.mZoomFactor = 0.90f;
         mRenderer.mVerticalShift = -1.6f;
         mRenderer.mHorizontalShift = 0f;
         mRenderer.mAutoRotate = false;
-        // Home draws its name tag in the UI layer (lh_hero_name TextView) above
-        // the GL surface. The surface top is anchored BELOW that TextView, so it
-        // never paints over the tag. Disable the in-scene GL name plate to keep
-        // exactly ONE name tag (and because the GL plate sits outside the ortho
-        // frustum and would be clipped anyway).
         mRenderer.setNametag(null);
-        // Persist GL phase markers so a native driver crash is diagnosable.
         SkinGLRenderer.sBreadcrumbFile = new java.io.File(
                 requireContext().getFilesDir(), "gl_breadcrumb.txt");
-        // EGL config / surface format / z-order MUST be set BEFORE setRenderer():
-        // after it, GLSurfaceView rejects every config call (IllegalStateException).
         try {
-            // ROOT CAUSE of the silent Home crash: GLSurfaceView creates a
-            // GLES *1.0* context by default. This renderer is pure GLES20 —
-            // calling ES2 entry points on an ES1 context SIGSEGVs natively
-            // inside the vendor driver (no Java exception = no crash report).
-            // The working Skin Management page sets exactly this before its
-            // renderer; Home must mirror it.
-            mPlayer.setEGLContextClientVersion(2);
-            mPlayer.getHolder().setFormat(android.graphics.PixelFormat.TRANSLUCENT);
-            // See-through compositing: the GL surface must float ABOVE the window
-            // layer with an alpha channel — media-overlay translucency renders as
-            // an opaque BLACK rectangle on several OEM compositors, which is the
-            // black box bug. Nothing overlaps the player's bounds here (Manage
-            // Skin sits below it, instance cards below the column), so on-top is
-            // the safe, canonical transparent-SurfaceView recipe.
-            mPlayer.setZOrderOnTop(true);
-            mPlayer.setEGLConfigChooser(8, 8, 8, 8, 16, 0);
-            mPlayer.setRenderer(mRenderer);
-            // Battery-safe: frames are drawn only when we ask (pose ticks / skin swap).
-            mPlayer.setRenderMode(android.opengl.GLSurfaceView.RENDERMODE_WHEN_DIRTY);
-            mPlayer.setTag(Boolean.TRUE);
+            glPlayer.setEGLContextClientVersion(2);
+            glPlayer.getHolder().setFormat(android.graphics.PixelFormat.TRANSLUCENT);
+            glPlayer.setZOrderOnTop(true);
+            glPlayer.setEGLConfigChooser(8, 8, 8, 8, 16, 0);
+            glPlayer.setRenderer(mRenderer);
+            glPlayer.setRenderMode(android.opengl.GLSurfaceView.RENDERMODE_WHEN_DIRTY);
+            glPlayer.setTag(Boolean.TRUE);
         } catch (Throwable t) {
-            // This device refused the GL setup — Home must survive without the
-            // 3D player rather than crash-loop on every launch.
             android.util.Log.e("LauncherHome", "3D player disabled on this device", t);
             mRenderer = null;
-            mPlayer.setVisibility(android.view.View.GONE);
+            glPlayer.setVisibility(android.view.View.GONE);
             return;
         }
-        // Tapping the character opens Skin Management — restricted to actual character bounds.
-        mPlayer.setClickable(true);
+        glPlayer.setClickable(true);
         final float density = getResources().getDisplayMetrics().density;
-        mPlayer.setOnTouchListener(new android.view.View.OnTouchListener() {
+        glPlayer.setOnTouchListener(new android.view.View.OnTouchListener() {
             private float downX, downY;
             private boolean downOnCharacter;
 
@@ -578,7 +557,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 }
                 // The name tag is the UI-layer TextView (lh_hero_name); the GL
                 // nametag stays disabled so the raised hand is never clipped.
-                if (mPlayer != null) mPlayer.requestRender();
+                if (mPlayer instanceof android.opengl.GLSurfaceView) {
+                    ((android.opengl.GLSurfaceView) mPlayer).requestRender();
+                }
             });
         });
     }
@@ -610,6 +591,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
      * GL frames on demand — nothing renders when Home is not visible.
      */
     private void startPoseDriver() {
+        if (!(mPlayer instanceof android.opengl.GLSurfaceView)) return;
         stopPoseDriver();
         mPoseStartMs = android.os.SystemClock.uptimeMillis();
         mPoseAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
@@ -718,7 +700,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mRenderer.mPoseLeftLegX = sway * 1.0f;
         mRenderer.mPoseRightLegX = -sway * 1.0f;
 
-        mPlayer.requestRender();
+        if (mPlayer instanceof android.opengl.GLSurfaceView) {
+            ((android.opengl.GLSurfaceView) mPlayer).requestRender();
+        }
     }
 
     private static float smooth(float t) {
@@ -731,19 +715,11 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private void playEntrance(@NonNull View root) {
         UiMotion.revealScreen(root);
         root.post(() -> {
-            // Player rises out of the ground and greets.
-            if (mPlayer != null) {
-                mPlayer.setAlpha(0f);
-                mPlayer.setTranslationY(30f);
-                mPlayer.setScaleX(0.94f);
-                mPlayer.setScaleY(0.94f);
-                mPlayer.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                        .setDuration(480).start();
-            }
+            UiMotion.slideIn(mAccountChip, 0, 20);
+            UiMotion.slideIn(mHeroCard, 1, 50);
+            UiMotion.slideIn(mActionRow, 2, 90);
             UiMotion.heroIn(mLaunchButton);
-            UiMotion.slideIn(mProfileCard, 1, 80);
-            UiMotion.slideIn(mLibrary, 2, 140);
-            UiMotion.slideIn(mAccountChip, 1, 90);
+            UiMotion.slideIn(mBottomRow, 3, 130);
         });
     }
 
@@ -956,7 +932,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         loadData();
         bindAccount();
         if (mVoxelBg != null) mVoxelBg.resumeAnimation();
-        if (mPlayer != null) mPlayer.onResume();
+        if (mPlayer instanceof android.opengl.GLSurfaceView) {
+            ((android.opengl.GLSurfaceView) mPlayer).onResume();
+        }
         startPoseDriver();
         registerDlListeners();
         // Covers returning to Home later + activity recreation: the manager
@@ -978,7 +956,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         stopPoseDriver();
         unregisterDlListeners();
         if (mVoxelBg != null) mVoxelBg.pauseAnimation();
-        if (mPlayer != null) mPlayer.onPause();
+        if (mPlayer instanceof android.opengl.GLSurfaceView) {
+            ((android.opengl.GLSurfaceView) mPlayer).onPause();
+        }
         if (mRenderer != null) mRenderer.onPause();
         super.onPause();
     }
@@ -1034,78 +1014,41 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mPrimaryMods = -1;
         if (mKeys.isEmpty()) {
             mPrimaryKey = null;
-            mLaunchLabel.setText("CREATE");
+            mLaunchLabel.setText(R.string.zero_home_create);
             if (mEditBtn != null) mEditBtn.setVisibility(View.GONE);
-            if (mProfileName != null) mProfileName.setText("No Profile Selected");
-            if (mSpecVersionText != null) mSpecVersionText.setText("—");
-            if (mSpecJavaText != null) mSpecJavaText.setText("—");
-            if (mSpecLoaderText != null) mSpecLoaderText.setText("Vanilla");
-            if (mSpecRendererText != null) mSpecRendererText.setText(getString(R.string.global_default));
-            if (mLaunchSpecs != null) mLaunchSpecs.setVisibility(View.GONE);
+            if (mProfileName != null) mProfileName.setText(R.string.zero_home_new_profile);
+            if (mProfileSubtitle != null) mProfileSubtitle.setText(R.string.zero_home_select_profile);
+            if (mHeroVersionText != null) {
+                mHeroVersionText.setText(MinecraftProfile.DEFAULT_VERSION + " · " + getString(R.string.zero_home_vanilla));
+            }
             return;
         }
         mPrimaryKey = mKeys.get(0);
         MinecraftProfile p = mProfiles.get(0);
-        mLaunchLabel.setText("LAUNCH");
-        mLaunchButton.setContentDescription("Launch " + (p.name != null ? p.name : "instance"));
+        mLaunchLabel.setText(R.string.zero_home_play);
+        mLaunchButton.setContentDescription("Play " + (p.name != null ? p.name : "instance"));
 
         if (mEditBtn != null) mEditBtn.setVisibility(View.VISIBLE);
-        if (mProfileName != null) mProfileName.setText(p.name != null ? p.name : "Profile");
-        if (mSpecVersionText != null) mSpecVersionText.setText(displayVersion(p.lastVersionId));
-        if (mSpecJavaText != null) mSpecJavaText.setText(resolveJavaVersion(p));
-        String loader = loaderName(p.lastVersionId);
-        if (mSpecLoaderText != null) mSpecLoaderText.setText(loader != null ? loader : "Vanilla");
-        if (mSpecRendererText != null) mSpecRendererText.setText(resolveRendererName(p));
-
-        if (mLaunchSpecs != null) {
-            mLaunchSpecs.setVisibility(View.VISIBLE);
-            if (mSpecRamText != null) mSpecRamText.setText(resolveAllocatedRam());
-            if (mSpecModsText != null) mSpecModsText.setText("… mods");
+        if (mProfileName != null) {
+            mProfileName.setText(p.name != null ? p.name : displayVersion(p.lastVersionId));
         }
-
-        // Async: mods count for the selected profile.
-        final String key = mPrimaryKey;
-        PojavApplication.sExecutorService.execute(() -> {
-            int count = countMods(p);
-            Tools.runOnUiThread(() -> {
-                if (!isAdded() || !key.equals(mPrimaryKey)) return;
-                mPrimaryMods = count;
-                if (mSpecModsText != null) {
-                    mSpecModsText.setText(count == 1 ? "1 mod" : count + " mods");
-                }
-            });
-        });
+        String loader = loaderName(p.lastVersionId);
+        String loaderLabel = loader != null ? loader : getString(R.string.zero_home_vanilla);
+        if (mProfileSubtitle != null) {
+            mProfileSubtitle.setText(loaderLabel + " • " + formatLastUsed(p.lastUsed));
+        }
+        if (mHeroVersionText != null) {
+            mHeroVersionText.setText(displayVersion(p.lastVersionId) + " · " + loaderLabel);
+        }
     }
 
-    // ── Library carousel ────────────────────────────────────────────────────
+    // ── Library model sync (carousel stays hidden unless drag tutorial is active) ──
 
     private void bindLibrary() {
-        boolean empty = mKeys.isEmpty();
-        mEmptyHint.setVisibility(empty ? View.VISIBLE : View.GONE);
-        if (empty) {
-            mLibrary.setVisibility(View.GONE);
-            return;
-        }
-        mLibrary.setVisibility(View.VISIBLE);
         if (mAdapter != null) mAdapter.updateData(mKeys, mProfiles);
-        // One-time staggered card entrance (first successful load only).
-        if (!mLibraryIntroduced) {
-            mLibraryIntroduced = true;
-            mLibrary.post(() -> {
-                if (!isAdded()) return;
-                for (int i = 0; i < mLibrary.getChildCount(); i++) {
-                    View child = mLibrary.getChildAt(i);
-                    child.setAlpha(0f);
-                    child.setTranslationX(46f);
-                    child.setScaleX(0.92f);
-                    child.setScaleY(0.92f);
-                    child.animate().alpha(1f).translationX(0f).scaleX(1f).scaleY(1f)
-                            .setStartDelay(180 + i * 45L)
-                            .setDuration(380)
-                            .setInterpolator(new android.view.animation.OvershootInterpolator(0.6f))
-                            .start();
-                }
-            });
+        if (mEmptyHint != null) mEmptyHint.setVisibility(View.GONE);
+        if (mLibrary != null && mDemoPracticeListener == null) {
+            mLibrary.setVisibility(View.GONE);
         }
     }
 
@@ -1339,6 +1282,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         if (mAdapter != null) {
             resetDemoCardTransform();
             mAdapter.removeDemoItems();
+        }
+        if (mLibrary != null) {
+            mLibrary.setVisibility(View.GONE);
         }
         // Restore the truthful library state (empty hint / binding) from storage.
         View v = getView();
@@ -1681,6 +1627,175 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         return l;
     }
 
+    // ── Zero Home Prototype Popups (Profile Switcher, Help, Quick Hub, Browse, Manager) ──
+
+    private void showProfilePickerMenu(@NonNull View anchor) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+
+        LinearLayout panel = createPopupPanel(ctx, dp);
+        int maxShown = Math.min(mKeys.size(), 6);
+        for (int i = 0; i < maxShown; i++) {
+            final String key = mKeys.get(i);
+            final MinecraftProfile profile = mProfiles.get(i);
+            String title = (profile.name != null && !profile.name.trim().isEmpty())
+                    ? profile.name : displayVersion(profile.lastVersionId);
+            String loader = loaderName(profile.lastVersionId);
+            String meta = displayVersion(profile.lastVersionId) + " · "
+                    + (loader != null ? loader : getString(R.string.zero_home_vanilla));
+            boolean isActive = key.equals(mPrimaryKey);
+            int iconRes = isActive ? R.drawable.ic_zero_check : R.drawable.ic_layers;
+            View row = menuRow(ctx, dp, iconRes, title + "  (" + meta + ")",
+                    () -> promoteToPrimary(key, profile));
+            panel.addView(row);
+        }
+        if (mKeys.size() > maxShown) {
+            panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_grid,
+                    "All Profiles (" + mKeys.size() + ")",
+                    () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
+        }
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_add,
+                getString(R.string.zero_home_new_profile),
+                () -> CreationTypeDialog.show(this)));
+
+        presentAnchoredPopup(anchor, panel, Math.round(272 * dp));
+    }
+
+    private void showHelpMenu(@NonNull View anchor) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+
+        LinearLayout panel = createPopupPanel(ctx, dp);
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_nav_about, "About Zero Launcher",
+                () -> navigateTo(AboutFragment.class, AboutFragment.TAG, null)));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_profile_player, "Skin Studio",
+                () -> navigateTo(SkinLibraryOverviewFragment.class, SkinLibraryOverviewFragment.TAG, null)));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_logs, "View Launch Logs",
+                this::openProfileLogs));
+        presentAnchoredPopup(anchor, panel, Math.round(232 * dp));
+    }
+
+    private void showAppGridMenu(@NonNull View anchor) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+
+        LinearLayout panel = createPopupPanel(ctx, dp);
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_layers, "All Instances",
+                () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_add, getString(R.string.zero_home_new_profile),
+                () -> CreationTypeDialog.show(this)));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_search, getString(R.string.zero_home_browse_title),
+                this::openBrowseMods));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_database, "Resource & Shader Packs",
+                this::openResourceBrowser));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_folder, "Open Game Folder",
+                this::openGameFolder));
+        presentAnchoredPopup(anchor, panel, Math.round(240 * dp));
+    }
+
+    private void showBrowseResourcesMenu(@NonNull View anchor) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+
+        LinearLayout panel = createPopupPanel(ctx, dp);
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_mods, "Browse Mods (Modrinth / CF)",
+                this::openBrowseMods));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_download_arrow, "Resource Packs & Shaders",
+                this::openResourceBrowser));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_grid, "Browse Worlds",
+                () -> navigateTo(CurseForgeWorldsFragment.class, "CurseForgeWorldsFragment", null)));
+        presentAnchoredPopup(anchor, panel, Math.round(248 * dp));
+    }
+
+    private void showManagerMenu(@NonNull View anchor) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+
+        LinearLayout panel = createPopupPanel(ctx, dp);
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_mods, "Manage Mods",
+                this::openManageMods));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_download_arrow, "Resource & Shader Packs",
+                this::openResourceBrowser));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_layers, "Manage Instances",
+                () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_folder, "Open Game Folder",
+                this::openGameFolder));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_logs, "View Launch Logs",
+                this::openProfileLogs));
+        presentAnchoredPopup(anchor, panel, Math.round(240 * dp));
+    }
+
+    private LinearLayout createPopupPanel(@NonNull Context ctx, float dp) {
+        if (mMenu != null) {
+            android.widget.PopupWindow old = mMenu;
+            mMenu = null;
+            old.dismiss();
+        }
+        LinearLayout panel = new LinearLayout(ctx);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundResource(R.drawable.bg_lh_menu);
+        int pad = Math.round(8 * dp);
+        panel.setPadding(pad, pad, pad, pad);
+        return panel;
+    }
+
+    private void presentAnchoredPopup(@NonNull View anchor, @NonNull LinearLayout panel, int maxWidthPx) {
+        Context ctx = getContext();
+        if (ctx == null || !isAdded()) return;
+        float dp = getResources().getDisplayMetrics().density;
+        panel.measure(
+                View.MeasureSpec.makeMeasureSpec(maxWidthPx, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int w = Math.max(panel.getMeasuredWidth(), Math.round(204 * dp));
+        int h = panel.getMeasuredHeight();
+
+        final android.widget.PopupWindow popup = new android.widget.PopupWindow(
+                panel, w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setOutsideTouchable(true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        popup.setElevation(14 * dp);
+        popup.setClippingEnabled(true);
+        popup.setOnDismissListener(() -> {
+            if (mMenu == popup) mMenu = null;
+        });
+        mMenu = popup;
+
+        int[] loc = new int[2];
+        anchor.getLocationOnScreen(loc);
+        android.graphics.Rect screen = new android.graphics.Rect();
+        requireActivity().getWindow().getDecorView().getWindowVisibleDisplayFrame(screen);
+        int margin = Math.round(8 * dp);
+
+        int x = loc[0];
+        if (loc[0] + w > screen.right - margin) {
+            x = loc[0] + anchor.getWidth() - w;
+        }
+        x = Math.max(screen.left + margin, Math.min(x, screen.right - margin - w));
+
+        boolean below = loc[1] + anchor.getHeight() + h + Math.round(10 * dp) <= screen.bottom;
+        int y = below
+                ? loc[1] + anchor.getHeight() + Math.round(6 * dp)
+                : loc[1] - h - Math.round(6 * dp);
+        y = Math.max(screen.top + margin, y);
+
+        popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y);
+        panel.setPivotX(w * 0.5f);
+        panel.setPivotY(below ? 0f : h);
+        panel.setAlpha(0f);
+        panel.setScaleX(0.92f);
+        panel.setScaleY(0.92f);
+        panel.setTranslationY(below ? -8 * dp : 8 * dp);
+        panel.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
+                .setDuration(170)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .start();
+    }
+
     // ── Account ─────────────────────────────────────────────────────────────
 
     private void bindAccount() {
@@ -1689,11 +1804,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         View v = act.findViewById(R.id.account_spinner);
         if (!(v instanceof mcAccountSpinner)) return;
         MinecraftAccount account = ((mcAccountSpinner) v).getSelectedAccount();
+        boolean loggedOut = account == null || account.username == null
+                || account.username.trim().isEmpty();
         String label;
         String type;
-        if (account == null || account.username == null || account.username.trim().isEmpty()) {
-            label = "Add account";
-            type = "NEW";
+        if (loggedOut) {
+            label = getString(R.string.zero_home_add_account);
+            type = "";
         } else {
             label = account.username;
             type = account.isMicrosoft ? "MICROSOFT"
@@ -1702,34 +1819,33 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         boolean changed = !label.equals(mLastAccountLabel);
         mLastAccountLabel = label;
         mAccountName.setText(label);
-        mAccountType.setText(type);
+        if (mAccountType != null) {
+            mAccountType.setText(type);
+            mAccountType.setVisibility(loggedOut ? View.GONE : View.VISIBLE);
+        }
         if (mHeroName != null) {
-            // The floating name tag over the character: real username, or a
-            // clean "Player" default when logged out (never "Add account",
-            // never null/blank).
-            boolean loggedOut = account == null || account.username == null
-                    || account.username.trim().isEmpty();
             String tag = loggedOut ? "Player" : label;
             mHeroName.setText(tag);
-            // Feed the SAME name into the in-scene GL name tag (floats above the
-            // head, cannot be clipped or hidden). This is now the ONE visible
-            // name tag; the TextView stays gone as a fallback anchor.
             if (mRenderer != null) mRenderer.setNametag(tag);
         }
-        // Name tag = lh_hero_name TextView (set above). The GL nametag remains
-        // disabled so it can never clip the raised hand or hide behind the bg.
         loadAccountHead(account);
         if (changed && mAccountChip != null) {
-            // Account switch: quick dip-and-back so the swap reads intentional.
             mAccountChip.animate().cancel();
-            mAccountChip.setAlpha(0.25f);
+            mAccountChip.setAlpha(0.35f);
             mAccountChip.animate().alpha(1f).setDuration(220).start();
         }
     }
 
-    /** 3D Minecraft head avatar (existing SkinHead3DRenderer, cached + invalidated on skin change). */
-    private void loadAccountHead(MinecraftAccount account) {
-        if (mAccountHead == null) return;
+    /** 3D Minecraft head avatar when signed in, crisp '+' glyph when signed out. */
+    private void loadAccountHead(@Nullable MinecraftAccount account) {
+        if (mAccountHead == null || getContext() == null) return;
+        if (account == null || account.username == null || account.username.trim().isEmpty()) {
+            mAccountHead.setImageResource(R.drawable.ic_add);
+            mAccountHead.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(
+                            requireContext(), R.color.zero_text_secondary)));
+            return;
+        }
         PojavApplication.sExecutorService.execute(() -> {
             Bitmap head = net.kdt.pojavlaunch.ui.SkinHead3DRenderer.resolve(getResources(), account);
             Tools.runOnUiThread(() -> {
@@ -1755,54 +1871,68 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     // ── Actions ─────────────────────────────────────────────────────────────
 
     private void playLaunchAnimationThenLaunch(String key) {
-        // Hero Skin / Character Launch Transition
-        if (mPlayer != null && mPlayer.getVisibility() == View.VISIBLE) {
-            mPlayer.animate().cancel();
-            mPlayer.animate()
-                    .scaleX(1.35f)
-                    .scaleY(1.35f)
-                    .translationY(-25f * getResources().getDisplayMetrics().density)
-                    .setDuration(450)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.2f))
-                    .start();
+        if (mHeroCard != null) {
+            mHeroCard.animate().cancel();
+            mHeroCard.animate().scaleX(0.985f).scaleY(0.985f).alpha(0.9f).setDuration(220).start();
         }
-        if (mHeroName != null) {
-            mHeroName.animate().cancel();
-            mHeroName.animate()
-                    .scaleX(1.15f)
-                    .scaleY(1.15f)
-                    .alpha(1f)
-                    .setDuration(400)
-                    .start();
+        if (mBottomRow != null) {
+            mBottomRow.animate().alpha(0.45f).setDuration(220).start();
         }
-        if (mAccountChip != null) {
-            mAccountChip.animate().alpha(0.35f).setDuration(350).start();
-        }
-        if (mLibrary != null) {
-            mLibrary.animate().alpha(0.25f).translationY(14f * getResources().getDisplayMetrics().density).setDuration(400).start();
-        }
-
-        getView().postDelayed(() -> {
-            if (!isAdded()) return;
+        View root = getView();
+        if (root != null) {
+            root.postDelayed(() -> {
+                if (!isAdded()) return;
+                launch(key);
+            }, 260);
+        } else {
             launch(key);
-        }, 420);
+        }
     }
 
     private void cancelLaunchVisuals() {
-        if (mPlayer != null && mPlayer.getVisibility() == View.VISIBLE) {
-            mPlayer.animate().cancel();
-            mPlayer.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(300).start();
+        if (mHeroCard != null) {
+            mHeroCard.animate().cancel();
+            mHeroCard.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220).start();
         }
-        if (mHeroName != null) {
-            mHeroName.animate().cancel();
-            mHeroName.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(300).start();
+        if (mBottomRow != null) {
+            mBottomRow.animate().alpha(1f).setDuration(220).start();
         }
-        if (mAccountChip != null) {
-            mAccountChip.animate().alpha(1f).setDuration(250).start();
+    }
+
+    private void openBrowseMods() {
+        if (mPrimaryKey == null) {
+            Context ctx = getContext();
+            if (ctx != null) {
+                Toast.makeText(ctx, "Create a profile first to browse mods", Toast.LENGTH_SHORT).show();
+            }
+            CreationTypeDialog.show(this);
+            return;
         }
-        if (mLibrary != null) {
-            mLibrary.animate().alpha(1f).translationY(0f).setDuration(300).start();
+        LauncherPreferences.DEFAULT_PREF.edit()
+                .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, mPrimaryKey).apply();
+        Bundle args = new Bundle(1);
+        args.putString(ManageModsFragment.BUNDLE_PROFILE_KEY, mPrimaryKey);
+        navigateTo(ModsSearchFragment.class, ModsSearchFragment.TAG, args);
+    }
+
+    private void openResourceBrowser() {
+        if (getActivity() == null) return;
+        if (mPrimaryKey != null) {
+            LauncherPreferences.DEFAULT_PREF.edit()
+                    .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, mPrimaryKey).apply();
         }
+        ResourceBrowserDialog.show(requireActivity());
+    }
+
+    private String formatLastUsed(@Nullable String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return getString(R.string.zero_home_not_played);
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() >= 10 && Character.isDigit(trimmed.charAt(0))) {
+            return "Last played " + trimmed.substring(0, 10);
+        }
+        return "Last played " + trimmed;
     }
 
     private void launch(String key) {

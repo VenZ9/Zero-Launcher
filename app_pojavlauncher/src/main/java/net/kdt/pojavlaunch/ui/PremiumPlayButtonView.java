@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch.ui;
 
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -10,6 +11,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
@@ -25,17 +27,8 @@ import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 
 /**
- * Premium launch button used by profile cards / FastClient home.
- *
- * Idle: platinum capsule + a slow diagonal sheen.
- * Launching: horizontal progress wave, violet edge glow, particle burst and a
- * subtle morph pulse — visually distinct from the normal "download" spinner.
- *
- * Perf notes:
- * - Fixed preallocated paints/path/particle pool; zero per-frame allocations.
- * - Animators only run while attached and visible.
- * - Automatically mirrors ProgressKeeper task state so failure/cancel paths
- *   never leave the button stuck in the launching morph.
+ * Primary PLAY / LAUNCH button with purple/violet gradient, pulsing elevation glow,
+ * idle sheen, and launch particle burst.
  */
 public class PremiumPlayButtonView extends FrameLayout implements TaskCountListener {
 
@@ -50,12 +43,16 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
     private final Path mRoundPath = new Path();
     private final RectF mRect = new RectF();
 
+    private LinearGradient mPurpleGradient;
     private LinearGradient mSheenGradient;
     private LinearGradient mWaveGradient;
-    private int mDefaultAccentColor;
+    private int mAccentColor;
+    private int mAccentLight;
+    private int mAccentDark;
 
     private ValueAnimator mIdleAnimator;
     private ValueAnimator mLaunchAnimator;
+    private ObjectAnimator mGlowPulseAnimator;
     private float mIdleFraction = 0f;
     private float mLaunchFraction = 0f;
     private boolean mLaunching;
@@ -74,10 +71,6 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         if (ProgressKeeper.getTaskCount() == 0) setLaunching(false);
     };
 
-    /**
-     * Launch phases → button beats. STARTING = one glow-burst pop, then settle.
-     * FAILED/IDLE = abort cleanly (never stuck in the launch morph).
-     */
     private final net.kdt.pojavlaunch.launch.LaunchTracker.PhaseListener mLaunchPhaseListener =
             phase -> post(() -> {
                 if (phase == net.kdt.pojavlaunch.launch.LaunchTracker.Phase.STARTING) {
@@ -101,9 +94,11 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         setWillNotDraw(false);
         setClickable(true);
         setFocusable(true);
-        mDefaultAccentColor = ContextCompat.getColor(context, net.kdt.pojavlaunch.R.color.zero_accent);
+        mAccentColor = ContextCompat.getColor(context, net.kdt.pojavlaunch.R.color.zero_accent);
+        mAccentLight = ContextCompat.getColor(context, net.kdt.pojavlaunch.R.color.zero_accent_light);
+        mAccentDark = ContextCompat.getColor(context, net.kdt.pojavlaunch.R.color.zero_accent_dark);
         if (getBackground() instanceof ColorDrawable) {
-            mDefaultAccentColor = ((ColorDrawable) getBackground()).getColor();
+            mAccentColor = ((ColorDrawable) getBackground()).getColor();
             setBackground(null);
         }
         mBasePaint.setStyle(Paint.Style.FILL);
@@ -111,6 +106,12 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mStrokePaint.setStrokeWidth(dp(1.2f));
         mParticlePaint.setStyle(Paint.Style.FILL);
         setLayerType(View.LAYER_TYPE_HARDWARE, null);
+
+        setElevation(dp(8f));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            setOutlineAmbientShadowColor(mAccentColor);
+            setOutlineSpotShadowColor(mAccentLight);
+        }
     }
 
     private int resolveBaseColor() {
@@ -118,18 +119,22 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         if (tint != null) {
             return tint.getColorForState(getDrawableState(), tint.getDefaultColor());
         }
-        return mDefaultAccentColor;
+        return mAccentColor;
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
+        float radius = dp(18f);
         mRect.set(0.5f, 0.5f, w - 0.5f, h - 0.5f);
         mRoundPath.reset();
-        mRoundPath.addRoundRect(mRect, h / 2f, h / 2f, Path.Direction.CW);
+        mRoundPath.addRoundRect(mRect, radius, radius, Path.Direction.CW);
 
+        mPurpleGradient = new LinearGradient(0, 0, w, h,
+                new int[]{0xFF8B5CF6, mAccentColor, mAccentDark},
+                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mSheenGradient = new LinearGradient(0, 0, w * 0.32f, h,
-                new int[]{0x00FFFFFF, 0x59FFFFFF, 0x00FFFFFF},
+                new int[]{0x00FFFFFF, 0x45FFFFFF, 0x00FFFFFF},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mWaveGradient = new LinearGradient(0, 0, Math.max(1, w), 0,
                 new int[]{0x00FFFFFF, 0x55FFFFFF, 0x99FFFFFF, 0x55FFFFFF, 0x00FFFFFF},
@@ -138,14 +143,13 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mWavePaint.setShader(mWaveGradient);
     }
 
-    /** Immediate premium launch morph. Call before dispatching LAUNCH_GAME. */
     public void beginLaunch() {
         mExplicitLaunch = true;
         setLaunching(true);
         spawnParticles();
         animate().cancel();
-        animate().scaleX(0.965f).scaleY(0.90f).setDuration(80)
-                .withEndAction(() -> animate().scaleX(1.035f).scaleY(1.06f)
+        animate().scaleX(0.965f).scaleY(0.92f).setDuration(80)
+                .withEndAction(() -> animate().scaleX(1.03f).scaleY(1.04f)
                         .setDuration(180)
                         .setInterpolator(new AccelerateDecelerateInterpolator())
                         .withEndAction(() -> animate().scaleX(1f).scaleY(1f)
@@ -159,7 +163,6 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         postDelayed(mFailsafeReset, FAILSAFE_MS);
     }
 
-    /** Return to the idle platinum state. */
     public void reset() {
         mExplicitLaunch = false;
         setStopMode(false);
@@ -168,13 +171,10 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
 
     public boolean isStopMode() { return mStopMode; }
 
-    /** Cancel pending verification/download work before the game-process handoff. */
     public void cancelPendingLaunch() {
         net.kdt.pojavlaunch.utils.DownloadControl.requestCancel(com.kdt.mcgui.ProgressLayout.DOWNLOAD_MINECRAFT);
         net.kdt.pojavlaunch.utils.DownloadControl.requestCancel(com.kdt.mcgui.ProgressLayout.UNPACK_RUNTIME);
         net.kdt.pojavlaunch.utils.DownloadControl.requestCancel(com.kdt.mcgui.ProgressLayout.INSTALL_MODPACK);
-        // User-cancelled, NOT a failure — idle() resets the phase without
-        // firing the "Launch failed" notification.
         net.kdt.pojavlaunch.launch.LaunchTracker.idle();
         reset();
     }
@@ -186,26 +186,20 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             android.widget.ImageView icon = (android.widget.ImageView) getChildAt(0);
             icon.setImageResource(stop ? net.kdt.pojavlaunch.R.drawable.ic_stop_square
                     : net.kdt.pojavlaunch.R.drawable.ic_play_arrow);
-            icon.setColorFilter(stop ? 0xFFFFFFFF : 0xFF000000);
+            icon.setColorFilter(0xFFFFFFFF);
         }
         invalidate();
     }
 
-    /**
-     * STARTING beat — the game is truly leaving: one last radial burst and a
-     * bright overshoot pop, then the button sits back down. This is the
-     * launch-only finale; downloads never trigger it.
-     */
     public void completeLaunch() {
         mExplicitLaunch = false;
         spawnParticles();
         animate().cancel();
-        animate().scaleX(1.06f).scaleY(1.09f).setDuration(140)
+        animate().scaleX(1.05f).scaleY(1.06f).setDuration(140)
                 .withEndAction(() -> animate().scaleX(1f).scaleY(1f).setDuration(170)
                         .setInterpolator(new AccelerateDecelerateInterpolator())
                         .start())
                 .start();
-        // Keep the red STOP state visible until the game-process handoff.
     }
 
     public boolean isLaunching() {
@@ -227,8 +221,6 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             if (taskCount > 0) {
                 setLaunching(true);
             } else {
-                // Small settle so the wave completes instead of snapping off;
-                // also completes click-launched runs once every launch task ends.
                 postDelayed(() -> {
                     if (ProgressKeeper.getTaskCount() == 0) {
                         mExplicitLaunch = false;
@@ -245,7 +237,10 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         ProgressKeeper.addTaskCountListener(this, false);
         net.kdt.pojavlaunch.launch.LaunchTracker.addListener(mLaunchPhaseListener);
         onUpdateTaskCount(ProgressKeeper.getTaskCount());
-        if (mAnimationsAllowed) startIdleAnimator();
+        if (mAnimationsAllowed) {
+            startIdleAnimator();
+            startGlowPulse();
+        }
     }
 
     @Override
@@ -254,6 +249,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         ProgressKeeper.removeTaskCountListener(this);
         net.kdt.pojavlaunch.launch.LaunchTracker.removeListener(mLaunchPhaseListener);
         stopIdleAnimator();
+        stopGlowPulse();
         stopLaunchAnimator();
         mLaunching = false;
         mExplicitLaunch = false;
@@ -268,17 +264,42 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mAnimationsAllowed = visibility == View.VISIBLE;
         if (!mAnimationsAllowed) {
             stopIdleAnimator();
+            stopGlowPulse();
             stopLaunchAnimator();
         } else {
             startIdleAnimator();
+            startGlowPulse();
             if (mLaunching) startLaunchAnimator();
+        }
+    }
+
+    private void startGlowPulse() {
+        if (!mAnimationsAllowed || !isAttachedToWindow()) return;
+        if (mGlowPulseAnimator == null) {
+            mGlowPulseAnimator = ObjectAnimator.ofFloat(this, "elevation", dp(6f), dp(16f));
+            mGlowPulseAnimator.setDuration(1800L);
+            mGlowPulseAnimator.setRepeatCount(ValueAnimator.INFINITE);
+            mGlowPulseAnimator.setRepeatMode(ValueAnimator.REVERSE);
+            mGlowPulseAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+            mGlowPulseAnimator.start();
+        } else if (mGlowPulseAnimator.isPaused()) {
+            mGlowPulseAnimator.resume();
+        } else if (!mGlowPulseAnimator.isStarted()) {
+            mGlowPulseAnimator.start();
+        }
+    }
+
+    private void stopGlowPulse() {
+        if (mGlowPulseAnimator != null) {
+            mGlowPulseAnimator.cancel();
+            mGlowPulseAnimator = null;
         }
     }
 
     private void startIdleAnimator() {
         if (mIdleAnimator != null || !mAnimationsAllowed || !isAttachedToWindow()) return;
         mIdleAnimator = ValueAnimator.ofFloat(0f, 1f);
-        mIdleAnimator.setDuration(2400);
+        mIdleAnimator.setDuration(2600);
         mIdleAnimator.setRepeatCount(ValueAnimator.INFINITE);
         mIdleAnimator.setInterpolator(new LinearInterpolator());
         mIdleAnimator.addUpdateListener(a -> {
@@ -324,11 +345,17 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         int save = canvas.save();
         canvas.clipPath(mRoundPath);
         int baseColor = resolveBaseColor();
-        mBasePaint.setShader(null);
-        mBasePaint.setColor(mStopMode ? 0xFFE53945 : baseColor);
+        if (mStopMode) {
+            mBasePaint.setShader(null);
+            mBasePaint.setColor(0xFFE53945);
+        } else {
+            mBasePaint.setShader(mPurpleGradient);
+            mBasePaint.setColor(baseColor);
+        }
         canvas.drawPath(mRoundPath, mBasePaint);
+        mBasePaint.setShader(null);
 
-        // Idle sheen: a quiet diagonal sweep; runs only while visible.
+        // Idle sheen
         float sheenX = (-0.35f + mIdleFraction * 1.7f) * getWidth();
         canvas.save();
         canvas.translate(sheenX, 0);
@@ -337,7 +364,6 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         canvas.restore();
 
         if (mLaunching) {
-            // Premium horizontal wave: progress-like motion, not a circular download.
             canvas.save();
             canvas.translate((mLaunchFraction - 0.5f) * getWidth(), 0);
             canvas.drawRect(-getWidth(), 0, getWidth(), getHeight(), mWavePaint);
@@ -345,18 +371,16 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         }
         canvas.restoreToCount(save);
 
-        // Child content (icon/text).
         super.dispatchDraw(canvas);
 
-        // Glow + edge highlight above content.
         if (mLaunching) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(mLaunchFraction * Math.PI * 2.0);
-            mStrokePaint.setColor((baseColor & 0x00FFFFFF) | 0x55000000);
-            mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.3f));
+            mStrokePaint.setColor((mAccentLight & 0x00FFFFFF) | 0x66000000);
+            mStrokePaint.setStrokeWidth(dp(4.0f + pulse * 1.3f));
             canvas.drawPath(mRoundPath, mStrokePaint);
         }
-        mStrokePaint.setColor(mStopMode ? 0xFFFFA0A7 : mLaunching ? 0x99FFFFFF : 0x4DFFFFFF);
-        mStrokePaint.setStrokeWidth(dp(1.15f));
+        mStrokePaint.setColor(mStopMode ? 0xFFFFA0A7 : mLaunching ? 0xB3FFFFFF : 0x55C4B5FD);
+        mStrokePaint.setStrokeWidth(dp(1.1f));
         canvas.drawPath(mRoundPath, mStrokePaint);
 
         drawParticles(canvas, baseColor);

@@ -251,7 +251,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:letterSpacing="0.06"
-                android:textColor="#000000"
+                android:textColor="#FFFFFF"
                 android:textSize="13.5sp"
                 android:textStyle="bold"
                 tools:text="INSTALL MOD" />

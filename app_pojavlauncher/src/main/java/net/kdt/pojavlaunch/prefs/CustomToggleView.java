@@ -142,12 +142,12 @@ public class CustomToggleView extends View {
         float w = getWidth();
         float h = getHeight();
 
-        // ── Zero Toggle: #14161A / #2A2E38 Off → @color/zero_accent (#00E5FF) On ──
+        // ── Zero Toggle: #18181B / #27272A Off → @color/zero_accent (#7C3AED) On ──
         mTrackRect.set(0, 0, w, h);
         float radius = h / 2f;
         float density = getResources().getDisplayMetrics().density;
         int accentColor = ContextCompat.getColor(getContext(), R.color.zero_accent);
-        int accentDeep = blendColors(accentColor, 0xFF0097A7, 0.30f);
+        int accentDeep = ContextCompat.getColor(getContext(), R.color.zero_accent_dark);
 
         // Travel may overshoot past [0,1] thanks to the spring — clamp it for
         // colour/fill maths, and turn the excess into the thumb's wall-squish.
@@ -155,12 +155,12 @@ public class CustomToggleView extends View {
         float cp = Math.max(0f, Math.min(1f, p));
         float overshoot = p - cp;
 
-        // Off track: Zero surface (#14161A)
+        // Off track: Zero surface (#18181B)
         mPaint.setStyle(Paint.Style.FILL);
-        mPaint.setColor(0xFF14161A);
+        mPaint.setColor(0xFF18181B);
         canvas.drawRoundRect(mTrackRect, radius, radius, mPaint);
 
-        // On track: Zero electric cyan (#00E5FF) gradient beam fading in
+        // On track: Zero purple gradient beam fading in
         if (cp > 0.001f) {
             if (mOnTrackShader == null || mOnTrackShaderWidth != w) {
                 mOnTrackShader = new android.graphics.LinearGradient(0, 0, w, 0,
@@ -174,10 +174,10 @@ public class CustomToggleView extends View {
             mPaint.setAlpha(255);
         }
 
-        // Rim light on the track (#2A2E38 off -> #00E5FF on)
+        // Rim light on the track (#27272A off -> @color/zero_accent on)
         mPaint.setStyle(Paint.Style.STROKE);
         mPaint.setStrokeWidth(Math.max(1f, density));
-        mPaint.setColor(blendColors(0xFF2A2E38, accentColor, cp));
+        mPaint.setColor(blendColors(0xFF27272A, accentColor, cp));
         canvas.drawRoundRect(mTrackRect, radius, radius, mPaint);
         mPaint.setStyle(Paint.Style.FILL);
 

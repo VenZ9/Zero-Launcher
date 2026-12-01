@@ -98,7 +98,7 @@ public class VersionPickerDialog extends DialogFragment {
         mLoading = root.findViewById(R.id.vp_loading);
         net.kdt.pojavlaunch.ui.ShimmerOverlay shimmer = root.findViewById(R.id.vp_loading_shimmer);
         if (shimmer != null) {
-            shimmer.setBandColor(0x2600E5FF);
+            shimmer.setBandColor(0x28A78BFA);
             shimmer.setCornerRadius(16f * getResources().getDisplayMetrics().density);
         }
         mError = root.findViewById(R.id.vp_error);

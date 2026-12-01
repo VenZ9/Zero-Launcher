@@ -124,7 +124,7 @@
             android:background="@drawable/bg_zero_btn_primary"
             android:text="@string/generic_apply"
             android:textAllCaps="true"
-            android:textColor="#000000"
+            android:textColor="#FFFFFF"
             android:textSize="13.5sp"
             android:textStyle="bold" />
     </LinearLayout>
