@@ -1,12 +1,11 @@
 plugins {
     id 'com.android.application' version '8.7.2'
-    id 'com.google.gms.google-services'
 }
 
 static def getDate() { return new Date().format('yyyyMMdd') }
 
 def getVersionName = {
-    // Show clean "CS Launcher Plus v3.1" style version names.
+    // Show clean "Zero Launcher v3.1" style version names.
     String semVer = "3.1.0"
     
     // Try to get a git tag for the full version
@@ -67,22 +66,29 @@ android {
             keyPassword "android"
         }
         release {
-            if (project.hasProperty("signingKeystore") && new File(project.property("signingKeystore")).exists()) {
-                storeFile file(project.property("signingKeystore"))
-                storePassword project.property("signingStorePassword")
-                keyAlias project.property("signingKeyAlias")
-                keyPassword project.property("signingKeyPassword")
-            } else {
-                storeFile file("release.keystore")
-                storePassword "cslauncher2026"
-                keyAlias "cslauncher"
-                keyPassword "cslauncher2026"
+            // Configure release signing from environment variables (or Gradle properties) when present;
+            // leave unset for unsigned local/CI builds.
+            def ksPath = System.getenv("SIGNING_KEYSTORE") ?: project.findProperty("signingKeystore")?.toString()
+            def ksStorePass = System.getenv("SIGNING_STORE_PASSWORD") ?: project.findProperty("signingStorePassword")?.toString()
+            def ksAlias = System.getenv("SIGNING_KEY_ALIAS") ?: project.findProperty("signingKeyAlias")?.toString()
+            def ksKeyPass = System.getenv("SIGNING_KEY_PASSWORD") ?: project.findProperty("signingKeyPassword")?.toString()
+            if (ksPath != null && !ksPath.trim().isEmpty()) {
+                def ksFile = file(ksPath.trim())
+                if (ksFile.isFile()
+                        && ksStorePass != null && !ksStorePass.isEmpty()
+                        && ksAlias != null && !ksAlias.isEmpty()
+                        && ksKeyPass != null && !ksKeyPass.isEmpty()) {
+                    storeFile ksFile
+                    storePassword ksStorePass
+                    keyAlias ksAlias
+                    keyPassword ksKeyPass
+                }
             }
         }
     }
 
     defaultConfig {
-        applicationId "com.cslaucher.plus"
+        applicationId "com.zerolauncher.app"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 10010000
@@ -114,11 +120,9 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "CS Launcher Plus"
-            resValue "string", "app_short_name", "CS Launcher Plus"
-            resValue 'string', 'application_package', 'com.cslaucher.plus.debug'
-            resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'com.cslaucher.plus.scoped.controlfolder.debug'
+            resValue 'string', 'application_package', 'com.zerolauncher.app.debug'
+            resValue 'string', 'storageProviderAuthorities', 'com.zerolauncher.app.scoped.gamefolder.debug'
+            resValue 'string', 'shareProviderAuthority', 'com.zerolauncher.app.scoped.controlfolder.debug'
         }
         proguard {
             initWith debug
@@ -137,11 +141,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             // defaultConfig already set
             // multiDexEnabled = true
-            signingConfig signingConfigs.release
-            resValue "string", "app_name", "CS Launcher Plus"
-            resValue "string", "app_short_name", "CS Launcher Plus"
-            resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.gamefolder'
-            resValue 'string', 'application_package', 'com.cslaucher.plus'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+            resValue 'string', 'storageProviderAuthorities', 'com.zerolauncher.app.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'com.zerolauncher.app.controlfolder'
+            resValue 'string', 'application_package', 'com.zerolauncher.app'
         }
         gplay {
             initWith release

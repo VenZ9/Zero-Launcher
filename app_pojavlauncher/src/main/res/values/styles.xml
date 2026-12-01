@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- ── Default (Dark) ───────────────────────────────────── -->
-    <style name="AppTheme" parent="@style/Theme.Material3.Dark.NoActionBar">
+    <!-- ── Zero Launcher Design System Theme ────────────────── -->
+    <style name="Theme.ZeroLauncher" parent="Theme.Material3.Dark.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowContentOverlay">@null</item>
@@ -12,39 +12,48 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
         <item name="android:textSize">@dimen/_12ssp</item>
-        <item name="colorBgApp">#0B0B0E</item>
-        <item name="colorBgBottomBar">#0B0B0E</item>
-        <item name="colorBgStatusBar">#0B0B0E</item>
+        <item name="colorBgApp">@color/zero_bg</item>
+        <item name="colorBgBottomBar">@color/zero_bg</item>
+        <item name="colorBgStatusBar">@color/zero_bg</item>
         <item name="colorDivider">#1AFFFFFF</item>
-        <item name="themeAccent">@color/premium_cyan</item>
-        <item name="colorTextPrimary">@color/text_primary_white</item>
-        <item name="colorTextSecondary">@color/text_secondary_light</item>
-        <item name="bgMainDrawable">@drawable/bg_premium_cosmic_gradient</item>
-        <item name="android:windowBackground">@drawable/bg_premium_cosmic_gradient</item>
-        <!-- Explicit Material 3 palette: blocks its built-in #D0BCFF lavender fallback. -->
-        <item name="colorPrimary">#FFFFFF</item>
-        <item name="colorOnPrimary">#0D0D0D</item>
-        <item name="colorPrimaryContainer">#FFFFFF</item>
-        <item name="colorOnPrimaryContainer">#0D0D0D</item>
-        <item name="colorSecondary">#D0D0D0</item>
-        <item name="colorOnSecondary">#0D0D0D</item>
+        <item name="themeAccent">@color/zero_accent</item>
+        <item name="colorTextPrimary">@color/zero_text_primary</item>
+        <item name="colorTextSecondary">@color/zero_text_secondary</item>
+        <item name="bgMainDrawable">@color/zero_bg</item>
+        <item name="android:windowBackground">@color/zero_bg</item>
+        <item name="android:colorBackground">@color/zero_bg</item>
+        <item name="android:textColorPrimary">@color/zero_text_primary</item>
+        <item name="android:textColorSecondary">@color/zero_text_secondary</item>
+        <!-- Explicit Material 3 Zero Launcher palette -->
+        <item name="colorPrimary">@color/zero_accent</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimaryContainer">@color/zero_accent</item>
+        <item name="colorOnPrimaryContainer">#000000</item>
+        <item name="colorSecondary">@color/zero_accent</item>
+        <item name="colorOnSecondary">#000000</item>
         <item name="colorSecondaryContainer">#25262D</item>
-        <item name="colorOnSecondaryContainer">#FFFFFF</item>
-        <item name="colorTertiary">#B8B8B8</item>
-        <item name="colorOnTertiary">#0D0D0D</item>
-        <item name="colorAccent">#D0D0D0</item>
-        <item name="colorOnSurface">@color/text_primary_white</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
-        <item name="colorSurface">#141419</item>
+        <item name="colorOnSecondaryContainer">@color/zero_text_primary</item>
+        <item name="colorTertiary">@color/zero_text_secondary</item>
+        <item name="colorOnTertiary">#000000</item>
+        <item name="colorAccent">@color/zero_accent</item>
+        <item name="colorOnSurface">@color/zero_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/zero_text_secondary</item>
+        <item name="colorSurface">@color/zero_surface</item>
         <item name="colorSurfaceVariant">#1B1B22</item>
+        <item name="colorOnBackground">@color/zero_text_primary</item>
     </style>
+
+    <!-- ── Default (Dark) ───────────────────────────────────── -->
+    <style name="AppTheme" parent="Theme.ZeroLauncher" />
     <style name="AppTheme.Gradient">
         <item name="bgMainDrawable">@drawable/bg_gradient_default</item>
         <item name="android:windowBackground">@drawable/bg_gradient_default</item>
         <item name="colorBgBottomBar">@color/cu_bg_bottom_bar</item>
         <item name="colorBgStatusBar">@color/cu_bg_status_bar</item>
-        <item name="colorAccent">#FFFFFF</item>
+        <item name="colorAccent">@color/zero_accent</item>
     </style>
 
     <!-- ── Dialogs ─────────────────────────────────────────── -->

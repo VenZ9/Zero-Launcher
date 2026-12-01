@@ -2,12 +2,14 @@ package net.kdt.pojavlaunch.ui;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.drawable.ColorDrawable;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
@@ -16,6 +18,8 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
@@ -46,9 +50,9 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
     private final Path mRoundPath = new Path();
     private final RectF mRect = new RectF();
 
-    private LinearGradient mBaseGradient;
     private LinearGradient mSheenGradient;
     private LinearGradient mWaveGradient;
+    private int mDefaultAccentColor;
 
     private ValueAnimator mIdleAnimator;
     private ValueAnimator mLaunchAnimator;
@@ -97,10 +101,24 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         setWillNotDraw(false);
         setClickable(true);
         setFocusable(true);
+        mDefaultAccentColor = ContextCompat.getColor(context, net.kdt.pojavlaunch.R.color.zero_accent);
+        if (getBackground() instanceof ColorDrawable) {
+            mDefaultAccentColor = ((ColorDrawable) getBackground()).getColor();
+            setBackground(null);
+        }
+        mBasePaint.setStyle(Paint.Style.FILL);
         mStrokePaint.setStyle(Paint.Style.STROKE);
         mStrokePaint.setStrokeWidth(dp(1.2f));
         mParticlePaint.setStyle(Paint.Style.FILL);
         setLayerType(View.LAYER_TYPE_HARDWARE, null);
+    }
+
+    private int resolveBaseColor() {
+        ColorStateList tint = ViewCompat.getBackgroundTintList(this);
+        if (tint != null) {
+            return tint.getColorForState(getDrawableState(), tint.getDefaultColor());
+        }
+        return mDefaultAccentColor;
     }
 
     @Override
@@ -110,16 +128,12 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mRoundPath.reset();
         mRoundPath.addRoundRect(mRect, h / 2f, h / 2f, Path.Direction.CW);
 
-        mBaseGradient = new LinearGradient(0, 0, w, h,
-                new int[]{0xFFFAFAFC, 0xFFFFFFFF, 0xFFBFC1CB},
-                new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
         mSheenGradient = new LinearGradient(0, 0, w * 0.32f, h,
-                new int[]{0x00FFFFFF, 0x7FFFFFFF, 0x00FFFFFF},
+                new int[]{0x00FFFFFF, 0x59FFFFFF, 0x00FFFFFF},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mWaveGradient = new LinearGradient(0, 0, Math.max(1, w), 0,
-                new int[]{0x00FFFFFF, 0x66FFFFFF, 0xCCD0D0D0, 0x66FFFFFF, 0x00FFFFFF},
+                new int[]{0x00FFFFFF, 0x55FFFFFF, 0x99FFFFFF, 0x55FFFFFF, 0x00FFFFFF},
                 new float[]{0f, 0.28f, 0.5f, 0.72f, 1f}, Shader.TileMode.CLAMP);
-        mBasePaint.setShader(mBaseGradient);
         mSheenPaint.setShader(mSheenGradient);
         mWavePaint.setShader(mWaveGradient);
     }
@@ -172,7 +186,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             android.widget.ImageView icon = (android.widget.ImageView) getChildAt(0);
             icon.setImageResource(stop ? net.kdt.pojavlaunch.R.drawable.ic_stop_square
                     : net.kdt.pojavlaunch.R.drawable.ic_play_arrow);
-            icon.setColorFilter(stop ? 0xFFFFFFFF : 0xFF0E0E11);
+            icon.setColorFilter(stop ? 0xFFFFFFFF : 0xFF000000);
         }
         invalidate();
     }
@@ -309,12 +323,10 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
     protected void dispatchDraw(Canvas canvas) {
         int save = canvas.save();
         canvas.clipPath(mRoundPath);
-        if (mStopMode) {
-            mBasePaint.setShader(null);
-            mBasePaint.setColor(0xFFE53945);
-        }
+        int baseColor = resolveBaseColor();
+        mBasePaint.setShader(null);
+        mBasePaint.setColor(mStopMode ? 0xFFE53945 : baseColor);
         canvas.drawPath(mRoundPath, mBasePaint);
-        if (mStopMode) mBasePaint.setShader(mBaseGradient);
 
         // Idle sheen: a quiet diagonal sweep; runs only while visible.
         float sheenX = (-0.35f + mIdleFraction * 1.7f) * getWidth();
@@ -339,15 +351,15 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         // Glow + edge highlight above content.
         if (mLaunching) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(mLaunchFraction * Math.PI * 2.0);
-            mStrokePaint.setColor(0x55D0D0D0);
+            mStrokePaint.setColor((baseColor & 0x00FFFFFF) | 0x55000000);
             mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.3f));
             canvas.drawPath(mRoundPath, mStrokePaint);
         }
-        mStrokePaint.setColor(mStopMode ? 0xFFFFA0A7 : mLaunching ? 0x99F3F3F7 : 0x66FFFFFF);
+        mStrokePaint.setColor(mStopMode ? 0xFFFFA0A7 : mLaunching ? 0x99FFFFFF : 0x4DFFFFFF);
         mStrokePaint.setStrokeWidth(dp(1.15f));
         canvas.drawPath(mRoundPath, mStrokePaint);
 
-        drawParticles(canvas);
+        drawParticles(canvas, baseColor);
     }
 
     private void spawnParticles() {
@@ -374,12 +386,13 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         }
     }
 
-    private void drawParticles(Canvas canvas) {
+    private void drawParticles(Canvas canvas, int baseColor) {
+        int accentRgb = baseColor & 0x00FFFFFF;
         for (int i = 0; i < PARTICLE_COUNT; i++) {
             int life = mPLife[i];
             if (life <= 0) continue;
             int alpha = Math.min(220, life * 9);
-            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? 0xD0D0D0 : 0xFFFFFF));
+            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? accentRgb : 0xFFFFFF));
             canvas.drawCircle(mPX[i], mPY[i], dp(i % 4 == 0 ? 1.7f : 1.1f), mParticlePaint);
         }
     }

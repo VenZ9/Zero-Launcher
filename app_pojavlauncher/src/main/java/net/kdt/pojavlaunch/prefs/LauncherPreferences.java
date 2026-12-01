@@ -98,6 +98,11 @@ public class LauncherPreferences {
         boolean isDevicePowerful = isDevicePowerful(ctx);
 
         if (DEFAULT_PREF == null) {
+            // NOTE (Migration Safety — Phase 2): Keep the runtime SharedPreferences name as
+            // "cslauncher_settings" for now so existing user installs retain their settings.
+            // A future migration phase must copy/migrate "cslauncher_settings" to
+            // "zero_launcher_settings" atomically across all callers (SharedSettings,
+            // SettingsSaveManager, LauncherPreferenceFragment, MainActivity, etc.).
             DEFAULT_PREF = ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
         }
 
