@@ -30,6 +30,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -466,26 +467,28 @@ public class LauncherPreferenceFragment extends Fragment {
         mCategoryRailScroll.setVisibility(View.VISIBLE);
     }
 
-    /** GRAPHITE nav chip: silver when selected, muted grey when idle. */
+    /** Zero nav chip: primary text when selected, secondary when idle. */
     private void styleNavChip(@NonNull TextView chip, boolean selected) {
-        // Phase 9: vertical rail entry — silver text + left marker when selected,
+        // Phase 9: vertical rail entry — primary text + left marker when selected,
         // muted when idle; each entry carries its section glyph on the left.
         chip.setBackgroundResource(selected ? R.drawable.st_rail_item_on : R.drawable.st_rail_item_off);
-        chip.setTextColor(Color.parseColor(selected ? "#F4F6F9" : "#8A909C"));
+        chip.setTextColor(ContextCompat.getColor(chip.getContext(),
+                selected ? R.color.zero_text_primary : R.color.zero_text_secondary));
         chip.setSelected(selected);
     }
 
     /** Phase 9: put the section icon at the start of a rail entry (pre-tinted at runtime). */
     private void decorateRailChip(@NonNull TextView chip, @Nullable String categoryName, boolean selected) {
         try {
-            android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(
+            android.graphics.drawable.Drawable d = ContextCompat.getDrawable(
                     requireContext(), categoryName == null ? R.drawable.ic_menu_home : resolveCategoryIconByName(categoryName));
             if (d == null) return;
             d = d.mutate();
             float den = getResources().getDisplayMetrics().density;
             int px = (int) (15 * den);
             d.setBounds(0, 0, px, px);
-            d.setTint(Color.parseColor(selected ? "#F4F6F9" : "#6B7180"));
+            d.setTint(ContextCompat.getColor(requireContext(),
+                    selected ? R.color.zero_accent : R.color.zero_text_secondary));
             chip.setCompoundDrawablesRelative(d, null, null, null);
             chip.setCompoundDrawablePadding((int) (10 * den));
         } catch (Throwable ignored) {}
@@ -1251,7 +1254,8 @@ public class LauncherPreferenceFragment extends Fragment {
     private void refreshFavoriteStar(@NonNull android.widget.ImageButton star, @NonNull String key) {
         boolean fav = net.kdt.pojavlaunch.prefs.SettingsMetaStore.isFavorite(star.getContext(), key);
         star.setImageResource(fav ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_star_outline);
-        star.setColorFilter(fav ? 0xFFFFFFFF : 0xFF6B7280);
+        star.setColorFilter(ContextCompat.getColor(star.getContext(),
+                fav ? R.color.zero_accent : R.color.zero_text_secondary));
     }
 
     // ══ Focus-jump: open a page and softly flash the target row ══
@@ -2576,21 +2580,21 @@ public class LauncherPreferenceFragment extends Fragment {
 
             TextView overlineView = new TextView(context);
             overlineView.setText(overline);
-            overlineView.setTextColor(Color.parseColor("#B9BBC4"));
+            overlineView.setTextColor(ContextCompat.getColor(context, R.color.zero_accent));
             overlineView.setTextSize(10);
             overlineView.setTypeface(overlineView.getTypeface(), android.graphics.Typeface.BOLD);
             overlineView.setLetterSpacing(0.12f);
 
             TextView titleView = new TextView(context);
             titleView.setText(title);
-            titleView.setTextColor(Color.parseColor("#F0F0F3"));
+            titleView.setTextColor(ContextCompat.getColor(context, R.color.zero_text_primary));
             titleView.setTextSize(16);
             titleView.setTypeface(titleView.getTypeface(), android.graphics.Typeface.BOLD);
             titleView.setPadding(0, dp(4), 0, 0);
 
             TextView summaryView = new TextView(context);
             summaryView.setText(summary);
-            summaryView.setTextColor(Color.parseColor("#9C9CA8"));
+            summaryView.setTextColor(ContextCompat.getColor(context, R.color.zero_text_secondary));
             summaryView.setTextSize(12);
             summaryView.setPadding(0, dp(4), 0, 0);
 
@@ -2649,7 +2653,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 android.widget.ImageView glyph = card.findViewById(R.id.pin_card_glyph);
                 glyph.setImageResource(isFavorite
                         ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_recent);
-                glyph.setColorFilter(isFavorite ? 0xFFFFFFFF : 0xFF9CA3AF);
+                glyph.setColorFilter(ContextCompat.getColor(ctx,
+                        isFavorite ? R.color.zero_accent : R.color.zero_text_secondary));
 
                 View remove = card.findViewById(R.id.pin_card_remove);
                 if (isFavorite) {

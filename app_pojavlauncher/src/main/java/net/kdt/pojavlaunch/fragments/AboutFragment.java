@@ -7,12 +7,12 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import android.widget.Toast;
 import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -20,8 +20,9 @@ import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
- * About page — premium animated page with the launcher story, credits to
- * PojavLauncher and Amethyst, community links and the GPL v3 legal notice.
+ * About page — Zero Launcher brand identity, owner/lead developer credit,
+ * open-source attributions (PojavLauncher, CS Launcher Plus, Amethyst, bundled libraries),
+ * community links, and GPLv3 legal notice.
  */
 public class AboutFragment extends Fragment {
 
@@ -43,7 +44,8 @@ public class AboutFragment extends Fragment {
         // Version chip
         TextView versionChip = view.findViewById(R.id.about_version_chip);
         if (versionChip != null) {
-            versionChip.setText("v1.0.0");
+            String ver = BuildConfig.VERSION_NAME != null ? BuildConfig.VERSION_NAME : "1.0.0";
+            versionChip.setText(ver.startsWith("v") ? ver : "v" + ver);
             // Temporary debug/testing feature: tap version chip 20 times to unlock & view FCM token
             versionChip.setOnClickListener(new View.OnClickListener() {
                 private int clicks = 0;
@@ -79,40 +81,43 @@ public class AboutFragment extends Fragment {
         if (MotionSpeed.isEnabled()) {
             view.post(() -> {
                 if (!isAdded() || isRemoving()) return;
-                // Welcome animation
+                // Hero card entrance
                 View heroCard = view.findViewById(R.id.about_hero_card);
                 if (heroCard != null) {
                     heroCard.setAlpha(0f);
-                    heroCard.setScaleX(0.9f);
-                    heroCard.setScaleY(0.9f);
+                    heroCard.setScaleX(0.92f);
+                    heroCard.setScaleY(0.92f);
                     heroCard.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                            .setDuration((long)(400 * MotionSpeed.factor()))
-                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.2f))
+                            .setDuration((long) (380 * MotionSpeed.factor()))
+                            .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f))
                             .start();
                 }
-                // Hero logo pops in with a jelly overshoot
+                // Hero logo pops in cleanly
                 View logo = view.findViewById(R.id.about_cs_logo);
                 if (logo != null) UiMotion.popIn(logo);
 
-                // Staggered cascade: hero → credits → links → legal
-                cascade(view.findViewById(R.id.about_credits_heading), 100);
-                cascade(view.findViewById(R.id.about_pojav_card), 170);
-                cascade(view.findViewById(R.id.about_amethyst_card), 240);
-                cascade(view.findViewById(R.id.about_links_heading), 310);
-                cascade(view.findViewById(R.id.about_link_discord), 370);
-                cascade(view.findViewById(R.id.about_link_website), 420);
-                cascade(view.findViewById(R.id.about_link_github), 470);
-                cascade(view.findViewById(R.id.about_legal_heading), 530);
-                cascade(view.findViewById(R.id.about_legal_card), 590);
+                // Staggered cascade: owner -> open source attributions -> links -> legal
+                cascade(view.findViewById(R.id.about_owner_heading), 80);
+                cascade(view.findViewById(R.id.about_owner_card), 130);
+                cascade(view.findViewById(R.id.about_credits_heading), 180);
+                cascade(view.findViewById(R.id.about_pojav_card), 230);
+                cascade(view.findViewById(R.id.about_cslauncher_card), 280);
+                cascade(view.findViewById(R.id.about_amethyst_card), 330);
+                cascade(view.findViewById(R.id.about_libs_card), 380);
+                cascade(view.findViewById(R.id.about_links_heading), 210);
+                cascade(view.findViewById(R.id.about_link_discord), 260);
+                cascade(view.findViewById(R.id.about_link_website), 310);
+                cascade(view.findViewById(R.id.about_link_github), 360);
+                cascade(view.findViewById(R.id.about_legal_heading), 430);
+                cascade(view.findViewById(R.id.about_legal_card), 480);
 
-                // Legal notice — TYPEWRITER reveal (user req: text appears as
-                // if being written), starts right after the legal card lands.
+                // Legal notice typewriter reveal
                 mHandler.postDelayed(() -> typewriter(
                         view.findViewById(R.id.about_legal_text),
-                        getString(R.string.cs_about_legal_text)), 950);
+                        getString(R.string.cs_about_legal_text)), 820);
             });
         } else {
-            // Animations off → show the legal text instantly.
+            // Animations off -> show the legal text instantly.
             TextView legal = view.findViewById(R.id.about_legal_text);
             if (legal != null) legal.setText(getString(R.string.cs_about_legal_text));
         }

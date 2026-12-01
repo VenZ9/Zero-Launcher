@@ -313,34 +313,44 @@
     <string name="cs_navtip_settings">Settings</string>
 
     <!-- ── Launch screen: black stage + optional user GIF (video removed) ── -->
-    <string name="cs_about_title">About CS LAUNCHER PLUS</string>
+    <string name="cs_about_title">About Zero Launcher</string>
     <string name="cs_launch_color_set">Launch color set</string>
     <string name="cs_launch_color_reset">Launch color reset to black</string>
-    <string name="cs_about_name">CS LAUNCHER PLUS</string>
-    <string name="cs_about_tagline">YOUR MINECRAFT. REIMAGINED.</string>
-    <string name="cs_about_made_for">MADE WITH ❤ FOR MINECRAFT: JAVA EDITION ON ANDROID</string>
-    <string name="cs_about_credits_heading">Built on Legends</string>
-    <string name="cs_about_credit_badge">CREDIT</string>
+    <string name="cs_about_name">ZERO LAUNCHER</string>
+    <string name="cs_about_tagline">MINECRAFT: JAVA EDITION ON ANDROID</string>
+    <string name="cs_about_made_for">ENGINEERED FOR PERFORMANCE &amp; CLARITY</string>
+    <string name="cs_about_owner_heading">Owner &amp; Lead Developer</string>
+    <string name="cs_about_owner_name">whos.zayn_</string>
+    <string name="cs_about_owner_role">OWNER &amp; LEAD DEVELOPER</string>
+    <string name="cs_about_owner_discord">Discord: whos.zayn_</string>
+    <string name="cs_about_credits_heading">Open Source Attributions</string>
+    <string name="cs_about_credit_badge">GPLv3</string>
     <string name="cs_about_pojav_name">PojavLauncher</string>
-    <string name="cs_about_pojav_role">THE ENGINE THAT STARTED IT ALL</string>
-    <string name="cs_about_pojav_desc">PojavLauncher is the legendary open-source Minecraft: Java Edition launcher for Android — the very engine that proved Java Edition can run beautifully on phones. Almost every mobile launcher today stands on the shoulders of this project, and CS LAUNCHER PLUS is honoured to carry its spirit forward. Based on the original Boardwalk concept by zhuowei, PojavLauncher brought the dream of portable Java Edition to millions of players.</string>
+    <string name="cs_about_pojav_role">PojavLauncherTeam/PojavLauncher · Boardwalk by zhuowei · GPLv3</string>
+    <string name="cs_about_pojav_desc">The foundational open-source Minecraft: Java Edition launcher for Android, built upon the original Boardwalk concept by zhuowei. Zero Launcher preserves PojavLauncher\'s core runtime heritage and GPLv3 freedoms.</string>
+    <string name="cs_about_cslauncher_name">CS Launcher Plus</string>
+    <string name="cs_about_cslauncher_role">Craft Studio Development Group · ROHIT_45 · GPLv3</string>
+    <string name="cs_about_cslauncher_desc">Derivative upstream project by Craft Studio Development Group (ROHIT_45). In accordance with the project NOTICE and GNU GPLv3, all inherited modifications and upstream notices are preserved under GPLv3.</string>
     <string name="cs_about_amethyst_name">Amethyst</string>
-    <string name="cs_about_amethyst_role">THE UPSTREAM WE GREW FROM</string>
-    <string name="cs_about_amethyst_desc">Amethyst is the modern, polished fork of PojavLauncher that gave CS LAUNCHER PLUS its direct DNA — its architecture, its renderer stack and its commitment to performance. From Amethyst we inherited the rock-solid launch pipeline and the multi-renderer engine (GL4ES, Zink, MobileGlues and more), and then we rebuilt the whole experience on top of it. Thank you, Amethyst team.</string>
-    <string name="cs_about_links_heading">Find Us</string>
+    <string name="cs_about_amethyst_role">AngelAuraMC/Amethyst-Android · GPLv3</string>
+    <string name="cs_about_amethyst_desc">Modern open-source PojavLauncher fork contributing launch pipeline architecture, multi-renderer support (GL4ES, Zink, MobileGlues), and Android runtime optimizations under GPLv3.</string>
+    <string name="cs_about_libs_name">Bundled Libraries &amp; Runtimes</string>
+    <string name="cs_about_libs_role">THIRD-PARTY OPEN SOURCE COMPONENTS</string>
+    <string name="cs_about_libs_desc">LWJGL3, Caciocavallo, ANGLE (Apache-2.0 / ANGLE_LICENSE), GL4ES, MobileGlues, Mesa/Zink, OpenJDK, ByteHook, JNA, Apache Commons, Gson, Material Components, and Noto Sans / Minecraftia (SIL OFL 1.1 — LICENSE_OFL.txt).</string>
+    <string name="cs_about_links_heading">Channels</string>
     <string name="cs_about_discord_title">Discord Community</string>
-    <string name="cs_about_discord_sub">Join the server — help, mods, builds &amp; friends</string>
+    <string name="cs_about_discord_sub">Join the server — support, builds &amp; community</string>
     <string name="cs_about_website_title">Official Website</string>
-    <string name="cs_about_website_sub">cs-launcher.netlify.app — news, guides &amp; downloads</string>
+    <string name="cs_about_website_sub">News, guides &amp; launcher downloads</string>
     <string name="cs_about_github_title">GitHub</string>
-    <string name="cs_about_github_sub">craftstudioteam — open source, free forever</string>
-    <string name="cs_about_legal_heading">Legal Notice</string>
-    <string name="cs_about_legal_text">CS LAUNCHER PLUS is free, open-source software released under the GNU General Public License v3.0 (GPL v3). It is a fork of Amethyst (AngelAuraMC/Amethyst-Android), which itself builds upon PojavLauncher (PojavLauncherTeam/PojavLauncher) and the original Boardwalk by zhuowei. We are deeply grateful to all of these projects and their contributors.
+    <string name="cs_about_github_sub">Open source software — GNU GPLv3</string>
+    <string name="cs_about_legal_heading">License &amp; Notice</string>
+    <string name="cs_about_legal_text">Zero Launcher is free, open-source software licensed under the GNU General Public License v3.0 (GPLv3). It builds upon CS Launcher Plus (Craft Studio Development Group / ROHIT_45), Amethyst (AngelAuraMC/Amethyst-Android), PojavLauncher (PojavLauncherTeam/PojavLauncher), and the original Boardwalk by zhuowei.
 
-Minecraft is a trademark of Mojang Synergies AB / Microsoft Corporation. CS LAUNCHER PLUS is an independent community project and is NOT affiliated with, endorsed by, or sponsored by Mojang or Microsoft. All Minecraft assets and content belong to their respective owners. To play online you need a legitimate Minecraft: Java Edition account.
+"Minecraft" and "Mojang" are trademarks or registered trademarks of Mojang Synergies AB / Microsoft Corporation. Zero Launcher is an independent open-source project and is NOT affiliated with, endorsed by, approved by, or sponsored by Mojang Studios or Microsoft Corporation. To play online you need a legitimate Minecraft: Java Edition account.
 
-Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SDL, and more) remain under their own respective licenses. See the NOTICE and LICENSE files inside the repository for full details.</string>
-    <string name="cs_about_footer">CRAFT STUDIO • FREE FOREVER • MADE WITH PASSION</string>
+Third-party components (LWJGL3, Caciocavallo, ANGLE [Apache-2.0 / ANGLE_LICENSE], GL4ES, MobileGlues, Mesa/Zink, OpenJDK, ByteHook, JNA, Apache Commons, Gson, Material Components, and Noto Sans / Minecraftia [LICENSE_OFL.txt]) remain under their respective licenses. See NOTICE and LICENSE in the repository for full details.</string>
+    <string name="cs_about_footer">ZERO LAUNCHER • OPEN SOURCE • GPLv3</string>
     <string name="cs_about_coming_soon">The full About page is coming soon. For now: %1$s</string>
     <string name="cs_launch_gif_title">Launch Screen GIF</string>
     <string name="cs_launch_gif_summary">Launch stays a clean black screen. Pick any GIF from storage to play on it while the game loads (up to 50 MB).</string>

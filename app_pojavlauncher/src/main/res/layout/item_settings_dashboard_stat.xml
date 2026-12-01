@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:layout_marginEnd="8dp"
     android:layout_weight="1"
-    android:background="@drawable/st_stat_tile"
+    android:background="@drawable/ss_card"
     android:orientation="vertical"
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp">
@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
-        android:textColor="#F4F6F9"
+        android:textColor="@color/zero_text_primary"
         android:textSize="16sp" />
 
     <TextView
@@ -24,6 +24,6 @@
         android:layout_marginTop="2dp"
         android:letterSpacing="0.1"
         android:textAllCaps="true"
-        android:textColor="#6B7180"
+        android:textColor="@color/zero_text_secondary"
         android:textSize="8.5sp" />
 </LinearLayout>

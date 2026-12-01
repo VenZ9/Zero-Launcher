@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/bgMainDrawable">
+    android:background="@color/zero_bg">
 
     <com.kdt.mcgui.mcAccountSpinner
         android:id="@+id/account_spinner"
@@ -30,9 +30,8 @@
     <include
         android:id="@+id/lh_dock"
         layout="@layout/include_lh_dock"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
+        android:layout_width="@dimen/lh_dock_width"
+        android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/account_spinner" />

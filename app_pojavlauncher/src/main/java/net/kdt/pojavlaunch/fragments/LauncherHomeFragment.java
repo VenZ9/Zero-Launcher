@@ -22,6 +22,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -31,8 +32,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.kdt.mcgui.mcAccountSpinner;
 import net.kdt.pojavlaunch.PojavProfile;
 
-import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.PojavApplication;
+import net.kdt.pojavlaunch.ProfileLogActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
@@ -42,17 +43,17 @@ import net.kdt.pojavlaunch.extra.ExtraListener;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
-import net.kdt.pojavlaunch.profiles.ProfileIconCache;
+import net.kdt.pojavlaunch.profiles.ProfileLogStore;
 import net.kdt.pojavlaunch.tutorial.DragTutorialHost;
 import net.kdt.pojavlaunch.tutorial.HomeTutorial;
 import net.kdt.pojavlaunch.ui.PremiumPlayButtonView;
 import net.kdt.pojavlaunch.ui.SkinGLRenderer;
+import net.kdt.pojavlaunch.ui.ZeroVoxelBackgroundView;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
-import java.time.Instant;
 import android.widget.ProgressBar;
 
 import com.kdt.mcgui.ProgressLayout;
@@ -60,7 +61,6 @@ import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.ProgressListener;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -93,17 +93,30 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private String mPrimaryKey = null;
     private int mPrimaryMods = -1;
 
-    // Background crossfade pair
-    private ImageView mBgA, mBgB;
-    private boolean mBgFrontIsA = true;
+    // Ambient 3D voxel background + scroll parallax tracking
+    private ZeroVoxelBackgroundView mVoxelBg;
+    private NestedScrollView mDashboardScroll;
+    private int mDashScrollY = 0;
+    private int mLibraryScrollX = 0;
 
-    // Stage
+    // Stage & Dashboard
     private TextView mLaunchLabel;
     private TextView mHeroName;
     private PremiumPlayButtonView mLaunchButton;
+    private View mProfileCard;
+    private TextView mProfileName;
+    private View mEditBtn;
     private View mLaunchSpecs;
+    private TextView mSpecVersionText;
     private TextView mSpecJavaText;
+    private TextView mSpecLoaderText;
+    private TextView mSpecRendererText;
     private TextView mSpecRamText;
+    private TextView mSpecModsText;
+    private View mActionFolder;
+    private View mActionMods;
+    private View mActionLogs;
+    private View mSkinHint;
     private android.opengl.GLSurfaceView mPlayer;
     private SkinGLRenderer mRenderer;
     /** Delayed re-fetch budget when the character had to fall back to Steve. */
@@ -147,13 +160,24 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        mBgA = view.findViewById(R.id.lh_bg_a);
-        mBgB = view.findViewById(R.id.lh_bg_b);
+        mVoxelBg = view.findViewById(R.id.lh_voxel_bg);
+        mDashboardScroll = view.findViewById(R.id.lh_dashboard_scroll);
         mLaunchButton = view.findViewById(R.id.lh_launch_button);
         mLaunchLabel = view.findViewById(R.id.lh_launch_label);
+        mProfileCard = view.findViewById(R.id.lh_profile_card);
+        mProfileName = view.findViewById(R.id.lh_profile_name);
+        mEditBtn = view.findViewById(R.id.lh_edit_btn);
         mLaunchSpecs = view.findViewById(R.id.lh_launch_specs);
+        mSpecVersionText = view.findViewById(R.id.lh_spec_version_text);
         mSpecJavaText = view.findViewById(R.id.lh_spec_java_text);
+        mSpecLoaderText = view.findViewById(R.id.lh_spec_loader_text);
+        mSpecRendererText = view.findViewById(R.id.lh_spec_renderer_text);
         mSpecRamText = view.findViewById(R.id.lh_spec_ram_text);
+        mSpecModsText = view.findViewById(R.id.lh_spec_mods_text);
+        mActionFolder = view.findViewById(R.id.lh_action_folder);
+        mActionMods = view.findViewById(R.id.lh_action_mods);
+        mActionLogs = view.findViewById(R.id.lh_action_logs);
+        mSkinHint = view.findViewById(R.id.lh_skin_hint);
         mHeroName = view.findViewById(R.id.lh_hero_name);
         mPlayer = view.findViewById(R.id.lh_player);
         setupPlayer();
@@ -173,15 +197,55 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         setupLibrary();
 
-        // PENCIL → edit page of the SELECTED profile (same flow as ⋮ Edit Instance).
-        View editBtn = view.findViewById(R.id.lh_edit_btn);
-        if (editBtn != null) {
-            UiMotion.pressFeedback(editBtn);
-            editBtn.setOnClickListener(v -> {
+        if (mDashboardScroll != null) {
+            mDashboardScroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                    (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                        mDashScrollY = scrollY;
+                        updateVoxelParallax();
+                    });
+        }
+
+        if (mSkinHint != null) {
+            UiMotion.pressFeedback(mSkinHint);
+            mSkinHint.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                Tools.swapFragment(requireActivity(), SkinLibraryOverviewFragment.class,
+                        SkinLibraryOverviewFragment.TAG, null);
+            });
+        }
+
+        // Manage → edit page of the SELECTED profile.
+        if (mEditBtn != null) {
+            UiMotion.pressFeedback(mEditBtn);
+            mEditBtn.setOnClickListener(v -> {
                 if (mPrimaryKey == null) return;
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 LauncherPreferences.DEFAULT_PREF.edit()
                         .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, mPrimaryKey).apply();
                 navigateTo(ProfileEditorFragment.class, ProfileEditorFragment.TAG, null);
+            });
+        }
+
+        // Quick Actions Row: Game Folder, Manage Mods, View Logs
+        if (mActionFolder != null) {
+            UiMotion.pressFeedback(mActionFolder);
+            mActionFolder.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                openGameFolder();
+            });
+        }
+        if (mActionMods != null) {
+            UiMotion.pressFeedback(mActionMods);
+            mActionMods.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                openManageMods();
+            });
+        }
+        if (mActionLogs != null) {
+            UiMotion.pressFeedback(mActionLogs);
+            mActionLogs.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                openProfileLogs();
             });
         }
 
@@ -204,26 +268,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         mAccountChip.setOnClickListener(v -> switchAccount());
 
-        // ── Brand cluster (top-left, Phase 8): YouTube red / Discord blurple.
-        //    Slides in from the left while the account chip lands on the right;
-        //    the pills pop one after another (anime stagger). ──
         View brand = view.findViewById(R.id.lh_brand_cluster);
-        View yt = view.findViewById(R.id.lh_btn_youtube);
-        View dc = view.findViewById(R.id.lh_btn_discord);
-        if (yt != null) yt.setOnClickListener(v -> {
-            net.kdt.pojavlaunch.Anime.pop(v);
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            net.kdt.pojavlaunch.CsLinks.open(v.getContext(), net.kdt.pojavlaunch.CsLinks.YOUTUBE);
-        });
-        if (dc != null) dc.setOnClickListener(v -> {
-            net.kdt.pojavlaunch.Anime.pop(v);
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            net.kdt.pojavlaunch.CsLinks.open(v.getContext(), net.kdt.pojavlaunch.CsLinks.DISCORD);
-        });
         if (brand != null) {
             net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-            net.kdt.pojavlaunch.Anime.in(yt, net.kdt.pojavlaunch.Anime.Fx.POP, 420, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
-            net.kdt.pojavlaunch.Anime.in(dc, net.kdt.pojavlaunch.Anime.Fx.POP, 500, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             net.kdt.pojavlaunch.Anime.in(mAccountChip, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         }
 
@@ -231,7 +278,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         UiMotion.attachTouchFeedback(view.findViewById(R.id.lh_content));
 
         // ── Display-cutout safety (works for top-left / top-center / top-right
-        //    punch-holes and any orientation — never hardcoded). The artwork
+        //    punch-holes and any orientation — never hardcoded). The voxel bg
         //    stays full-bleed behind; only the interactive layer is padded out
         //    of the real cutout area using platform insets. ──
         final View content = view.findViewById(R.id.lh_content);
@@ -247,22 +294,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             v.setPadding(l, t, r, b);
             return insets;
         });
-        // The activity consumes insets at its root, so the listener above may
-        // never fire under edge-to-edge. Apply the real cutout padding directly
-        // from the root window insets as well, so the account chip / stage stay
-        // clear of a notch in fullscreen landscape regardless of dispatch.
         content.post(() -> applyCutoutPaddingDirect(content));
-
-        // Background artwork: dim + desaturate so it stays atmospheric and
-        // never competes with the player, titles or controls.
-        android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(new float[]{
-                0.90f, 0, 0, 0, 0,
-                0, 0.90f, 0, 0, 0,
-                0, 0, 0.94f, 0, 0,
-                0, 0, 0, 1, 0});
-        android.graphics.ColorMatrixColorFilter filter = new android.graphics.ColorMatrixColorFilter(cm);
-        mBgA.setColorFilter(filter);
-        mBgB.setColorFilter(filter);
 
         playEntrance(view);
 
@@ -361,13 +393,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // head + raised (left) hand clear of the ortho frustum's top edge so
         // NOTHING clips (empirically -1.4 was clean; -1.5 keeps that margin at
         // the larger zoom), while the feet stay above the launch row.
-        mRenderer.mZoomFactor = 1.06f;
-        mRenderer.mVerticalShift = -1.9f;
-        // The 3/4-view yaw + raised left hand push the visible body mass toward
-        // screen-right, so the figure reads as offset from the LAUNCH button
-        // axis. Nudge the whole scene left so the head/torso sit dead-centre
-        // over the button. (Home framing only; Skin Management is untouched.)
-        mRenderer.mHorizontalShift = -2.8f;
+        mRenderer.mZoomFactor = 0.90f;
+        mRenderer.mVerticalShift = -1.6f;
+        mRenderer.mHorizontalShift = 0f;
         mRenderer.mAutoRotate = false;
         // Home draws its name tag in the UI layer (lh_hero_name TextView) above
         // the GL surface. The surface top is anchored BELOW that TextView, so it
@@ -412,7 +440,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // Tapping the character opens Skin Management — restricted to actual character bounds.
         mPlayer.setClickable(true);
         final float density = getResources().getDisplayMetrics().density;
-        final float characterHalfWidth = 85f * density;
         mPlayer.setOnTouchListener(new android.view.View.OnTouchListener() {
             private float downX, downY;
             private boolean downOnCharacter;
@@ -422,9 +449,10 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 float x = event.getX();
                 float y = event.getY();
                 float cx = v.getWidth() / 2f;
-                float top = v.getHeight() * 0.10f;
+                float halfWidth = Math.min(85f * density, v.getWidth() * 0.45f);
+                float top = v.getHeight() * 0.08f;
                 float bottom = v.getHeight() * 0.95f;
-                boolean onCharacter = Math.abs(x - cx) <= characterHalfWidth && y >= top && y <= bottom;
+                boolean onCharacter = Math.abs(x - cx) <= halfWidth && y >= top && y <= bottom;
 
                 switch (event.getActionMasked()) {
                     case android.view.MotionEvent.ACTION_DOWN:
@@ -709,6 +737,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                         .setDuration(480).start();
             }
             UiMotion.heroIn(mLaunchButton);
+            UiMotion.slideIn(mProfileCard, 1, 80);
             UiMotion.slideIn(mLibrary, 2, 140);
             UiMotion.slideIn(mAccountChip, 1, 90);
         });
@@ -870,6 +899,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LauncherProfiles.addUpdateListener(mProfilesWrittenListener);
         loadData();
         bindAccount();
+        if (mVoxelBg != null) mVoxelBg.resumeAnimation();
         if (mPlayer != null) mPlayer.onResume();
         startPoseDriver();
         registerDlListeners();
@@ -891,6 +921,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LauncherProfiles.removeUpdateListener(mProfilesWrittenListener);
         stopPoseDriver();
         unregisterDlListeners();
+        if (mVoxelBg != null) mVoxelBg.pauseAnimation();
         if (mPlayer != null) mPlayer.onPause();
         if (mRenderer != null) mRenderer.onPause();
         super.onPause();
@@ -948,7 +979,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         if (mKeys.isEmpty()) {
             mPrimaryKey = null;
             mLaunchLabel.setText("CREATE");
-            crossfadeBackground(null);
+            if (mEditBtn != null) mEditBtn.setVisibility(View.GONE);
+            if (mProfileName != null) mProfileName.setText("No Profile Selected");
+            if (mSpecVersionText != null) mSpecVersionText.setText("—");
+            if (mSpecJavaText != null) mSpecJavaText.setText("—");
+            if (mSpecLoaderText != null) mSpecLoaderText.setText("Vanilla");
+            if (mSpecRendererText != null) mSpecRendererText.setText(getString(R.string.global_default));
             if (mLaunchSpecs != null) mLaunchSpecs.setVisibility(View.GONE);
             return;
         }
@@ -957,48 +993,33 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mLaunchLabel.setText("LAUNCH");
         mLaunchButton.setContentDescription("Launch " + (p.name != null ? p.name : "instance"));
 
+        if (mEditBtn != null) mEditBtn.setVisibility(View.VISIBLE);
+        if (mProfileName != null) mProfileName.setText(p.name != null ? p.name : "Profile");
+        if (mSpecVersionText != null) mSpecVersionText.setText(displayVersion(p.lastVersionId));
+        if (mSpecJavaText != null) mSpecJavaText.setText(resolveJavaVersion(p));
+        String loader = loaderName(p.lastVersionId);
+        if (mSpecLoaderText != null) mSpecLoaderText.setText(loader != null ? loader : "Vanilla");
+        if (mSpecRendererText != null) mSpecRendererText.setText(resolveRendererName(p));
+
         if (mLaunchSpecs != null) {
             mLaunchSpecs.setVisibility(View.VISIBLE);
-            if (mSpecJavaText != null) mSpecJavaText.setText(resolveJavaVersion(p));
             if (mSpecRamText != null) mSpecRamText.setText(resolveAllocatedRam());
+            if (mSpecModsText != null) mSpecModsText.setText("… mods");
         }
 
-        // Async: mods count + stage background artwork.
+        // Async: mods count for the selected profile.
         final String key = mPrimaryKey;
         PojavApplication.sExecutorService.execute(() -> {
             int count = countMods(p);
-            Drawable bg = ProfileIconCache.fetchBackground(getResources(), key, p.background);
             Tools.runOnUiThread(() -> {
                 if (!isAdded() || !key.equals(mPrimaryKey)) return;
                 mPrimaryMods = count;
-                crossfadeBackground(bg);
+                if (mSpecModsText != null) {
+                    mSpecModsText.setText(count == 1 ? "1 mod" : count + " mods");
+                }
             });
         });
     }
-
-    /** Crossfades the full-screen artwork between the two layers (dimmed to 55%). */
-    private void crossfadeBackground(@Nullable Drawable next) {
-        if (next == null) {
-            // Elegant Minecraft-themed fallback.
-            next = androidx.core.content.ContextCompat.getDrawable(requireContext(),
-                    R.drawable.bg_hero_minecraft);
-        }
-        final float target = 0.55f;
-        ImageView incoming = mBgFrontIsA ? mBgB : mBgA;
-        ImageView outgoing = mBgFrontIsA ? mBgA : mBgB;
-        incoming.setImageDrawable(next);
-        incoming.animate().cancel();
-        outgoing.animate().cancel();
-        incoming.setAlpha(0f);
-        incoming.setVisibility(View.VISIBLE);
-        incoming.animate().alpha(target).setDuration(420).start();
-        outgoing.animate().alpha(0f).setDuration(420)
-                .withEndAction(() -> outgoing.setVisibility(View.GONE))
-                .start();
-        mBgFrontIsA = !mBgFrontIsA;
-    }
-
-    // ── Continue pill (last played, excluding the primary) ──────────────────
 
     // ── Library carousel ────────────────────────────────────────────────────
 
@@ -1061,6 +1082,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             if (mTouchHelper != null) mTouchHelper.startDrag(holder);
         });
         mLibrary.setAdapter(mAdapter);
+        mLibrary.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                mLibraryScrollX += dx;
+                updateVoxelParallax();
+            }
+        });
 
         mTouchHelper = new ItemTouchHelper(new ItemTouchHelper.Callback() {
             /**
@@ -1160,6 +1188,14 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mLibrary.setVisibility(View.VISIBLE);
         mLibrary.stopScroll();
         mLibrary.scrollToPosition(0);
+        if (mDashboardScroll != null) {
+            mDashboardScroll.post(() -> {
+                if (mDashboardScroll != null && mLibrary != null) {
+                    int targetY = Math.max(0, mLibrary.getBottom() - mDashboardScroll.getHeight());
+                    mDashboardScroll.smoothScrollTo(0, targetY);
+                }
+            });
+        }
         return true;
     }
 
@@ -1723,7 +1759,92 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         Tools.swapFragment(requireActivity(), cls, tag, args);
     }
 
+    private void updateVoxelParallax() {
+        if (mVoxelBg != null) {
+            mVoxelBg.setParallaxOffset(-mLibraryScrollX * 0.14f, -mDashScrollY * 0.22f);
+        }
+    }
+
+    private void openGameFolder() {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        File gameDir = null;
+        if (!mProfiles.isEmpty() && mProfiles.get(0) != null) {
+            gameDir = mProfiles.get(0).resolveGameDir();
+        }
+        if (gameDir == null) {
+            gameDir = new File(Tools.DIR_GAME_HOME);
+        }
+        try {
+            if (!gameDir.exists()) {
+                gameDir.mkdirs();
+            }
+            Tools.openPath(ctx, gameDir, false);
+        } catch (Throwable t) {
+            Toast.makeText(ctx, "Unable to open game folder", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openManageMods() {
+        if (mPrimaryKey == null) {
+            Context ctx = getContext();
+            if (ctx != null) {
+                Toast.makeText(ctx, "Create a profile first to manage mods", Toast.LENGTH_SHORT).show();
+            }
+            CreationTypeDialog.show(this);
+            return;
+        }
+        LauncherPreferences.DEFAULT_PREF.edit()
+                .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, mPrimaryKey).apply();
+        Bundle args = new Bundle(1);
+        args.putString(ManageModsFragment.BUNDLE_PROFILE_KEY, mPrimaryKey);
+        navigateTo(ManageModsFragment.class, ManageModsFragment.TAG, args);
+    }
+
+    private void openProfileLogs() {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        File logFile = (mPrimaryKey != null)
+                ? ProfileLogStore.forProfile(mPrimaryKey)
+                : ProfileLogStore.forCurrentProfile(ctx);
+        if (!logFile.isFile() || logFile.length() == 0) {
+            Toast.makeText(ctx, "No launch log available for this profile yet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        MinecraftProfile p = !mProfiles.isEmpty() ? mProfiles.get(0) : null;
+        Intent intent = new Intent(ctx, ProfileLogActivity.class);
+        intent.putExtra(ProfileLogActivity.EXTRA_LOG_PATH, logFile.getAbsolutePath());
+        intent.putExtra(ProfileLogActivity.EXTRA_PROFILE_NAME,
+                p != null && p.name != null ? p.name : "Profile");
+        intent.putExtra(ProfileLogActivity.EXTRA_VERSION,
+                p != null && p.lastVersionId != null ? p.lastVersionId : "");
+        startActivity(intent);
+    }
+
     // ── Helpers ─────────────────────────────────────────────────────────────
+
+    private String resolveRendererName(@Nullable MinecraftProfile p) {
+        if (p == null || p.pojavRendererName == null || p.pojavRendererName.trim().isEmpty()) {
+            return getString(R.string.global_default);
+        }
+        String id = p.pojavRendererName.trim();
+        if ("vulkan_zink".equals(id) || "opengles3_desktopgl_zink".equals(id)) {
+            id = "opengles3_desktopgl_zink_kopper";
+        }
+        try {
+            String[] values = getResources().getStringArray(R.array.renderer_values);
+            String[] labels = getResources().getStringArray(R.array.renderer);
+            int len = Math.min(values.length, labels.length);
+            for (int i = 0; i < len; i++) {
+                if (id.equals(values[i])) {
+                    String label = labels[i];
+                    int dash = label.indexOf(" - ");
+                    return dash > 0 ? label.substring(0, dash).trim() : label;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return id;
+    }
 
     /** Real allocated RAM from the launcher configuration, e.g. "4 GB RAM". */
     private static String formatRam(int mb) {
@@ -1818,11 +1939,5 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             }
         } catch (Throwable ignored) {}
         return 0;
-    }
-
-    private static long parseLastUsed(String iso) {
-        if (iso == null || iso.isEmpty()) return -1;
-        try { return Instant.parse(iso).toEpochMilli(); }
-        catch (Throwable t) { return -1; }
     }
 }

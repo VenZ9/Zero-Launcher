@@ -37,6 +37,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentContainerView;
 import androidx.fragment.app.FragmentManager;
@@ -413,6 +414,10 @@ public class LauncherActivity extends BaseActivity {
 
     /** Staggered fade + slide-in-from-left so the dock feels alive on load. */
     private boolean mDockEntrancePlayed = false;
+    private boolean mDockEntranceActive = false;
+    private boolean mDockVisible = true;
+    private boolean mDockAnimating = false;
+
     private void animateDockEntrance(View... items) {
         // Run at most ONCE per activity so re-binding never re-hides icons, and
         // ALWAYS guarantee a visible final state (an interrupted animation must
@@ -420,20 +425,165 @@ public class LauncherActivity extends BaseActivity {
         if (mDockEntrancePlayed) return;
         mDockEntrancePlayed = true;
         if (!net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
-            for (View it : items) { if (it != null) { it.setAlpha(1f); it.setTranslationX(0f); } }
+            mDockEntranceActive = false;
+            for (View it : items) {
+                if (it != null) {
+                    it.setAlpha(1f);
+                    it.setTranslationX(0f);
+                }
+            }
             return;
         }
+        mDockEntranceActive = true;
         float dx = 26f * getResources().getDisplayMetrics().density;
+        int lastIndex = -1;
+        for (int i = items.length - 1; i >= 0; i--) {
+            if (items[i] != null) {
+                lastIndex = i;
+                break;
+            }
+        }
+        if (lastIndex < 0) {
+            mDockEntranceActive = false;
+            return;
+        }
         for (int i = 0; i < items.length; i++) {
             final View it = items[i];
             if (it == null) continue;
+            final boolean isLast = (i == lastIndex);
             it.setAlpha(0f);
             it.setTranslationX(-dx);
             it.animate().alpha(1f).translationX(0f)
-                    .setStartDelay(90L + i * 65L).setDuration(360)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
-                    .withEndAction(() -> { it.setAlpha(1f); it.setTranslationX(0f); })
+                    .setStartDelay(net.kdt.pojavlaunch.utils.animation.MotionSpeed.scale(90L + i * 65L))
+                    .setDuration(net.kdt.pojavlaunch.utils.animation.MotionSpeed.scale(360L))
+                    .setInterpolator(new DecelerateInterpolator(1.6f))
+                    .withEndAction(() -> {
+                        it.setAlpha(1f);
+                        it.setTranslationX(0f);
+                        if (isLast) mDockEntranceActive = false;
+                    })
                     .start();
+        }
+    }
+
+    /** Returns false for full-screen immersive flows (auth / loading) where the dock yields. */
+    private boolean shouldShowDockForFragment(@NonNull Fragment fragment) {
+        return !(fragment instanceof SelectAuthFragment
+                || fragment instanceof MicrosoftLoginFragment
+                || fragment instanceof net.kdt.pojavlaunch.fragments.LocalLoginFragment
+                || fragment instanceof net.kdt.pojavlaunch.fragments.ElybyLoginFragment
+                || fragment instanceof net.kdt.pojavlaunch.fragments.ElybyBrowserFragment
+                || fragment instanceof net.kdt.pojavlaunch.fragments.FastClientLoadingFragment);
+    }
+
+    /**
+     * Smoothly slides and fades the persistent left dock in or out while
+     * guaranteeing icons can never be stranded invisible.
+     */
+    private void animateDockVisibility(boolean show) {
+        View dock = findViewById(R.id.lh_dock);
+        if (dock == null) return;
+
+        if (show) {
+            if (mDockVisible) {
+                if (dock.getVisibility() != View.VISIBLE) {
+                    dock.setVisibility(View.VISIBLE);
+                }
+                if (!mDockAnimating) {
+                    dock.setAlpha(1f);
+                    dock.setTranslationX(0f);
+                }
+                return;
+            }
+            mDockVisible = true;
+            dock.animate().cancel();
+            ensureDockItemsVisible();
+            if (!net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
+                mDockAnimating = false;
+                dock.setVisibility(View.VISIBLE);
+                dock.setAlpha(1f);
+                dock.setTranslationX(0f);
+                return;
+            }
+            float travel = dock.getWidth() > 0
+                    ? dock.getWidth()
+                    : getResources().getDimensionPixelSize(R.dimen.lh_dock_width);
+            if (dock.getVisibility() != View.VISIBLE) {
+                dock.setAlpha(0f);
+                dock.setTranslationX(-travel);
+                dock.setVisibility(View.VISIBLE);
+            }
+            mDockAnimating = true;
+            dock.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setDuration(net.kdt.pojavlaunch.utils.animation.MotionSpeed.scale(220L))
+                    .setInterpolator(new DecelerateInterpolator(1.6f))
+                    .withEndAction(() -> {
+                        mDockAnimating = false;
+                        dock.setVisibility(View.VISIBLE);
+                        dock.setAlpha(1f);
+                        dock.setTranslationX(0f);
+                        ensureDockItemsVisible();
+                    })
+                    .start();
+        } else {
+            if (!mDockVisible) {
+                if (!mDockAnimating && dock.getVisibility() != View.GONE) {
+                    dock.setVisibility(View.GONE);
+                    dock.setAlpha(1f);
+                    dock.setTranslationX(0f);
+                }
+                return;
+            }
+            mDockVisible = false;
+            dock.animate().cancel();
+            if (!net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
+                mDockAnimating = false;
+                dock.setVisibility(View.GONE);
+                dock.setAlpha(1f);
+                dock.setTranslationX(0f);
+                return;
+            }
+            float travel = dock.getWidth() > 0
+                    ? dock.getWidth()
+                    : getResources().getDimensionPixelSize(R.dimen.lh_dock_width);
+            mDockAnimating = true;
+            dock.animate()
+                    .alpha(0f)
+                    .translationX(-travel)
+                    .setDuration(net.kdt.pojavlaunch.utils.animation.MotionSpeed.scale(180L))
+                    .setInterpolator(new DecelerateInterpolator(1.4f))
+                    .withEndAction(() -> {
+                        mDockAnimating = false;
+                        if (!mDockVisible) {
+                            dock.setVisibility(View.GONE);
+                            dock.setAlpha(1f);
+                            dock.setTranslationX(0f);
+                        }
+                    })
+                    .start();
+        }
+    }
+
+    private void ensureDockItemsVisible() {
+        mDockEntranceActive = false;
+        int[] ids = {
+                R.id.lh_nav_home,
+                R.id.lh_nav_cursor,
+                R.id.lh_nav_controls,
+                R.id.lh_nav_about,
+                R.id.lh_nav_settings
+        };
+        for (int id : ids) {
+            View item = findViewById(id);
+            if (item != null) {
+                item.animate().cancel();
+                item.setAlpha(1f);
+                item.setTranslationX(0f);
+                item.setScaleX(1f);
+                item.setScaleY(1f);
+            }
         }
     }
 
@@ -455,11 +605,17 @@ public class LauncherActivity extends BaseActivity {
         applyDockState(findViewById(R.id.lh_nav_settings), settings);
     }
 
-    /** Sets selection + a springy scale bump on the newly-active dock icon. */
+    /** Sets selection (and propagates to child views) + springy scale bump on active icon. */
     private void applyDockState(@Nullable View v, boolean selected) {
         if (v == null) return;
         boolean was = v.isSelected();
         v.setSelected(selected);
+        if (v instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) v;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                group.getChildAt(i).setSelected(selected);
+            }
+        }
         if (selected && !was
                 && net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
             v.animate().cancel();
@@ -468,15 +624,33 @@ public class LauncherActivity extends BaseActivity {
             // visible baseline first, THEN play the scale bump only.
             v.setAlpha(1f);
             v.setTranslationX(0f);
-            v.setScaleX(0.82f); v.setScaleY(0.82f);
-            v.animate().scaleX(1f).scaleY(1f).setDuration(360)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(2.4f))
+            v.setScaleX(0.82f);
+            v.setScaleY(0.82f);
+            v.animate().scaleX(1f).scaleY(1f)
+                    .setDuration(net.kdt.pojavlaunch.utils.animation.MotionSpeed.scale(360L))
+                    .setInterpolator(new OvershootInterpolator(2.4f))
+                    .withEndAction(() -> {
+                        v.setAlpha(1f);
+                        v.setTranslationX(0f);
+                        v.setScaleX(1f);
+                        v.setScaleY(1f);
+                    })
                     .start();
-        } else {
-            // Non-animated path (or already-selected): guarantee the icon is
-            // fully visible regardless of any interrupted entrance animation.
+        } else if (was && !selected) {
+            v.animate().cancel();
             v.setAlpha(1f);
             v.setTranslationX(0f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
+        } else {
+            // Non-animated path (or already-selected): guarantee the icon is
+            // fully visible once entrance animation completes.
+            if (!mDockEntranceActive) {
+                v.setAlpha(1f);
+                v.setTranslationX(0f);
+            }
+            v.setScaleX(1f);
+            v.setScaleY(1f);
         }
     }
 
@@ -712,7 +886,12 @@ public class LauncherActivity extends BaseActivity {
                 try {
                     settleFragmentView(fragment.getView());
                 } catch (Throwable ignored) {}
-                updateDockSelection(fragment);
+                if (!(fragment instanceof DialogFragment)
+                        && fragment.getParentFragment() == null
+                        && fragment.getId() == R.id.container_fragment) {
+                    updateDockSelection(fragment);
+                    animateDockVisibility(shouldShowDockForFragment(fragment));
+                }
             }
         }, true);
         // If we don't have a back stack root yet...
@@ -1031,6 +1210,19 @@ public class LauncherActivity extends BaseActivity {
         if (!mWelcomeShown && !isShortcutLaunchRequested(getIntent())) {
             View welcome = findViewById(R.id.welcome_back_overlay);
             if (welcome != null) welcome.postDelayed(this::showWelcomeBack, 220);
+        }
+        // Guarantee dock visibility matches current top-level container fragment on resume.
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.container_fragment);
+        if (current != null && current.isResumed()) {
+            boolean shouldShow = shouldShowDockForFragment(current);
+            animateDockVisibility(shouldShow);
+        } else if (mDockVisible && !mDockAnimating) {
+            View dock = findViewById(R.id.lh_dock);
+            if (dock != null) {
+                dock.setVisibility(View.VISIBLE);
+                dock.setAlpha(1f);
+                dock.setTranslationX(0f);
+            }
         }
     }
 

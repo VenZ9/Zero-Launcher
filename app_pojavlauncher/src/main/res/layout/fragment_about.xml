@@ -1,40 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     ABOUT — "BUILD MANIFEST" (Phase 9 redesign)
-     Top status bar (back · title · version key-cap), then a two-column
-     dossier: LEFT fixed identity card (logo, name, tagline, channel
-     links), RIGHT scrolling manifest with numbered sections —
-     01 TEAM (2×2 tiles) · 02 LINEAGE (Pojav / Amethyst) · 03 LEGAL.
-     Ids used by AboutFragment preserved (about_*).
-     ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/au9_page"
+    android:background="@color/zero_bg"
     android:orientation="vertical">
 
-    <!-- status bar -->
+    <!-- Top navigation bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="@drawable/au9_statusbar"
+        android:layout_height="54dp"
+        android:background="@color/zero_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
+        android:paddingHorizontal="16dp">
 
-        <TextView
+        <FrameLayout
             android:id="@+id/about_back_button"
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:background="@drawable/au9_btn_ghost"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:letterSpacing="0.06"
-            android:paddingHorizontal="12dp"
-            android:text="←  BACK"
-            android:textColor="#E6E9EF"
-            android:textSize="10.5sp" />
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/ss_back_btn"
+            android:clickable="true"
+            android:contentDescription="@string/cs_about_title"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_arrow_back_white"
+                app:tint="@color/zero_text_primary" />
+        </FrameLayout>
 
         <TextView
             android:layout_width="0dp"
@@ -42,146 +39,285 @@
             android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.14"
-            android:text="BUILD MANIFEST  ·  ABOUT"
-            android:textColor="#8A909C"
-            android:textSize="10sp" />
+            android:letterSpacing="0.12"
+            android:text="@string/cs_about_title"
+            android:textAllCaps="true"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/about_version_chip"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
-            android:background="@drawable/au9_keycap"
+            android:layout_height="28dp"
+            android:background="@drawable/ss_value_pill"
             android:fontFamily="monospace"
             android:gravity="center"
-            android:paddingHorizontal="10dp"
-            android:text="v1.0.0"
-            android:textColor="#C9CED8"
-            android:textSize="10sp" />
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/zero_accent"
+            android:textSize="11sp" />
     </LinearLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#232730" />
+
+    <!-- Two-column Zero About layout -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:baselineAligned="false"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:padding="16dp">
 
-        <!-- ── LEFT: identity card ── -->
-        <LinearLayout
+        <!-- LEFT: Brand identity + Channels -->
+        <ScrollView
             android:id="@+id/about_hero_card"
-            android:layout_width="236dp"
+            android:layout_width="256dp"
             android:layout_height="match_parent"
-            android:background="@drawable/ab_hero"
-            android:orientation="vertical"
-            android:padding="18dp">
+            android:background="@drawable/ss_card"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
-            <FrameLayout
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:background="@drawable/au9_icon_well">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
 
                 <ImageView
                     android:id="@+id/about_cs_logo"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/cs_logo" />
-            </FrameLayout>
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/cs_about_name"
+                    android:scaleType="fitStart"
+                    android:src="@drawable/zero_launcher_lockup" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/cs_about_name"
-                android:textColor="#F4F6F9"
-                android:textSize="17sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.08"
+                    android:text="@string/cs_about_tagline"
+                    android:textColor="@color/zero_accent"
+                    android:textSize="9.5sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.1"
-                android:text="@string/cs_about_tagline"
-                android:textColor="#8A909C"
-                android:textSize="9sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/cs_about_made_for"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="10.5sp" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:background="#2B2F38" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:background="#232730" />
 
-            <TextView
-                android:id="@+id/about_links_heading"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.16"
-                android:text="CHANNELS"
-                android:textColor="#6B7180"
-                android:textSize="9sp" />
+                <TextView
+                    android:id="@+id/about_links_heading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="4dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.14"
+                    android:text="@string/cs_about_links_heading"
+                    android:textAllCaps="true"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="9.5sp" />
 
-            <LinearLayout
-                android:id="@+id/about_link_discord"
-                style="@style/AbLink">
+                <!-- Discord Link -->
+                <LinearLayout
+                    android:id="@+id/about_link_discord"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/ss_value_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="9dp">
 
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_discord" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_discord_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_discord_sub" />
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_discord" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_discord_title"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/cs_about_discord_sub"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="↗"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="12sp" />
                 </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
-            </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/about_link_website"
-                style="@style/AbLink">
+                <!-- Website Link -->
+                <LinearLayout
+                    android:id="@+id/about_link_website"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/ss_value_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="9dp">
 
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_website_orbit" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_website_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_website_sub" />
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_website_orbit"
+                        app:tint="@color/zero_accent" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_website_title"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/cs_about_website_sub"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="↗"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="12sp" />
                 </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
-            </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/about_link_github"
-                style="@style/AbLink">
+                <!-- GitHub Link -->
+                <LinearLayout
+                    android:id="@+id/about_link_github"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/ss_value_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="9dp">
 
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_github" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_github_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_github_sub" />
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_github"
+                        app:tint="@color/zero_text_primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_github_title"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/cs_about_github_sub"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="↗"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="12sp" />
                 </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="monospace"
+                    android:text="@string/cs_about_footer"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="8.5sp" />
             </LinearLayout>
+        </ScrollView>
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="@string/cs_about_footer"
-                android:textColor="#4F5460"
-                android:textSize="8.5sp" />
-        </LinearLayout>
-
-        <!-- ── RIGHT: manifest ── -->
+        <!-- RIGHT: Developer Credit, Open Source Attributions & Legal Notice -->
         <ScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:overScrollMode="never"
             android:scrollbars="none">
@@ -190,126 +326,469 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingBottom="12dp">
+                android:paddingBottom="14dp">
 
-                <!-- 01 TEAM -->
-                <LinearLayout style="@style/AbSectionHead">
-                    <TextView style="@style/AbIndex" android:text="01" />
-                    <TextView android:id="@+id/about_credits_heading" style="@style/AbSectionTitle" android:text="Team" />
-                    <View style="@style/AbRule" />
-                    <TextView style="@style/AbSectionMeta" android:text="CRAFT STUDIO" />
-                </LinearLayout>
-
+                <!-- 01 · OWNER & LEAD DEVELOPER -->
                 <LinearLayout
+                    android:id="@+id/about_owner_heading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="false"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginEnd="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_rohit" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="ROHIT_45" />
-                            <TextView style="@style/AbTeamRole" android:text="LEAD DEVELOPER" />
-                        </LinearLayout>
-                    </LinearLayout>
+                    <TextView
+                        android:layout_width="26dp"
+                        android:layout_height="22dp"
+                        android:background="@drawable/ss_btn_primary"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:text="01"
+                        android:textColor="@color/zero_bg"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
 
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginStart="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_notdanger" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="NOT DANGER" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
-                    </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/cs_about_owner_heading"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="15sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:background="#232730" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.12"
+                        android:text="ZERO LAUNCHER"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="9sp" />
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/about_owner_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ss_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:background="@drawable/ss_icon_well">
+
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_zero_launcher_symbol" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_owner_name"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="17sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.08"
+                            android:text="@string/cs_about_owner_role"
+                            android:textColor="@color/zero_accent"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:background="@drawable/ss_value_pill"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_discord" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:fontFamily="monospace"
+                            android:text="Discord"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 02 · OPEN SOURCE ATTRIBUTIONS -->
+                <LinearLayout
+                    android:id="@+id/about_credits_heading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="26dp"
+                        android:layout_height="22dp"
+                        android:background="@drawable/ss_btn_primary"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:text="02"
+                        android:textColor="@color/zero_bg"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/cs_about_credits_heading"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="15sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:background="#232730" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.12"
+                        android:text="@string/cs_about_credit_badge"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <!-- PojavLauncher -->
+                <LinearLayout
+                    android:id="@+id/about_pojav_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ss_card"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/ss_icon_well">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/pojav_logo" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_pojav_name"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.06"
+                            android:text="@string/cs_about_pojav_role"
+                            android:textColor="@color/zero_accent"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:lineSpacingMultiplier="1.2"
+                            android:text="@string/cs_about_pojav_desc"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- CS Launcher Plus (GPLv3 derivative notice per NOTICE) -->
+                <LinearLayout
+                    android:id="@+id/about_cslauncher_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:background="@drawable/ss_card"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
 
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginEnd="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_mineradi" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="MINER_ADI" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
-                    </LinearLayout>
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/ss_icon_well">
 
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginStart="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_ender" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="ENDER" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- 02 LINEAGE -->
-                <LinearLayout style="@style/AbSectionHead">
-                    <TextView style="@style/AbIndex" android:text="02" />
-                    <TextView style="@style/AbSectionTitle" android:text="Lineage" />
-                    <View style="@style/AbRule" />
-                    <TextView style="@style/AbSectionMeta" android:text="@string/cs_about_credit_badge" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/about_pojav_card"
-                    style="@style/AbLineageCard">
-
-                    <FrameLayout style="@style/AbLineageIconWell">
-                        <ImageView style="@style/AbLineageIcon" android:src="@drawable/pojav_logo" />
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_zero_launcher_monochrome"
+                            app:tint="@color/zero_text_secondary" />
                     </FrameLayout>
-                    <LinearLayout style="@style/AbLineageTextCol">
-                        <TextView style="@style/AbLineageName" android:text="@string/cs_about_pojav_name" />
-                        <TextView style="@style/AbLineageRole" android:text="@string/cs_about_pojav_role" />
-                        <TextView style="@style/AbLineageDesc" android:text="@string/cs_about_pojav_desc" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_cslauncher_name"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.06"
+                            android:text="@string/cs_about_cslauncher_role"
+                            android:textColor="@color/zero_accent"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:lineSpacingMultiplier="1.2"
+                            android:text="@string/cs_about_cslauncher_desc"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
+                <!-- Amethyst -->
                 <LinearLayout
                     android:id="@+id/about_amethyst_card"
-                    style="@style/AbLineageCard"
-                    android:layout_marginTop="10dp">
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/ss_card"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
 
-                    <FrameLayout style="@style/AbLineageIconWell">
-                        <ImageView style="@style/AbLineageIcon" android:src="@drawable/amethyst_logo" />
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/ss_icon_well">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/amethyst_logo" />
                     </FrameLayout>
-                    <LinearLayout style="@style/AbLineageTextCol">
-                        <TextView style="@style/AbLineageName" android:text="@string/cs_about_amethyst_name" />
-                        <TextView style="@style/AbLineageRole" android:text="@string/cs_about_amethyst_role" />
-                        <TextView style="@style/AbLineageDesc" android:text="@string/cs_about_amethyst_desc" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_amethyst_name"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.06"
+                            android:text="@string/cs_about_amethyst_role"
+                            android:textColor="@color/zero_accent"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:lineSpacingMultiplier="1.2"
+                            android:text="@string/cs_about_amethyst_desc"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 03 LEGAL -->
-                <LinearLayout style="@style/AbSectionHead">
-                    <TextView style="@style/AbIndex" android:text="03" />
-                    <TextView android:id="@+id/about_legal_heading" style="@style/AbSectionTitle" android:text="@string/cs_about_legal_heading" />
-                    <View style="@style/AbRule" />
-                    <TextView style="@style/AbSectionMeta" android:text="GPL-3.0" />
+                <!-- Bundled Libraries & Runtimes -->
+                <LinearLayout
+                    android:id="@+id/about_libs_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/ss_card"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/ss_icon_well">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_menu_settings"
+                            app:tint="@color/zero_accent" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/cs_about_libs_name"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.06"
+                            android:text="@string/cs_about_libs_role"
+                            android:textColor="@color/zero_accent"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:lineSpacingMultiplier="1.2"
+                            android:text="@string/cs_about_libs_desc"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 03 · LEGAL -->
+                <LinearLayout
+                    android:id="@+id/about_legal_heading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="26dp"
+                        android:layout_height="22dp"
+                        android:background="@drawable/ss_btn_primary"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:text="03"
+                        android:textColor="@color/zero_bg"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/cs_about_legal_heading"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="15sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:background="#232730" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.12"
+                        android:text="GPL-3.0"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="9sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/about_legal_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/ab_legal"
+                    android:background="@drawable/ss_card"
                     android:orientation="vertical"
-                    android:paddingStart="16dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="12dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:id="@+id/about_legal_text"
@@ -317,8 +796,8 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:lineSpacingMultiplier="1.3"
-                        android:textColor="#8A909C"
-                        android:textSize="10sp" />
+                        android:textColor="@color/zero_text_secondary"
+                        android:textSize="10.5sp" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

@@ -1,19 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     CS Launcher — LAUNCHER HOME "STAGE" v2 (fixes pass)
-
-     Full-bleed primary-instance artwork + layered legibility scrim.
-     One intentional composition:
-
-       • left dock (edge-aligned, vertically centered)
-       • account chip (top-right)
-       • 3D player (left half of the central band, never overlapped)
-       • launch cluster (right half): eyebrow → instance → meta → PLAY →
-         CONTINUE pill — all in one visual column, no floating strays
-       • library carousel (bottom, clear of the dock)
-
-     Sizes via lh_* dimens (compact + h420dp variants).
-     ═══════════════════════════════════════════════════════════════════════ -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -21,529 +6,766 @@
     android:layout_height="match_parent"
     android:background="@color/zero_bg">
 
-    <!-- Background artwork (two layers for a crossfade when the primary changes) -->
-    <ImageView
-        android:id="@+id/lh_bg_a"
+    <!-- Ambient 3D isometric voxel background (scroll-parallax + 10s motion loop) -->
+    <net.kdt.pojavlaunch.ui.ZeroVoxelBackgroundView
+        android:id="@+id/lh_voxel_bg"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:alpha="0.55"
-        android:contentDescription="@null"
-        tools:src="@drawable/bg_hero_minecraft" />
-    <ImageView
-        android:id="@+id/lh_bg_b"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:alpha="0"
-        android:contentDescription="@null" />
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_lh_scrim" />
+        android:layout_height="match_parent" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/lh_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- Dedicated non-scrolling left showcase column (24% width) so
+             NestedScrollView content never slides underneath the Z-ordered GLSurfaceView -->
         <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/lh_center_guide"
+            android:id="@+id/lh_showcase_guide"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.47" />
+            app:layout_constraintGuide_percent="0.24" />
 
-        <!-- ═══ BRAND CLUSTER (top-left) ═══
-             Zero Launcher lockup + community pills (YouTube and Discord).
-             Mirrors the account chip on the right. -->
+        <!-- ═══ TOP-LEFT BRAND LOCKUP ═══ -->
         <LinearLayout
             android:id="@+id/lh_brand_cluster"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginStart="10dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="12dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_lh_glass"
+            android:background="@drawable/bg_zero_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:paddingHorizontal="12dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
                 android:id="@+id/lh_brand_logo"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="10dp"
+                android:layout_height="22dp"
                 android:adjustViewBounds="true"
                 android:contentDescription="@string/app_name"
                 android:scaleType="fitCenter"
                 android:src="@drawable/zero_launcher_lockup" />
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="8dp"
-                android:background="#2EFFFFFF" />
-
-            <LinearLayout
-                android:id="@+id/lh_btn_youtube"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_lh_pill_youtube"
-                android:clickable="true"
-                android:contentDescription="Open the Zero Launcher YouTube channel"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="9dp"
-                android:paddingEnd="11dp">
-
-                <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_brand_youtube" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="0.04"
-                    android:text="YouTube"
-                    android:textColor="@color/zero_text_primary"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/lh_btn_discord"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_lh_pill_discord"
-                android:clickable="true"
-                android:contentDescription="Join the Zero Launcher Discord"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="9dp"
-                android:paddingEnd="11dp">
-
-                <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="12dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_brand_discord" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="0.04"
-                    android:text="Discord"
-                    android:textColor="@color/zero_text_primary"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText" />
-            </LinearLayout>
         </LinearLayout>
 
-        <!-- ═══ ACCOUNT CHIP (top-right) ═══ -->
+        <!-- ═══ TOP-RIGHT ACCOUNT CHIP ═══ -->
         <LinearLayout
             android:id="@+id/lh_account_chip"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_lh_glass"
-            android:paddingHorizontal="11dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_zero_card"
             android:clickable="true"
             android:focusable="true"
-            android:layout_marginEnd="10dp"
-            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
                 android:id="@+id/lh_account_head"
-                android:layout_width="29dp"
-                android:layout_height="29dp"
-                android:scaleType="centerCrop"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
                 android:background="@drawable/bg_lh_card_icon"
+                android:contentDescription="Account"
                 android:padding="2dp"
+                android:scaleType="centerCrop"
                 android:src="@drawable/ic_profile_player"
-                app:tint="@color/zero_accent"
-                android:contentDescription="Account" />
+                app:tint="@color/zero_accent" />
 
             <TextView
                 android:id="@+id/lh_account_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:maxWidth="110dp"
-                android:singleLine="true"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxWidth="116dp"
+                android:singleLine="true"
                 android:text="Player"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:includeFontPadding="false" />
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/lh_account_type"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="7dp"
-                android:text="LOCAL"
-                android:textColor="@color/zero_text_primary"
-                android:textSize="8.5sp"
-                android:textStyle="bold"
+                android:background="@drawable/bg_zero_card"
+                android:backgroundTint="#1F00E5FF"
+                android:includeFontPadding="false"
                 android:letterSpacing="0.06"
                 android:paddingHorizontal="7dp"
                 android:paddingVertical="3dp"
-                android:background="@drawable/bg_hd_badge_purple"
-                android:includeFontPadding="false" />
+                android:text="LOCAL"
+                android:textColor="@color/zero_accent"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
 
             <ImageView
                 android:layout_width="13dp"
                 android:layout_height="13dp"
                 android:layout_marginStart="4dp"
+                android:contentDescription="@null"
                 android:src="@drawable/ic_chevron_down"
-                app:tint="@color/zero_text_secondary"
-                android:contentDescription="@null" />
+                app:tint="@color/zero_text_secondary" />
         </LinearLayout>
 
-        <!-- ═══ STAGE (constraint-based so nothing overlaps) ═══
-             Layer order in this file: background → 3D character (lh_player)
-             → name tag (lh_hero_name, in the UI layer, ABOVE the GL surface so
-             it can never clip the raised hand) → controls (launch row).
-
-             Vertical composition, top→bottom, all pinned:
-               account chip
-                 ↓  name tag
-                 ↓  3D character  (fills the band, height=0dp → never overlaps)
-                 ↓  LAUNCH row    (bottom-anchored above the carousel + gap)
-               carousel                                                        -->
-
-        <!-- Selected account's username — Minecraft-style name plate, sits
-             directly above the character's head. Drawn in the UI layer; the GL
-             surface's top is anchored BELOW this view so the surface (which is
-             z-ordered on top) can never paint over and hide the tag. -->
+        <!-- ═══ LEFT SHOWCASE COLUMN (3D SKIN + NAMEPLATE) ═══ -->
         <TextView
             android:id="@+id/lh_hero_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:maxWidth="230dp"
-            android:singleLine="true"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_lh_nametag"
             android:ellipsize="end"
-            android:text=""
             android:fontFamily="@font/minecraftia"
-            android:textColor="@color/zero_text_primary"
-            android:textSize="15sp"
+            android:includeFontPadding="false"
+            android:maxWidth="168dp"
             android:paddingHorizontal="10dp"
             android:paddingVertical="3dp"
-            android:background="@drawable/bg_lh_nametag"
-            android:includeFontPadding="false"
             android:shadowColor="#B3000000"
             android:shadowDy="1"
             android:shadowRadius="6"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/zero_text_primary"
+            android:textSize="13sp"
+            app:layout_constraintEnd_toStartOf="@id/lh_showcase_guide"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/lh_account_chip" />
+            app:layout_constraintTop_toBottomOf="@id/lh_brand_cluster" />
 
-        <!-- 3D player. IMPORTANT: this GLSurfaceView has setZOrderOnTop(true),
-             so it is drawn ABOVE every sibling view. Its top is therefore
-             anchored to the BOTTOM of the name tag — never overlapping it — so
-             the name tag stays visible (the surface would otherwise paint over
-             and hide it). The band is still tall (down to the launch row) and
-             the renderer framing keeps the whole head + raised hand inside it,
-             with top headroom so nothing is clipped at the surface's top edge. -->
         <android.opengl.GLSurfaceView
             android:id="@+id/lh_player"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="0dp"
+            android:layout_marginHorizontal="4dp"
+            android:layout_marginTop="2dp"
             android:layout_marginBottom="2dp"
+            app:layout_constraintBottom_toTopOf="@id/lh_skin_hint"
+            app:layout_constraintEnd_toStartOf="@id/lh_showcase_guide"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/lh_hero_name"
-            app:layout_constraintBottom_toTopOf="@id/lh_launch_row" />
+            app:layout_constraintTop_toBottomOf="@id/lh_hero_name" />
 
-        <!-- LAUNCH capsule + pencil. Bottom-anchored ABOVE the carousel with a
-             fixed gap → clear separation, can NEVER cover New Instance. -->
-        <!-- ═══ Download progress card — anchored to the SIDE (bottom-left),
-             never centered. Premium glass card: animated shimmer bar, live
-             percent ring accent, exact MB detail. Shown only while downloading. -->
-        <LinearLayout
-            android:id="@+id/lh_dl_pill"
+        <TextView
+            android:id="@+id/lh_skin_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_lh_dl_pill"
-            android:elevation="14dp"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="13dp"
-            android:paddingBottom="14dp"
-            android:visibility="gone"
-            android:layout_marginStart="18dp"
-            android:layout_marginBottom="14dp"
-            android:minWidth="248dp"
-            app:layout_constraintWidth_max="330dp"
+            android:layout_marginBottom="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="Tap skin to customize"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="10.5sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/lh_showcase_guide"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/lh_launch_row">
+            tools:ignore="HardcodedText" />
+
+        <!-- ═══ RIGHT SCROLLABLE DASHBOARD ═══ -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/lh_dashboard_scroll"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/lh_showcase_guide"
+            app:layout_constraintTop_toBottomOf="@id/lh_account_chip">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:orientation="vertical"
+                android:paddingStart="6dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="14dp">
 
-                <!-- Animated glowing download glyph -->
-                <FrameLayout
-                    android:id="@+id/lh_dl_icon_wrap"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/bg_lh_dl_icon">
-
-                    <ImageView
-                        android:id="@+id/lh_dl_icon"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_download"
-                        app:tint="#0E0C15"
-                        android:contentDescription="@null" />
-                </FrameLayout>
-
+                <!-- 1. HERO SECTION: LAUNCH BUTTON + COMPACT DOWNLOAD CARD -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/lh_launch_row"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="11dp"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/minecraftia"
-                        android:text="LAUNCHING"
-                        android:textColor="@color/zero_accent"
-                        android:textSize="8sp"
-                        android:letterSpacing="0.12"
-                        android:includeFontPadding="false" />
+                    <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
+                        android:id="@+id/lh_launch_button"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/lh_launch_button_h"
+                        android:backgroundTint="@color/zero_accent"
+                        android:contentDescription="Launch Minecraft">
 
-                    <TextView
-                        android:id="@+id/lh_dl_title"
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="24dp">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_play_arrow"
+                                app:tint="#000000" />
+
+                            <TextView
+                                android:id="@+id/lh_launch_label"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.14"
+                                android:text="LAUNCH"
+                                android:textColor="#000000"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </net.kdt.pojavlaunch.ui.PremiumPlayButtonView>
+                </LinearLayout>
+
+                <!-- Compact download progress card (shown while downloading / unpacking) -->
+                <LinearLayout
+                    android:id="@+id/lh_dl_pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_zero_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="Preparing…"
-                        android:textColor="@color/zero_text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:includeFontPadding="false" />
-                </LinearLayout>
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/lh_dl_percent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:gravity="end"
-                    android:fontFamily="@font/minecraftia"
-                    android:text="0%"
-                    android:textColor="@color/zero_text_primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:includeFontPadding="false" />
-            </LinearLayout>
+                        <FrameLayout
+                            android:id="@+id/lh_dl_icon_wrap"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_lh_dl_icon">
 
-            <ProgressBar
-                android:id="@+id/lh_dl_bar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="0"
-                android:progressDrawable="@drawable/bg_lh_dl_track" />
+                            <ImageView
+                                android:id="@+id/lh_dl_icon"
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_download"
+                                app:tint="#0E0F12" />
+                        </FrameLayout>
 
-            <TextView
-                android:id="@+id/lh_dl_detail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text=""
-                android:textColor="@color/zero_text_secondary"
-                android:textSize="10.5sp"
-                android:includeFontPadding="false" />
-        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@+id/lh_launch_row"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/lh_launch_specs"
-            android:layout_marginBottom="6dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/minecraftia"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.12"
+                                android:text="LAUNCHING"
+                                android:textColor="@color/zero_accent"
+                                android:textSize="8sp" />
 
-            <!-- Signature launch capsule: wave/glow morph + STOP-cancel. -->
-            <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
-                android:id="@+id/lh_launch_button"
-                android:layout_width="168dp"
-                android:layout_height="@dimen/lh_launch_button_h"
-                android:backgroundTint="@color/zero_accent"
-                android:contentDescription="Launch Minecraft">
+                            <TextView
+                                android:id="@+id/lh_dl_title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:includeFontPadding="false"
+                                android:maxLines="1"
+                                android:text="Preparing…"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="24dp">
+                        <TextView
+                            android:id="@+id/lh_dl_percent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/minecraftia"
+                            android:gravity="end"
+                            android:includeFontPadding="false"
+                            android:text="0%"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_play_arrow"
-                        app:tint="#000000"
-                        android:contentDescription="@null" />
+                    <ProgressBar
+                        android:id="@+id/lh_dl_bar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="10dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressDrawable="@drawable/bg_lh_dl_track" />
 
                     <TextView
-                        android:id="@+id/lh_launch_label"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/lh_dl_detail"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:text="LAUNCH"
-                        android:textColor="#000000"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.12"
-                        android:includeFontPadding="false" />
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text=""
+                        android:textColor="@color/zero_text_secondary"
+                        android:textSize="10.5sp" />
                 </LinearLayout>
-            </net.kdt.pojavlaunch.ui.PremiumPlayButtonView>
 
-            <!-- Pencil: opens THIS profile's edit page. -->
-            <FrameLayout
-                android:id="@+id/lh_edit_btn"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginStart="10dp"
-                android:background="@drawable/bg_lh_glass"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_edit_profile"
-                    app:tint="@color/zero_text_secondary"
-                    android:contentDescription="Edit profile" />
-            </FrameLayout>
-        </LinearLayout>
+                <!-- 2. SELECTED PROFILE CARD -->
+                <LinearLayout
+                    android:id="@+id/lh_profile_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_zero_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
 
-        <!-- Profile runtime Java version and RAM allocation spec pill -->
-        <LinearLayout
-            android:id="@+id/lh_launch_specs"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_lh_specs_pill"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"
-            android:layout_marginBottom="8dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/lh_library">
+                    <!-- Card header: Profile Name + Manage Button -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/lh_spec_java_icon"
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:src="@drawable/ic_settings_java"
-                app:tint="@color/zero_text_secondary"
-                android:contentDescription="@null" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/lh_spec_java_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:text="Java 21"
-                android:textColor="@color/zero_text_secondary"
-                android:textSize="11sp"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.12"
+                                android:text="SELECTED PROFILE"
+                                android:textColor="@color/zero_accent"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
 
-            <View
-                android:layout_width="3dp"
-                android:layout_height="3dp"
-                android:layout_marginHorizontal="7dp"
-                android:background="@drawable/dot_separator" />
+                            <TextView
+                                android:id="@+id/lh_profile_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:ellipsize="end"
+                                android:includeFontPadding="false"
+                                android:maxLines="1"
+                                android:text="No Profile Selected"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
-            <ImageView
-                android:id="@+id/lh_spec_ram_icon"
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:src="@drawable/ic_settings_performance"
-                app:tint="@color/zero_text_secondary"
-                android:contentDescription="@null" />
+                        <LinearLayout
+                            android:id="@+id/lh_edit_btn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_zero_action_pill"
+                            android:clickable="true"
+                            android:contentDescription="Manage profile"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp">
 
-            <TextView
-                android:id="@+id/lh_spec_ram_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:text="4096 MB RAM"
-                android:textColor="@color/zero_text_secondary"
-                android:textSize="11sp"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false" />
-        </LinearLayout>
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_edit_profile"
+                                app:tint="@color/zero_accent" />
 
-        <!-- ═══ INSTANCE LIBRARY CAROUSEL (bottom, clear of the dock) ═══ -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/lh_library"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/lh_carousel_height"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="10dp"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:includeFontPadding="false"
+                                android:text="Manage"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+                    </LinearLayout>
 
-        <!-- Empty-state hint (shown only with zero instances) -->
-        <TextView
-            android:id="@+id/lh_empty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:text="Your library will live here — create your first instance to begin."
-            android:textColor="@color/zero_text_secondary"
-            android:textSize="12sp"
-            android:includeFontPadding="false"
-            app:layout_constraintStart_toStartOf="@id/lh_library"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:layout_marginBottom="44dp" />
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="10dp"
+                        android:background="#202530" />
+
+                    <!-- 4 Clean Spec Items (2x2 Grid) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.08"
+                                android:text="VERSION"
+                                android:textColor="@color/zero_text_secondary"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:id="@+id/lh_spec_version_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:includeFontPadding="false"
+                                android:maxLines="1"
+                                android:text="—"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.08"
+                                android:text="ENGINE"
+                                android:textColor="@color/zero_text_secondary"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:id="@+id/lh_spec_java_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:includeFontPadding="false"
+                                android:maxLines="1"
+                                android:text="Java 21"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.08"
+                                android:text="MOD LOADER"
+                                android:textColor="@color/zero_text_secondary"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:id="@+id/lh_spec_loader_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:includeFontPadding="false"
+                                android:maxLines="1"
+                                android:text="Vanilla"
+                                android:textColor="@color/zero_accent"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.08"
+                                android:text="RENDERER"
+                                android:textColor="@color/zero_text_secondary"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:id="@+id/lh_spec_renderer_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:includeFontPadding="false"
+                                android:maxLines="1"
+                                android:text="Default"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Runtime RAM & Mods footer inside the profile card -->
+                    <LinearLayout
+                        android:id="@+id/lh_launch_specs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/lh_spec_ram_icon"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_settings_performance"
+                            app:tint="@color/zero_text_secondary" />
+
+                        <TextView
+                            android:id="@+id/lh_spec_ram_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:includeFontPadding="false"
+                            android:text="4096 MB RAM"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="11sp" />
+
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="3dp"
+                            android:layout_marginHorizontal="8dp"
+                            android:background="@drawable/dot_separator" />
+
+                        <TextView
+                            android:id="@+id/lh_spec_mods_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:includeFontPadding="false"
+                            android:text="0 mods"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 3. BOTTOM SECTION: QUICK ACTIONS ROW + RECENT PROFILES -->
+                <LinearLayout
+                    android:id="@+id/lh_quick_actions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/lh_action_folder"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_zero_action_pill"
+                        android:clickable="true"
+                        android:contentDescription="Open Game Folder"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_zero_action_folder"
+                            app:tint="@color/zero_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:text="Game Folder"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/lh_action_mods"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_zero_action_pill"
+                        android:clickable="true"
+                        android:contentDescription="Manage Mods"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_zero_action_mods"
+                            app:tint="@color/zero_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:text="Manage Mods"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/lh_action_logs"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_zero_action_pill"
+                        android:clickable="true"
+                        android:contentDescription="View Logs"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_zero_action_logs"
+                            app:tint="@color/zero_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:text="View Logs"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Recent Profiles Header + Carousel -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="6dp"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.12"
+                    android:text="RECENT PROFILES"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/lh_library"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/lh_carousel_height"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never" />
+
+                <TextView
+                    android:id="@+id/lh_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:paddingVertical="12dp"
+                    android:text="Your library will live here — create your first instance to begin."
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>
