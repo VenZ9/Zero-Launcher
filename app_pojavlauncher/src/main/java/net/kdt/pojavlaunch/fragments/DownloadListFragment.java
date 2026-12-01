@@ -405,7 +405,7 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         if (mStatusText != null) mStatusText.setVisibility(View.GONE);
         boolean empty = mAdapter == null || mAdapter.getItemCount() == 0;
         if (empty) showSkeleton();
-        showCapsule(empty ? "SEARCHING" : "LOADING MORE");
+        showCapsule(getString(empty ? R.string.zero_mods_searching : R.string.zero_mods_loading_more));
     }
 
     private void endLoading() {
@@ -540,11 +540,12 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         mStatusText.animate().alpha(1f).setDuration(220).start();
         switch (error) {
             case ERROR_INTERNAL:
-                mStatusText.setTextColor(android.graphics.Color.parseColor("#E5A0A6"));
+                mStatusText.setTextColor(android.graphics.Color.parseColor("#FF6B6B"));
                 mStatusText.setText(R.string.search_mod_error);
                 break;
             case ERROR_NO_RESULTS:
-                mStatusText.setTextColor(android.graphics.Color.parseColor("#9C9CA8"));
+                mStatusText.setTextColor(androidx.core.content.ContextCompat.getColor(
+                        requireContext(), R.color.zero_text_secondary));
                 mStatusText.setText(R.string.search_mod_no_result);
                 break;
         }

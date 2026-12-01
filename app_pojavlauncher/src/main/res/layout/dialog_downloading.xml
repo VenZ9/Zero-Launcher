@@ -5,52 +5,59 @@
     android:orientation="vertical"
     android:padding="24dp"
     android:gravity="center"
-    android:background="@drawable/bg_dialog_premium">
+    android:background="@drawable/bg_zero_card">
 
     <ImageView
         android:id="@+id/iv_download_anim"
         android:layout_width="64dp"
         android:layout_height="64dp"
+        android:contentDescription="@null"
         android:src="@drawable/ic_star"
-        android:tint="@color/accent_purple_client" />
+        android:tint="@color/zero_accent" />
 
     <ImageView
         android:id="@+id/iv_download_success"
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:src="@drawable/ic_check"
-        android:tint="#4CAF50"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_zero_check"
+        android:tint="@color/zero_accent"
         android:visibility="gone" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Downloading mod..."
-        android:textColor="@color/text_primary_white"
+        android:text="@string/zero_mods_downloading"
+        android:textColor="@color/zero_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold"
         android:layout_marginTop="16dp" />
 
     <ProgressBar
         android:id="@+id/pb_download"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="5dp"
+        android:layout_height="6dp"
         android:layout_marginTop="16dp"
+        android:max="100"
         android:progressDrawable="@drawable/bg_progress_premium" />
 
     <TextView
         android:id="@+id/tv_download_percentage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="0%"
-        android:textColor="@color/text_primary_white"
-        android:layout_marginTop="8dp" />
+        android:text="@string/zero_mods_zero_percent"
+        android:textColor="@color/zero_text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:layout_marginTop="10dp" />
 
     <TextView
         android:id="@+id/tv_download_filename"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/text_secondary_light"
+        android:textColor="@color/zero_text_secondary"
         android:textSize="12sp"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="6dp" />
 
 </LinearLayout>

@@ -1,18 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     STOREFRONT (Phase 9) — modpack / mod browse.
-     Structure: hero strip (back · kicker + title · source badges) ·
-                search capsule with filter key-cap · thin progress line ·
-                card grid · empty-state.
-     Ids preserved: mod_store_header, mod_store_back, mod_store_title,
-     search_mod_edittext, search_mod_filter, search_mod_progressbar,
-     search_mod_list, search_mod_status_text.
-     ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/sf_page"
+    android:background="@color/zero_bg"
     android:orientation="vertical">
 
     <LinearLayout
@@ -37,11 +28,11 @@
                 android:id="@+id/mod_store_back"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:background="@drawable/st_back_btn"
+                android:background="@drawable/bg_zero_btn_ghost"
                 android:contentDescription="@string/global_back"
                 android:padding="9dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="#D2D6DE" />
+                app:tint="@color/zero_text_primary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -56,8 +47,8 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.18"
-                    android:text="STOREFRONT"
-                    android:textColor="#8A909C"
+                    android:text="@string/zero_mods_storefront_kicker"
+                    android:textColor="@color/zero_accent"
                     android:textSize="9sp" />
 
                 <TextView
@@ -65,8 +56,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Download Mods"
-                    android:textColor="#F4F6F9"
+                    android:text="@string/zero_mods_download_title"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="19sp" />
             </LinearLayout>
 
@@ -89,7 +80,7 @@
                     android:layout_width="1dp"
                     android:layout_height="14dp"
                     android:layout_marginHorizontal="7dp"
-                    android:background="#363A44" />
+                    android:background="#262C38" />
 
                 <ImageView
                     android:layout_width="14dp"
@@ -104,7 +95,7 @@
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginTop="12dp"
-            android:background="@drawable/sf_search"
+            android:background="@drawable/bg_zero_search_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="14dp"
@@ -115,7 +106,7 @@
                 android:layout_height="15dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_cs_search"
-                app:tint="#8A909C" />
+                app:tint="@color/zero_accent" />
 
             <EditText
                 android:id="@+id/search_mod_edittext"
@@ -124,13 +115,13 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="Search mods..."
+                android:hint="@string/zero_mods_search_hint"
                 android:imeOptions="actionSearch"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
-                android:textColor="#F4F6F9"
-                android:textColorHint="#4F5460"
+                android:textColor="@color/zero_text_primary"
+                android:textColorHint="@color/zero_text_secondary"
                 android:textSize="13.5sp" />
 
             <ImageButton
@@ -138,10 +129,10 @@
                 android:layout_width="34dp"
                 android:layout_height="34dp"
                 android:background="@drawable/sf_filter_key"
-                android:contentDescription="@null"
+                android:contentDescription="@string/browse_filter_cd"
                 android:padding="8dp"
                 android:src="@drawable/ic_mr_sort"
-                app:tint="#E6E9EF" />
+                app:tint="@color/zero_accent" />
         </LinearLayout>
     </LinearLayout>
 
@@ -151,8 +142,8 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:indeterminate="true"
-        android:indeterminateTint="#C9CED8"
-        android:progressBackgroundTint="#1C1F26"
+        android:indeterminateTint="@color/zero_accent"
+        android:progressBackgroundTint="@color/zero_surface"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -176,8 +167,8 @@
         android:gravity="center"
         android:paddingHorizontal="24dp"
         android:paddingVertical="18dp"
-        android:text="No results found."
-        android:textColor="#6B7180"
+        android:text="@string/browse_no_results"
+        android:textColor="@color/zero_text_secondary"
         android:textSize="12sp"
         android:visibility="gone" />
 </LinearLayout>

@@ -1,23 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     MOD MANAGEMENT v5 — "Clean Console"
-     Slim command bar + cascading mod list + animated empty state.
-     All ManageModsFragment IDs and widget types preserved.
-     ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/pe4_page_bg">
+    android:background="@color/zero_bg">
 
     <!-- ── COMMAND BAR ──────────────────────────────────────────────── -->
     <LinearLayout
         android:id="@+id/manage_mods_header"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:background="@drawable/pe5_topbar"
+        android:background="@drawable/md_topbar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp">
@@ -26,24 +21,24 @@
             android:id="@+id/manage_mods_back"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:background="@drawable/pe4_back_btn"
+            android:background="@drawable/bg_zero_btn_ghost"
             android:contentDescription="@string/global_back"
             android:padding="10dp"
             android:src="@drawable/ic_chevron_left"
-            app:tint="#EAECEF" />
+            app:tint="@color/zero_text_primary" />
 
         <FrameLayout
             android:layout_width="34dp"
             android:layout_height="34dp"
             android:layout_marginStart="10dp"
-            android:background="@drawable/pe4_icon_well">
+            android:background="@drawable/md_icon_ring">
             <ImageView
                 android:layout_width="17dp"
                 android:layout_height="17dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_folder"
-                app:tint="#E6E8EE" />
+                app:tint="@color/zero_accent" />
         </FrameLayout>
 
         <LinearLayout
@@ -57,8 +52,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.2"
-                android:text="PROFILE"
-                android:textColor="#7C828E"
+                android:text="@string/zero_mods_profile_kicker"
+                android:textColor="@color/zero_accent"
                 android:textSize="7.5sp"
                 android:textStyle="bold" />
 
@@ -69,7 +64,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/mcl_button_manage_mods"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/zero_text_primary"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -79,21 +74,21 @@
             android:layout_width="34dp"
             android:layout_height="34dp"
             android:layout_marginStart="8dp"
-            android:background="@drawable/pe4_btn_save"
+            android:background="@drawable/bg_zero_btn_primary"
             android:contentDescription="@string/global_add"
             android:padding="9dp"
             android:src="@drawable/ic_add"
-            app:tint="#14151A" />
+            app:tint="#000000" />
     </LinearLayout>
 
-    <!-- ── MOD LIST (cascade entrance) ─────────────────────────────── -->
+    <!-- ── MOD LIST ────────────────────────────────────────────────── -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/manage_mods_recycler"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:layoutAnimation="@anim/cz_cascade"
+        android:layoutAnimation="@anim/zero_list_layout_anim"
         android:overScrollMode="never"
         android:paddingHorizontal="16dp"
         android:paddingVertical="12dp"
@@ -113,7 +108,7 @@
         <FrameLayout
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="@drawable/pe4_icon_ring"
+            android:background="@drawable/bg_zero_card"
             android:padding="2dp">
             <ImageView
                 android:layout_width="24dp"
@@ -121,7 +116,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_folder"
-                app:tint="#7C828E" />
+                app:tint="@color/zero_accent" />
         </FrameLayout>
 
         <TextView
@@ -130,8 +125,8 @@
             android:layout_marginTop="14dp"
             android:gravity="center"
             android:text="@string/manage_mods_empty"
-            android:textColor="#9AA0AE"
-            android:textSize="12.5sp"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
@@ -139,9 +134,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
             android:gravity="center"
-            android:text="Tap the + button to browse and install mods."
-            android:textColor="#5C6070"
-            android:textSize="10.5sp" />
+            android:text="@string/zero_mods_manage_empty_hint"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="11sp" />
     </LinearLayout>
 
 </LinearLayout>

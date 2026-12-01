@@ -1,23 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-    Download / browse grid.
-
-    Loading was previously indicated three times at once (a skeleton grid, a
-    floating "Finding the best results…" capsule and a spinner row inside the
-    list itself). The in-list row was also the source of the RecyclerView
-    "Inconsistency detected" crash, so the whole footer row is gone:
-
-      • first page / re-query  → the skeleton grid (it already looks like the
-        cards that are about to arrive, which is the honest loading state)
-      • next page in flight    → the 2dp progress line at the top edge of the
-        page (ModsSearchFragment owns it) and the list simply does not move
--->
+<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@android:color/transparent">
 
+    <!-- NO layoutAnimation here: GridLayoutManager + DefaultItemAnimator crash guard -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/download_list"
         android:layout_width="match_parent"
@@ -26,7 +14,7 @@
         android:paddingBottom="20dp"
         android:scrollbars="none" />
 
-    <!-- SKELETON GRID — placeholder cards with the exact anatomy of a real card -->
+    <!-- SKELETON GRID -->
     <LinearLayout
         android:id="@+id/download_skeleton_grid"
         android:layout_width="match_parent"
@@ -40,7 +28,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:baselineAligned="false">
 
             <include
                 layout="@layout/item_browse_skeleton"
@@ -58,7 +47,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:baselineAligned="false">
 
             <include
                 layout="@layout/item_browse_skeleton"
@@ -74,14 +64,15 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- SEARCHING CAPSULE — three staggered dots + label, floats over the skeleton -->
+    <!-- SEARCHING CAPSULE -->
     <LinearLayout
         android:id="@+id/download_loading_capsule"
         android:layout_width="wrap_content"
         android:layout_height="34dp"
         android:layout_gravity="top|center_horizontal"
         android:layout_marginTop="14dp"
-        android:background="@drawable/rd_glass_pill"
+        android:background="@drawable/bg_zero_card"
+        android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="12dp"
@@ -101,10 +92,9 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:letterSpacing="0.06"
-            android:text="SEARCHING"
-            android:textColor="#E6E9EF"
-            android:textSize="9sp"
-            tools:ignore="HardcodedText,SmallSp" />
+            android:text="@string/zero_mods_searching"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="9sp" />
     </LinearLayout>
 
     <TextView
@@ -112,18 +102,18 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:background="@drawable/bg_mp_skeleton"
+        android:background="@drawable/bg_zero_card"
         android:paddingStart="18dp"
         android:paddingTop="13dp"
         android:paddingEnd="18dp"
         android:paddingBottom="13dp"
         android:text="@string/browse_no_results"
-        android:textColor="#9C9CA8"
+        android:textColor="@color/zero_text_secondary"
         android:textSize="12.5sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- ═══ notification opt-in strip (shown only while the permission is denied) ═══ -->
+    <!-- ═══ notification opt-in strip ═══ -->
     <LinearLayout
         android:id="@+id/download_notif_banner"
         android:layout_width="match_parent"
@@ -132,8 +122,9 @@
         android:layout_marginStart="14dp"
         android:layout_marginEnd="14dp"
         android:layout_marginBottom="14dp"
-        android:background="@drawable/bg_notif_banner"
+        android:background="@drawable/bg_zero_card"
         android:baselineAligned="false"
+        android:elevation="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="14dp"
@@ -147,7 +138,7 @@
             android:layout_height="20dp"
             android:contentDescription="@null"
             android:src="@drawable/notif_icon"
-            app:tint="#82F3F4" />
+            app:tint="@color/zero_accent" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -159,10 +150,10 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
                 android:ellipsize="end"
+                android:maxLines="1"
                 android:text="@string/cs_notif_banner_title"
-                android:textColor="#F2F3F7"
+                android:textColor="@color/zero_text_primary"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -170,10 +161,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:maxLines="2"
                 android:ellipsize="end"
+                android:maxLines="2"
                 android:text="@string/cs_notif_banner_text"
-                android:textColor="#9DA0AA"
+                android:textColor="@color/zero_text_secondary"
                 android:textSize="9sp" />
         </LinearLayout>
 
@@ -182,7 +173,7 @@
             android:layout_width="wrap_content"
             android:layout_height="30dp"
             android:layout_marginStart="10dp"
-            android:background="@drawable/bg_notif_banner_btn"
+            android:background="@drawable/bg_zero_btn_primary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -190,7 +181,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:text="@string/cs_notif_banner_action"
-            android:textColor="#0B1512"
+            android:textColor="#000000"
             android:textSize="9.5sp"
             android:textStyle="bold" />
     </LinearLayout>

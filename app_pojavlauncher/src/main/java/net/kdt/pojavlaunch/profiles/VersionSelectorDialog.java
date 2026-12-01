@@ -17,6 +17,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -61,6 +62,7 @@ public class VersionSelectorDialog {
     private int mTab = TAB_RELEASE;
     private String mQuery = "";
     private Dialog mDialog;
+    private RecyclerView mList;
     private RowAdapter mAdapter;
     private TextView mCount, mSubtitle, mEmpty;
 
@@ -132,10 +134,11 @@ public class VersionSelectorDialog {
         mCount = root.findViewById(R.id.vs_count);
         mSubtitle = root.findViewById(R.id.vs_subtitle);
         mEmpty = root.findViewById(R.id.vs_empty);
-        RecyclerView list = root.findViewById(R.id.vs_list);
-        list.setLayoutManager(new LinearLayoutManager(mContext));
+        mList = root.findViewById(R.id.vs_list);
+        mList.setLayoutManager(new LinearLayoutManager(mContext));
+        mList.setItemAnimator(new DefaultItemAnimator());
         mAdapter = new RowAdapter();
-        list.setAdapter(mAdapter);
+        mList.setAdapter(mAdapter);
 
         int[] tabIds = {R.id.vs_tab_installed, R.id.vs_tab_release, R.id.vs_tab_snapshot, R.id.vs_tab_beta, R.id.vs_tab_alpha};
         for (int i = 0; i < tabIds.length; i++) {
@@ -179,8 +182,8 @@ public class VersionSelectorDialog {
         for (int i = 0; i < mTabs.size(); i++) {
             TextView t = mTabs.get(i);
             boolean on = i == mTab;
-            t.setBackgroundResource(on ? R.drawable.md_tab_on : R.drawable.md_tab_off);
-            t.setTextColor(on ? 0xFFF4F6F9 : 0xFF8A909C);
+            t.setBackgroundResource(on ? R.drawable.pe_zero_tab_on : R.drawable.pe_zero_tab_off);
+            t.setTextColor(on ? 0xFF000000 : 0xFFA0A5B0);
         }
     }
 
@@ -192,6 +195,7 @@ public class VersionSelectorDialog {
         if (mEmpty != null) mEmpty.setVisibility(mVisible.isEmpty() ? View.VISIBLE : View.GONE);
         mAdapter.mAnimateFrom = animate ? 0 : Integer.MAX_VALUE;
         mAdapter.notifyDataSetChanged();
+        if (animate && mList != null) mList.scheduleLayoutAnimation();
     }
 
     private void pick(Row r) {
@@ -216,10 +220,10 @@ public class VersionSelectorDialog {
             h.flag.setVisibility(flag ? View.VISIBLE : View.GONE);
             if (flag) {
                 h.flag.setText(r.latest ? "LATEST" : "INSTALLED");
-                h.flag.setBackgroundResource(r.latest ? R.drawable.vp_tag_recommended : R.drawable.vp_tag_channel);
-                h.flag.setTextColor(r.latest ? 0xFF141519 : 0xFFC9CED8);
+                h.flag.setBackgroundResource(r.latest ? R.drawable.pe_zero_tag_accent : R.drawable.pe_zero_tag_surface);
+                h.flag.setTextColor(r.latest ? 0xFF000000 : 0xFFA0A5B0);
             }
-            h.itemView.setBackgroundResource(r.latest ? R.drawable.vs_row_hot : R.drawable.vs_row);
+            h.itemView.setBackgroundResource(r.latest ? R.drawable.pe_zero_card_selected : R.drawable.bg_zero_ripple_card);
             h.itemView.setOnClickListener(v -> pick(r));
             if (position >= mAnimateFrom && position < mAnimateFrom + 12) {
                 Anime.in(h.itemView, Anime.Fx.FADE_UP, 40L + (position - mAnimateFrom) * 30L, 380, Anime.OUT_EXPO);

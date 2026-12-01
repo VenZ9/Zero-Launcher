@@ -111,13 +111,13 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         
         if (mSearchFilters.isModpack) {
             TextView title = view.findViewById(R.id.mod_store_title);
-            if (title != null) title.setText("Modpacks");
+            if (title != null) title.setText(R.string.zero_mods_modpacks_title);
             TextView kicker = view.findViewById(R.id.mod_store_kicker);
-            if (kicker != null) kicker.setText("STOREFRONT  ·  MODPACKS");
-            mSearchEditText.setHint("Search modpacks...");
+            if (kicker != null) kicker.setText(R.string.zero_mods_kicker_modpacks);
+            mSearchEditText.setHint(R.string.zero_mods_search_modpacks_hint);
         } else {
             TextView kicker = view.findViewById(R.id.mod_store_kicker);
-            if (kicker != null) kicker.setText("STOREFRONT  ·  MODS");
+            if (kicker != null) kicker.setText(R.string.zero_mods_kicker_mods);
         }
         // Phase 9: storefront entrance — hero drops in, search capsule rises, cards stagger via adapter.
         if (mOverlay != null) net.kdt.pojavlaunch.Anime.in(mOverlay, net.kdt.pojavlaunch.Anime.Fx.FADE_DOWN, 0, 460, net.kdt.pojavlaunch.Anime.OUT_EXPO);
@@ -287,7 +287,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         mStatusTextView.setVisibility(View.VISIBLE);
         switch (error) {
             case ERROR_INTERNAL:
-                mStatusTextView.setTextColor(Color.RED);
+                mStatusTextView.setTextColor(Color.parseColor("#FF6B6B"));
                 mStatusTextView.setText(R.string.search_modpack_error);
                 break;
             case ERROR_NO_RESULTS:
@@ -313,11 +313,21 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             TextView mSelectedVersion = dialog.findViewById(R.id.search_mod_selected_mc_version_textview);
             Button mSelectVersionButton = dialog.findViewById(R.id.search_mod_mc_version_button);
             Button mApplyButton = dialog.findViewById(R.id.search_mod_apply_filters);
+            Button mClearButton = dialog.findViewById(R.id.search_mod_clear_filters);
             Spinner mLoaderSpinner = dialog.findViewById(R.id.search_mod_loader_spinner);
 
             assert mSelectVersionButton != null;
             assert mSelectedVersion != null;
             assert mApplyButton != null;
+
+            if (mClearButton != null) {
+                mClearButton.setOnClickListener(v -> {
+                    mSearchFilters.mcVersion = null;
+                    mSearchFilters.modLoader = null;
+                    searchMods(mSearchEditText.getText().toString());
+                    dialogInterface.dismiss();
+                });
+            }
 
             // Set up loader spinner
             if (mLoaderSpinner != null) {

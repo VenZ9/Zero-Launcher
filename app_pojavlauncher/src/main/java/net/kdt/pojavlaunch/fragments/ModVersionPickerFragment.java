@@ -13,7 +13,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -125,7 +127,9 @@ public class ModVersionPickerFragment extends Fragment {
         mVersionList.addItemDecoration(new net.kdt.pojavlaunch.modloaders.modpacks.SpacesItemDecoration(8));
         mAdapter = new VersionAdapter();
         mVersionList.setAdapter(mAdapter);
-        mVersionList.setItemAnimator(null); // Disable default animation, use custom
+        DefaultItemAnimator versionAnimator = new DefaultItemAnimator();
+        versionAnimator.setSupportsChangeAnimations(false);
+        mVersionList.setItemAnimator(versionAnimator);
 
         mPrevButton.setOnClickListener(v -> goToPage(mCurrentPage - 1));
         mNextButton.setOnClickListener(v -> goToPage(mCurrentPage + 1));
@@ -429,11 +433,12 @@ public class ModVersionPickerFragment extends Fragment {
     }
 
     private void styleFilterChips() {
+        int idleColor = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
         for (int i = 0; i < mFilterChips.size(); i++) {
             TextView c = mFilterChips.get(i);
             boolean on = i == mChannelFilter;
             c.setBackgroundResource(on ? R.drawable.vp_chip_on : R.drawable.vp_chip_off);
-            c.setTextColor(on ? 0xFF141519 : 0xFFC9CED8);
+            c.setTextColor(on ? 0xFF000000 : idleColor);
         }
     }
 
@@ -486,7 +491,7 @@ public class ModVersionPickerFragment extends Fragment {
         if (mVersionList != null && isAdded()) {
             android.view.animation.LayoutAnimationController controller =
                     android.view.animation.AnimationUtils.loadLayoutAnimation(
-                            requireContext(), R.anim.list_item_enter);
+                            requireContext(), R.anim.zero_list_layout_anim);
             mVersionList.setLayoutAnimation(controller);
             mVersionList.scheduleLayoutAnimation();
         }
@@ -635,19 +640,19 @@ public class ModVersionPickerFragment extends Fragment {
                 if (mTargetMcVersion == null || !hasMcEvidence) {
                     holder.compatBadge.setVisibility(View.VISIBLE);
                     holder.compatBadge.setText("? Unknown");
-                    holder.compatBadge.setTextColor(0xFF9C9CA8);
+                    holder.compatBadge.setTextColor(0xFFA0A5B0);
                     holder.compatBadge.setBackgroundResource(R.drawable.vp_tag_neutral);
                     holder.itemView.setAlpha(1f);
                 } else if (entry.compatible) {
                     holder.compatBadge.setVisibility(View.VISIBLE);
                     holder.compatBadge.setText("✓ Compatible");
-                    holder.compatBadge.setTextColor(0xFF9FD6AC); // muted success
+                    holder.compatBadge.setTextColor(0xFF4ADE80);
                     holder.compatBadge.setBackgroundResource(R.drawable.vp_tag_ok);
                     holder.itemView.setAlpha(1f);
                 } else {
                     holder.compatBadge.setVisibility(View.VISIBLE);
                     holder.compatBadge.setText("✕ Incompatible");
-                    holder.compatBadge.setTextColor(0xFFE5A0A6); // muted rose
+                    holder.compatBadge.setTextColor(0xFFFF6B6B);
                     holder.compatBadge.setBackgroundResource(R.drawable.vp_tag_bad);
                     holder.itemView.setAlpha(0.62f); // visually de-emphasize
                 }
@@ -717,7 +722,7 @@ public class ModVersionPickerFragment extends Fragment {
             if (holder.node != null) holder.node.setBackgroundResource(hot ? R.drawable.vp_node_hot : R.drawable.vp_node);
             if (holder.card != null) holder.card.setBackgroundResource(hot ? R.drawable.vp_row_card_hot : R.drawable.vp_row_card);
             if (holder.recBadge.getVisibility() == View.VISIBLE && hot) {
-                holder.recBadge.setTextColor(0xFF141519); // dark label on the light "hot" tag
+                holder.recBadge.setTextColor(0xFF000000); // dark label on cyan tag
             }
             View click = holder.card != null ? holder.card : holder.itemView;
             click.setOnClickListener(v -> openInstallScreen(entry));

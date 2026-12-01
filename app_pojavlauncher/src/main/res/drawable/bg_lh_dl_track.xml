@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Premium determinate progress bar for the home download card.
-     Track: soft inset well. Progress: multi-stop lavender→platinum glow with
-     a bright leading edge; a secondaryProgress layer carries the animated
-     shimmer sweep (driven from code by animating secondaryProgress). -->
+<!-- Determinate progress bar for the home download card — cyan accent on dark surface. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="5dp" />
-            <solid android:color="#241F38" />
-            <stroke android:width="0.7dp" android:color="#3A3358" />
+            <solid android:color="@color/zero_surface" />
+            <stroke android:width="0.75dp" android:color="#262C38" />
         </shape>
     </item>
 
@@ -16,7 +13,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="5dp" />
-                <solid android:color="#33B7ADE0" />
+                <solid android:color="#3300E5FF" />
             </shape>
         </clip>
     </item>
@@ -28,9 +25,9 @@
                 <gradient
                     android:type="linear"
                     android:angle="0"
-                    android:startColor="#6C5FB8"
-                    android:centerColor="#A99BE8"
-                    android:endColor="#F3F0FF" />
+                    android:startColor="#00B8D4"
+                    android:centerColor="@color/zero_accent"
+                    android:endColor="#80F4FF" />
             </shape>
         </clip>
     </item>

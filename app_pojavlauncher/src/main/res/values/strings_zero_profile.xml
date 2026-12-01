@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile Editor (Zero Design System) -->
+    <string name="zero_prof_logs">Logs</string>
+    <string name="zero_prof_general_desc">Profile name, Minecraft version and game folder.</string>
+    <string name="zero_prof_game_dir">Game Directory</string>
+    <string name="zero_prof_ram_desc">More RAM = smoother modded gameplay.</string>
+    <string name="zero_prof_ram_allocation">RAM Allocation</string>
+    <string name="zero_prof_graphics_desc">Leave it on default if unsure.</string>
+    <string name="zero_prof_default_renderer">Default renderer</string>
+    <string name="zero_prof_auto">auto</string>
+    <string name="zero_prof_change">CHANGE</string>
+    <string name="zero_prof_mods_desc">Tap + to add a mod (.jar). Use each card\u2019s switch to turn a mod on or off.</string>
+    <string name="zero_prof_rpacks_desc">Add texture packs with + or open the folder to manage them.</string>
+    <string name="zero_prof_rpacks_empty">No resource packs installed.</string>
+    <string name="zero_prof_shaders_desc">Shader packs make the game look beautiful.</string>
+    <string name="zero_prof_shaders_empty">No shader packs installed.</string>
+    <string name="zero_prof_skin_desc">Change your player skin and preview it before applying.</string>
+    <string name="zero_prof_open_skins">Open Skin Studio</string>
+    <string name="zero_prof_cape_desc">Pick a cape linked to your Microsoft account.</string>
+    <string name="zero_prof_open_capes">Open Cape Picker</string>
+    <string name="zero_prof_java_desc">Optional. Leave empty for defaults.</string>
+    <string name="zero_prof_runtime_desc">Which Java version runs this profile. Default works for most versions.</string>
+    <string name="zero_prof_default_runtime">Default runtime</string>
+    <string name="zero_prof_runtime_auto_hint">auto-pick per version</string>
+    <string name="zero_prof_logs_title">Latest Session Log</string>
+    <string name="zero_prof_logs_empty">No launch log saved yet</string>
+    <string name="zero_prof_logs_hint">This profile keeps exactly one latest launch session.</string>
+    <string name="zero_prof_logs_view">View Full Console</string>
+    <string name="zero_prof_logs_share">Share File</string>
+    <string name="zero_prof_controls_desc">Choose which on-screen control layout this profile uses.</string>
+    <string name="zero_prof_glyph_gl">GL</string>
+    <string name="zero_prof_glyph_java">J</string>
+
+    <!-- Version Create (Zero Design System) -->
+    <string name="zero_prof_vcreate_title">Create Version</string>
+    <string name="zero_prof_vcreate_subtitle">CUSTOM PROFILE ARCHITECT</string>
+    <string name="zero_prof_vcreate_badge">CUSTOM</string>
+    <string name="zero_prof_vcreate_identity">PROFILE IDENTITY</string>
+    <string name="zero_prof_profile_name">Profile Name</string>
+    <string name="zero_prof_vcreate_name_hint">My Survival Profile</string>
+    <string name="zero_prof_vcreate_icon_hint">Tap the tile to choose a profile icon</string>
+    <string name="zero_prof_vcreate_engine">MOD LOADER ENGINE</string>
+    <string name="zero_prof_vcreate_fabric_loader">FABRIC LOADER</string>
+    <string name="zero_prof_vcreate_select_loader">Select loader version</string>
+    <string name="zero_prof_vcreate_mc_version">MINECRAFT VERSION</string>
+    <string name="zero_prof_vcreate_select_version">Select version</string>
+    <string name="zero_prof_vcreate_hint">Pick a loader \u2014 the rest of the form follows.</string>
+    <string name="zero_prof_vcreate_dock_ready">Ready to create</string>
+    <string name="zero_prof_vcreate_dock_sub">Pick a loader and version</string>
+    <string name="zero_prof_vcreate_create_btn">CREATE PROFILE</string>
+
+    <!-- Version Picker & Selector Dialogs -->
+    <string name="zero_prof_vp_title">Minecraft Versions</string>
+    <string name="zero_prof_vp_subtitle">Select a version build</string>
+    <string name="zero_prof_search_versions">Search versions\u2026</string>
+    <string name="zero_prof_loading_versions">Loading versions\u2026</string>
+    <string name="zero_prof_vp_error_title">Unable to load versions</string>
+    <string name="zero_prof_vp_error_sub">Check your connection and try again.</string>
+    <string name="zero_prof_retry">RETRY</string>
+    <string name="zero_prof_vp_empty">No versions available</string>
+    <string name="zero_prof_vs_glyph">MC</string>
+    <string name="zero_prof_vs_title">SELECT VERSION</string>
+    <string name="zero_prof_vs_subtitle_loading">MOJANG MANIFEST  \u00b7  LOADING</string>
+    <string name="zero_prof_vs_close">\u2715</string>
+    <string name="zero_prof_vs_tab_installed">INSTALLED</string>
+    <string name="zero_prof_vs_tab_release">RELEASE</string>
+    <string name="zero_prof_vs_tab_snapshot">SNAPSHOT</string>
+    <string name="zero_prof_vs_tab_beta">BETA</string>
+    <string name="zero_prof_vs_tab_alpha">ALPHA</string>
+    <string name="zero_prof_vs_prompt">&gt;</string>
+    <string name="zero_prof_vs_search_hint">type a version, e.g. 1.21</string>
+    <string name="zero_prof_vs_empty">NOTHING HERE</string>
+    <string name="zero_prof_vs_hint">Tap a version to use it  \u00b7  the latest release is pinned on top</string>
+    <string name="zero_prof_vs_latest">LATEST</string>
+</resources>

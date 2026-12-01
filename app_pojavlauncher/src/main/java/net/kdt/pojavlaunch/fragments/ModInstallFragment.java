@@ -15,6 +15,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.kdt.mcgui.ProgressLayout;
@@ -280,8 +281,10 @@ public class ModInstallFragment extends Fragment {
             boolean alreadyInstalled = isFileAlreadyInstalled(fileName);
             if (alreadyInstalled) {
                 mInstallButton.setText(R.string.mod_detail_installed);
+                mInstallButton.setBackgroundResource(R.drawable.md_btn_installed);
+                mInstallButton.setTextColor(0xFF4ADE80);
                 mInstallButton.setEnabled(false);
-                mInstallButton.setAlpha(0.55f);
+                mInstallButton.setAlpha(0.85f);
             } else if (mModItem != null && mModItem.isModpack) {
                 mInstallButton.setText(R.string.mod_detail_install_modpack);
             } else switch (mContentType) {
@@ -338,6 +341,9 @@ public class ModInstallFragment extends Fragment {
                 R.id.install_gallery_section, R.id.install_deps_section, R.id.install_changelog_section };
         final View scroll = view.findViewById(R.id.install_scroll_content);
 
+        final int activeTabColor = ContextCompat.getColor(requireContext(), R.color.zero_accent);
+        final int idleTabColor = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
+
         for (int i = 0; i < tabs.length; i++) {
             final int idx = i;
             View tab = view.findViewById(tabs[i]);
@@ -347,11 +353,11 @@ public class ModInstallFragment extends Fragment {
                     View t = view.findViewById(tid);
                     if (t instanceof TextView) {
                         t.setBackgroundResource(R.drawable.md_tab_off);
-                        ((TextView) t).setTextColor(0xFF8A909C);
+                        ((TextView) t).setTextColor(idleTabColor);
                     }
                 }
                 v.setBackgroundResource(R.drawable.md_tab_on);
-                ((TextView) v).setTextColor(0xFFF4F6F9);
+                ((TextView) v).setTextColor(activeTabColor);
                 net.kdt.pojavlaunch.Anime.pulse(v);
 
                 View target = view.findViewById(sections[idx]);
@@ -374,7 +380,7 @@ public class ModInstallFragment extends Fragment {
         View first = view.findViewById(tabs[0]);
         if (first instanceof TextView) {
             first.setBackgroundResource(R.drawable.md_tab_on);
-            ((TextView) first).setTextColor(0xFFF4F6F9);
+            ((TextView) first).setTextColor(activeTabColor);
         }
     }
 
@@ -588,7 +594,7 @@ public class ModInstallFragment extends Fragment {
     private TextView makeChip(String text) {
         TextView chip = new TextView(requireContext());
         chip.setText(text);
-        chip.setTextColor(0xFFD2D6DE);
+        chip.setTextColor(ContextCompat.getColor(requireContext(), R.color.zero_text_primary));
         chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11f);
         chip.setTypeface(chip.getTypeface(), android.graphics.Typeface.BOLD);
         chip.setIncludeFontPadding(false);

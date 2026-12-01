@@ -1,28 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     MOD / MODPACK — PAGE 3 · DOSSIER  (Phase 10 rebuild)
-
-     Was: one long vertical scroll (hero card → stats → tabs → sections)
-     with a floating top bar and a bottom CTA deck.
-     Now (landscape-first): a TWO-COLUMN DOSSIER.
-       LEFT  (38%) — POSTER column, never scrolls: gallery slideshow fills
-                     the poster (backdrop A/B cross-fade), icon + title +
-                     author + selected-build pill on the poster, a 3-cell
-                     STAT STRIP, and the big INSTALL button anchored under it.
-       RIGHT (62%) — READER column: segmented TAB STRIP pinned at the top,
-                     NestedScrollView with the section cards below.
-     Back button rides on the poster's top-left.
-
-     Every install_* id from the old layout is kept (same view types:
-     containers are ViewGroups, backdrops are ImageViews, CTA is a
-     TextView, sections are LinearLayouts) so ModInstallFragment binds
-     unchanged. Cosmetic-only ids added: install_poster, install_stat_strip.
-     ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/vp_stage_bg"
+    android:background="@color/zero_bg"
     android:baselineAligned="false"
     android:orientation="horizontal">
 
@@ -63,13 +45,11 @@
                 android:contentDescription="@null"
                 android:scaleType="centerCrop" />
 
-            <!-- scrim: dark at the bottom so the title always reads -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@drawable/md_poster_scrim" />
 
-            <!-- top bar on the poster: back + source kicker -->
             <LinearLayout
                 android:id="@+id/install_top_bar"
                 android:layout_width="match_parent"
@@ -85,7 +65,8 @@
                     android:layout_height="38dp"
                     android:background="@drawable/vp_round_btn"
                     android:contentDescription="@string/global_back"
-                    android:src="@drawable/ic_arrow_back_white" />
+                    android:src="@drawable/ic_arrow_back_white"
+                    app:tint="@color/zero_text_primary" />
 
                 <TextView
                     android:id="@+id/install_topbar_title"
@@ -97,13 +78,12 @@
                     android:includeFontPadding="false"
                     android:letterSpacing="0.14"
                     android:maxLines="1"
-                    android:textColor="#C9CED8"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="9.5sp"
                     android:textStyle="bold"
                     tools:text="SODIUM" />
             </LinearLayout>
 
-            <!-- identity block pinned to the poster's bottom -->
             <LinearLayout
                 android:id="@+id/install_title_panel"
                 android:layout_width="match_parent"
@@ -116,15 +96,16 @@
                 android:paddingBottom="12dp">
 
                 <FrameLayout
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
                     android:background="@drawable/vp_icon_well">
 
                     <ImageView
                         android:id="@+id/install_mod_icon"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
                         android:layout_gravity="center"
+                        android:clipToOutline="true"
                         android:contentDescription="@null"
                         android:scaleType="centerCrop" />
                 </FrameLayout>
@@ -147,7 +128,7 @@
                         android:shadowColor="#CC000000"
                         android:shadowDy="1"
                         android:shadowRadius="6"
-                        android:textColor="#F4F6F9"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="17sp"
                         android:textStyle="bold"
                         tools:text="Sodium" />
@@ -163,7 +144,7 @@
                         android:shadowColor="#CC000000"
                         android:shadowDy="1"
                         android:shadowRadius="4"
-                        android:textColor="#C9CED8"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="11sp"
                         android:visibility="gone"
                         tools:text="by jellysquid3"
@@ -183,7 +164,7 @@
                         android:paddingTop="5dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
-                        android:textColor="#E6E9EF"
+                        android:textColor="@color/zero_accent"
                         android:textSize="9sp"
                         tools:text="mc1.21-0.6.0" />
                 </LinearLayout>
@@ -210,12 +191,13 @@
                     <TextView
                         android:id="@+id/install_stat_downloads_value"
                         style="@style/MdStatValue"
+                        android:textColor="@color/zero_text_primary"
                         tools:text="48.2M" />
 
                     <TextView
                         style="@style/MdStatLabel"
-                        android:text="DOWNLOADS"
-                        tools:ignore="HardcodedText" />
+                        android:text="@string/zero_mods_stat_downloads"
+                        android:textColor="@color/zero_text_secondary" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -225,12 +207,13 @@
                     <TextView
                         android:id="@+id/install_stat_followers_value"
                         style="@style/MdStatValue"
+                        android:textColor="@color/zero_text_primary"
                         tools:text="12.1K" />
 
                     <TextView
                         style="@style/MdStatLabel"
-                        android:text="FOLLOWERS"
-                        tools:ignore="HardcodedText" />
+                        android:text="@string/zero_mods_stat_followers"
+                        android:textColor="@color/zero_text_secondary" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -241,12 +224,13 @@
                     <TextView
                         android:id="@+id/install_stat_license_value"
                         style="@style/MdStatValue"
+                        android:textColor="@color/zero_text_primary"
                         tools:text="LGPL-3.0" />
 
                     <TextView
                         style="@style/MdStatLabel"
-                        android:text="LICENSE"
-                        tools:ignore="HardcodedText" />
+                        android:text="@string/zero_mods_stat_license"
+                        android:textColor="@color/zero_text_secondary" />
                 </LinearLayout>
             </LinearLayout>
         </HorizontalScrollView>
@@ -262,12 +246,12 @@
                 android:id="@+id/install_button"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:background="@drawable/md_cta"
+                android:background="@drawable/bg_zero_btn_primary"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:letterSpacing="0.06"
-                android:textColor="#141519"
+                android:textColor="#000000"
                 android:textSize="13.5sp"
                 android:textStyle="bold"
                 tools:text="INSTALL MOD" />
@@ -298,11 +282,11 @@
                 android:orientation="horizontal"
                 android:padding="4dp">
 
-                <TextView android:id="@+id/install_tab_overview" style="@style/MdTab" android:text="Overview" tools:ignore="HardcodedText" />
-                <TextView android:id="@+id/install_tab_details" style="@style/MdTab" android:text="Details" tools:ignore="HardcodedText" />
-                <TextView android:id="@+id/install_tab_gallery" style="@style/MdTab" android:text="Gallery" tools:ignore="HardcodedText" />
-                <TextView android:id="@+id/install_tab_deps" style="@style/MdTab" android:text="Dependencies" tools:ignore="HardcodedText" />
-                <TextView android:id="@+id/install_tab_changelog" style="@style/MdTab" android:text="Changelog" tools:ignore="HardcodedText" />
+                <TextView android:id="@+id/install_tab_overview" style="@style/MdTab" android:text="@string/zero_mods_tab_overview" />
+                <TextView android:id="@+id/install_tab_details" style="@style/MdTab" android:text="@string/zero_mods_tab_details" />
+                <TextView android:id="@+id/install_tab_gallery" style="@style/MdTab" android:text="@string/zero_mods_tab_gallery" />
+                <TextView android:id="@+id/install_tab_deps" style="@style/MdTab" android:text="@string/zero_mods_tab_dependencies" />
+                <TextView android:id="@+id/install_tab_changelog" style="@style/MdTab" android:text="@string/zero_mods_tab_changelog" />
             </LinearLayout>
         </HorizontalScrollView>
 
@@ -326,16 +310,20 @@
                 <!-- ══ OVERVIEW ══ -->
                 <LinearLayout
                     android:id="@+id/install_about_section"
-                    style="@style/MdSection">
+                    style="@style/MdSection"
+                    android:background="@drawable/bg_zero_card">
 
-                    <TextView style="@style/MdSectionTitle" android:text="OVERVIEW" tools:ignore="HardcodedText" />
+                    <TextView
+                        style="@style/MdSectionTitle"
+                        android:text="@string/zero_mods_overview_title"
+                        android:textColor="@color/zero_accent" />
 
                     <TextView
                         android:id="@+id/install_full_description"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:lineSpacingExtra="4dp"
-                        android:textColor="#C9CED8"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="13sp"
                         tools:text="Sodium is a modern rendering engine for Minecraft which greatly improves frame rates and reduces stuttering." />
                 </LinearLayout>
@@ -343,41 +331,57 @@
                 <!-- ══ DETAILS ══ -->
                 <LinearLayout
                     android:id="@+id/install_details_section"
-                    style="@style/MdSection">
+                    style="@style/MdSection"
+                    android:background="@drawable/bg_zero_card">
 
-                    <TextView style="@style/MdSectionTitle" android:text="DETAILS" tools:ignore="HardcodedText" />
+                    <TextView
+                        style="@style/MdSectionTitle"
+                        android:text="@string/mod_install_details"
+                        android:textColor="@color/zero_accent" />
 
                     <LinearLayout style="@style/MdKvRow">
-                        <TextView style="@style/MdKvKey" android:text="Build" tools:ignore="HardcodedText" />
+                        <TextView
+                            style="@style/MdKvKey"
+                            android:text="@string/zero_mods_detail_build"
+                            android:textColor="@color/zero_text_secondary" />
                         <TextView
                             android:id="@+id/install_detail_version"
                             style="@style/MdKvValue"
+                            android:textColor="@color/zero_text_primary"
                             tools:text="mc1.21-0.6.0" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/install_detail_updated_row"
                         style="@style/MdKvRow">
-                        <TextView style="@style/MdKvKey" android:text="Updated" tools:ignore="HardcodedText" />
+                        <TextView
+                            style="@style/MdKvKey"
+                            android:text="@string/zero_mods_detail_updated"
+                            android:textColor="@color/zero_text_secondary" />
                         <TextView
                             android:id="@+id/install_detail_updated"
                             style="@style/MdKvValue"
+                            android:textColor="@color/zero_text_primary"
                             tools:text="3 days ago" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/MdKvRow" android:background="@null">
-                        <TextView style="@style/MdKvKey" android:text="Source" tools:ignore="HardcodedText" />
+                        <TextView
+                            style="@style/MdKvKey"
+                            android:text="@string/mod_install_source_label"
+                            android:textColor="@color/zero_text_secondary" />
                         <TextView
                             android:id="@+id/install_detail_source"
                             style="@style/MdKvValue"
+                            android:textColor="@color/zero_text_primary"
                             tools:text="Modrinth" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/install_loaders_label"
                         style="@style/MdSubLabel"
-                        android:text="LOADERS"
-                        tools:ignore="HardcodedText" />
+                        android:text="@string/mod_install_loaders_label"
+                        android:textColor="@color/zero_text_secondary" />
 
                     <LinearLayout
                         android:id="@+id/install_loaders_container"
@@ -386,8 +390,8 @@
                     <TextView
                         android:id="@+id/install_mcversions_label"
                         style="@style/MdSubLabel"
-                        android:text="MINECRAFT"
-                        tools:ignore="HardcodedText" />
+                        android:text="@string/zero_mods_minecraft"
+                        android:textColor="@color/zero_text_secondary" />
 
                     <LinearLayout
                         android:id="@+id/install_mcversions_container"
@@ -396,8 +400,8 @@
                     <TextView
                         android:id="@+id/install_categories_label"
                         style="@style/MdSubLabel"
-                        android:text="CATEGORIES"
-                        tools:ignore="HardcodedText" />
+                        android:text="@string/mod_install_categories_label"
+                        android:textColor="@color/zero_text_secondary" />
 
                     <LinearLayout
                         android:id="@+id/install_categories_container"
@@ -412,13 +416,16 @@
                         android:orientation="vertical"
                         android:visibility="gone">
 
-                        <TextView style="@style/MdSubLabel" android:text="LINKS" tools:ignore="HardcodedText" />
+                        <TextView
+                            style="@style/MdSubLabel"
+                            android:text="@string/mod_install_links_label"
+                            android:textColor="@color/zero_text_secondary" />
 
-                        <TextView android:id="@+id/install_link_website" style="@style/MdLink" android:text="Website" tools:ignore="HardcodedText" />
-                        <TextView android:id="@+id/install_link_source" style="@style/MdLink" android:text="Source code" tools:ignore="HardcodedText" />
-                        <TextView android:id="@+id/install_link_issues" style="@style/MdLink" android:text="Issue tracker" tools:ignore="HardcodedText" />
-                        <TextView android:id="@+id/install_link_wiki" style="@style/MdLink" android:text="Wiki" tools:ignore="HardcodedText" />
-                        <TextView android:id="@+id/install_link_discord" style="@style/MdLink" android:text="Discord" tools:ignore="HardcodedText" />
+                        <TextView android:id="@+id/install_link_website" style="@style/MdLink" android:text="@string/mod_install_link_website" android:textColor="@color/zero_text_primary" />
+                        <TextView android:id="@+id/install_link_source" style="@style/MdLink" android:text="@string/zero_mods_link_source_code" android:textColor="@color/zero_text_primary" />
+                        <TextView android:id="@+id/install_link_issues" style="@style/MdLink" android:text="@string/zero_mods_link_issue_tracker" android:textColor="@color/zero_text_primary" />
+                        <TextView android:id="@+id/install_link_wiki" style="@style/MdLink" android:text="@string/mod_install_link_wiki" android:textColor="@color/zero_text_primary" />
+                        <TextView android:id="@+id/install_link_discord" style="@style/MdLink" android:text="@string/mod_install_link_discord" android:textColor="@color/zero_text_primary" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -426,9 +433,13 @@
                 <LinearLayout
                     android:id="@+id/install_gallery_section"
                     style="@style/MdSection"
+                    android:background="@drawable/bg_zero_card"
                     android:visibility="gone">
 
-                    <TextView style="@style/MdSectionTitle" android:text="GALLERY" tools:ignore="HardcodedText" />
+                    <TextView
+                        style="@style/MdSectionTitle"
+                        android:text="@string/mod_install_gallery"
+                        android:textColor="@color/zero_accent" />
 
                     <HorizontalScrollView
                         android:id="@+id/install_gallery_scroll"
@@ -449,16 +460,20 @@
                 <LinearLayout
                     android:id="@+id/install_deps_section"
                     style="@style/MdSection"
+                    android:background="@drawable/bg_zero_card"
                     android:visibility="gone">
 
-                    <TextView style="@style/MdSectionTitle" android:text="DEPENDENCIES" tools:ignore="HardcodedText" />
+                    <TextView
+                        style="@style/MdSectionTitle"
+                        android:text="@string/mod_install_dep_label"
+                        android:textColor="@color/zero_accent" />
 
                     <TextView
                         android:id="@+id/install_deps_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:lineSpacingExtra="3dp"
-                        android:textColor="#C9CED8"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="12.5sp"
                         tools:text="Requires 1 mod · 1 optional" />
                 </LinearLayout>
@@ -467,9 +482,13 @@
                 <LinearLayout
                     android:id="@+id/install_changelog_section"
                     style="@style/MdSection"
+                    android:background="@drawable/bg_zero_card"
                     android:visibility="gone">
 
-                    <TextView style="@style/MdSectionTitle" android:text="CHANGELOG" tools:ignore="HardcodedText" />
+                    <TextView
+                        style="@style/MdSectionTitle"
+                        android:text="@string/mod_install_changelog_label"
+                        android:textColor="@color/zero_accent" />
 
                     <TextView
                         android:id="@+id/install_changelog"
@@ -477,7 +496,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="3dp"
-                        android:textColor="#9AA0AC"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="11.5sp"
                         tools:text="- fixed things" />
                 </LinearLayout>

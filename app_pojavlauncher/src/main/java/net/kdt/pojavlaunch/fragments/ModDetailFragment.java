@@ -19,6 +19,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import net.kdt.pojavlaunch.PojavApplication;
@@ -447,7 +448,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (6 * d), (int) (6 * d));
             lp.setMarginStart((int) (4 * d));
             dot.setLayoutParams(lp);
-            dot.setBackgroundResource(R.drawable.rd_dot_off);
+            dot.setBackgroundResource(R.drawable.md_dot_off);
             mStageDots.addView(dot);
         }
         updateStageDots(mSlideIndex);
@@ -475,7 +476,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
                 va.addUpdateListener(a -> { lp.width = (int) a.getAnimatedValue(); dot.setLayoutParams(lp); });
                 va.start();
             }
-            dot.setBackgroundResource(on ? R.drawable.rd_dot_on : R.drawable.rd_dot_off);
+            dot.setBackgroundResource(on ? R.drawable.md_dot : R.drawable.md_dot_off);
         }
     }
 
@@ -509,8 +510,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         if (mMcCurrent != null) {
             boolean known = mCurrentMcVersion != null && !mCurrentMcVersion.isEmpty();
             mMcCurrent.setText(known ? "MC " + mCurrentMcVersion : "Not detected");
-            mMcCurrent.setBackgroundResource(known ? R.drawable.rd_pill_silver : R.drawable.rd_pill);
-            mMcCurrent.setTextColor(known ? 0xFF141519 : 0xFFC9CED8);
+            mMcCurrent.setBackgroundResource(known ? R.drawable.md_pill_accent : R.drawable.md_pill_dark);
+            mMcCurrent.setTextColor(known ? 0xFF000000 : ContextCompat.getColor(requireContext(), R.color.zero_text_secondary));
             // The pill pops once the target is known — the one fact that decides compatibility.
             mMcCurrent.setScaleX(0.7f); mMcCurrent.setScaleY(0.7f); mMcCurrent.setAlpha(0f);
             mMcCurrent.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(380).setDuration(360)
@@ -652,13 +653,13 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
                 // state) and the label on it is UNINSTALL (that is the action).
                 mDownloadButton.setEnabled(true);
                 mDownloadButton.setAlpha(1f);
-                mDownloadButton.setBackgroundResource(R.drawable.rd_btn_installed);
-                mDownloadButton.setTextColor(0xFF141519);
+                mDownloadButton.setBackgroundResource(R.drawable.md_btn_installed);
+                mDownloadButton.setTextColor(0xFF4ADE80);
                 mDownloadButton.setText(R.string.mod_detail_uninstall);
                 mDownloadButton.setOnClickListener(v -> confirmUninstall(index));
             } else {
-                mDownloadButton.setBackgroundResource(R.drawable.rd_btn_primary);
-                mDownloadButton.setTextColor(0xFF141519);
+                mDownloadButton.setBackgroundResource(R.drawable.bg_zero_btn_primary);
+                mDownloadButton.setTextColor(0xFF000000);
                 mDownloadButton.setEnabled(ok);
                 mDownloadButton.setAlpha(ok ? 1f : 0.45f);
                 if (ok) mDownloadButton.setText(installLabel());
@@ -679,6 +680,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         }
 
         // selected-row companions
+        int primaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_primary);
+        int secondaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
         if (mSelectedMeta != null) {
             String m = metaLine(index);
             Anime.swapText(mSelectedMeta, m.isEmpty() ? (ok ? "Matches your profile" : "Does not match your profile") : m);
@@ -686,17 +689,17 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         if (mSelectedState != null) {
             boolean installed = isAlreadyInstalled(index);
             mSelectedState.setText(installed ? "INSTALLED" : ok ? "COMPATIBLE" : "MISMATCH");
-            mSelectedState.setTextColor(installed ? 0xFFD2D6DE : ok ? 0xFFD2D6DE : 0xFFE8C989);
+            mSelectedState.setTextColor(installed ? 0xFF4ADE80 : ok ? primaryText : 0xFFE8C989);
             if (!auto) Anime.pop(mSelectedState);
         }
         if (mSelectedCheck != null) {
             mSelectedCheck.setText(ok ? "✓" : "!");
-            mSelectedCheck.setBackgroundResource(ok ? R.drawable.rd_pill_silver : R.drawable.rd_warn);
-            mSelectedCheck.setTextColor(ok ? 0xFF141519 : 0xFFE8C989);
+            mSelectedCheck.setBackgroundResource(ok ? R.drawable.md_pill_accent : R.drawable.md_warn);
+            mSelectedCheck.setTextColor(ok ? 0xFF000000 : 0xFFE8C989);
             if (!auto) Anime.pop(mSelectedCheck);
         }
         if (mSelectedRow != null) {
-            mSelectedRow.setBackgroundResource(ok ? R.drawable.rd_selected_row : R.drawable.rd_row);
+            mSelectedRow.setBackgroundResource(ok ? R.drawable.md_selected_row : R.drawable.md_row);
             if (!auto) Anime.pulse(mSelectedRow);
         }
         refreshQuickPicks(index);
@@ -710,6 +713,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
      *  slides between rows instead of the whole list flashing. */
     private void highlightSelectedRow(int index, boolean auto) {
         if (mVersionsContainer == null) return;
+        int secondaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
         for (int i = 0; i < mVersionsContainer.getChildCount(); i++) {
             View row = mVersionsContainer.getChildAt(i);
             Object tag = row.getTag();
@@ -717,7 +721,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             boolean sel = ((Integer) tag) == index;
             boolean wasSel = Boolean.TRUE.equals(row.getTag(R.id.detail_versions_container));
             if (sel == wasSel && !auto) continue;
-            row.setBackgroundResource(sel ? R.drawable.rd_row_selected : R.drawable.rd_row);
+            row.setBackgroundResource(sel ? R.drawable.md_row_selected : R.drawable.md_row);
             row.setTag(R.id.detail_versions_container, sel);
             View check = row.findViewWithTag("rd_check");
             if (check instanceof TextView) {
@@ -725,8 +729,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
                 Object idx = row.getTag();
                 disc.setText(sel ? "✓" : String.valueOf(((Integer) idx) + 1));
                 disc.setTextSize(sel ? 12f : 9.5f);
-                disc.setTextColor(sel ? 0xFF141519 : 0xFF9AA0AC);
-                disc.setBackgroundResource(sel ? R.drawable.rd_pill_silver : R.drawable.rd_pill);
+                disc.setTextColor(sel ? 0xFF000000 : secondaryText);
+                disc.setBackgroundResource(sel ? R.drawable.md_pill_accent : R.drawable.md_pill_dark);
                 if (sel && !auto) Anime.pop(disc);
             }
             if (sel && !auto) {
@@ -775,8 +779,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         chip.setLetterSpacing(0.05f);
         chip.setGravity(Gravity.CENTER);
         chip.setIncludeFontPadding(false);
-        chip.setTextColor(filled ? 0xFF14151A : 0xFFC9CED8);
-        chip.setBackgroundResource(filled ? R.drawable.rd_chip_on : R.drawable.rd_chip_off);
+        chip.setTextColor(filled ? 0xFF000000 : ContextCompat.getColor(requireContext(), R.color.zero_text_secondary));
+        chip.setBackgroundResource(filled ? R.drawable.md_chip_on : R.drawable.md_chip_off);
         float d = getResources().getDisplayMetrics().density;
         int padH = (int) (10 * d);
         int padV = (int) (5.5f * d);
@@ -900,8 +904,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             chip.setIncludeFontPadding(false);
             chip.setGravity(Gravity.CENTER);
             chip.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            chip.setTextColor(sel ? 0xFF141519 : 0xFFC9CED8);
-            chip.setBackgroundResource(sel ? R.drawable.rd_quick_chip_on : R.drawable.rd_quick_chip);
+            chip.setTextColor(sel ? 0xFF000000 : ContextCompat.getColor(requireContext(), R.color.zero_text_secondary));
+            chip.setBackgroundResource(sel ? R.drawable.md_rail_chip_on : R.drawable.md_rail_chip);
             chip.setPadding((int) (11 * d), (int) (6 * d), (int) (11 * d), (int) (6 * d));
             chip.setTag(idx);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -927,8 +931,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             boolean sel = ((Integer) c.getTag()) == selected;
             boolean was = c.getBackground() != null && Boolean.TRUE.equals(c.getTag(R.id.detail_quick_versions));
             c.setTag(R.id.detail_quick_versions, sel);
-            ((TextView) c).setTextColor(sel ? 0xFF141519 : 0xFFC9CED8);
-            c.setBackgroundResource(sel ? R.drawable.rd_quick_chip_on : R.drawable.rd_quick_chip);
+            ((TextView) c).setTextColor(sel ? 0xFF000000 : ContextCompat.getColor(requireContext(), R.color.zero_text_secondary));
+            c.setBackgroundResource(sel ? R.drawable.md_rail_chip_on : R.drawable.md_rail_chip);
             if (sel && !was) Anime.pulse(c);
         }
     }
@@ -1027,7 +1031,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             lp.setMarginEnd(gap);
             iv.setLayoutParams(lp);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iv.setBackgroundResource(R.drawable.rd_thumb);
+            iv.setBackgroundResource(R.drawable.md_gallery_tile);
             iv.setClipToOutline(true);
             iv.setAlpha(0f);
             iv.setTranslationX(24f * d);
@@ -1087,10 +1091,12 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
     private View buildVersionRow(String name, String mc, String[] loaders, String changelog,
                                  boolean ok, boolean selected, int index) {
         final float d = getResources().getDisplayMetrics().density;
+        int primaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_primary);
+        int secondaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
         LinearLayout row = new LinearLayout(requireContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(selected ? R.drawable.rd_row_selected : R.drawable.rd_row);
+        row.setBackgroundResource(selected ? R.drawable.md_row_selected : R.drawable.md_row);
         row.setTag(index);
         row.setTag(R.id.detail_versions_container, selected);
         int padH = (int) (12 * d), padV = (int) (11 * d);
@@ -1108,8 +1114,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         check.setGravity(Gravity.CENTER);
         check.setIncludeFontPadding(false);
         check.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        check.setTextColor(selected ? 0xFF141519 : 0xFF9AA0AC);
-        check.setBackgroundResource(selected ? R.drawable.rd_pill_silver : R.drawable.rd_pill);
+        check.setTextColor(selected ? 0xFF000000 : secondaryText);
+        check.setBackgroundResource(selected ? R.drawable.md_pill_accent : R.drawable.md_pill_dark);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams((int) (26 * d), (int) (26 * d));
         clp.setMarginEnd((int) (11 * d));
         row.addView(check, clp);
@@ -1127,7 +1133,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         title.setIncludeFontPadding(false);
         title.setSingleLine(true);
         title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-        title.setTextColor(ok ? 0xFFF4F6F9 : 0xFF9AA0AC);
+        title.setTextColor(ok ? primaryText : secondaryText);
         col.addView(title);
 
         String meta = metaLine(index);
@@ -1138,7 +1144,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             sub.setIncludeFontPadding(false);
             sub.setSingleLine(true);
             sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            sub.setTextColor(0xFF8A909C);
+            sub.setTextColor(secondaryText);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             slp.topMargin = (int) (3 * d);
@@ -1149,7 +1155,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             String t = changelog.trim().replace('\n', ' ');
             ch.setText(t.length() > 140 ? t.substring(0, 139) + "…" : t);
             ch.setTextSize(9f);
-            ch.setTextColor(0xFF6B717D);
+            ch.setTextColor(secondaryText);
             ch.setMaxLines(2);
             ch.setEllipsize(android.text.TextUtils.TruncateAt.END);
             ch.setLineSpacing(2f, 1f);
@@ -1168,8 +1174,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         status.setIncludeFontPadding(false);
         status.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         status.setGravity(Gravity.CENTER);
-        status.setTextColor(ok ? 0xFFD2D6DE : 0xFFE8C989);
-        status.setBackgroundResource(R.drawable.rd_pill);
+        status.setTextColor(ok ? primaryText : 0xFFE8C989);
+        status.setBackgroundResource(R.drawable.md_pill_dark);
         status.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), (int) (4 * d));
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -1219,8 +1225,10 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             kind.setIncludeFontPadding(false);
             kind.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             kind.setGravity(Gravity.CENTER);
-            kind.setTextColor(required ? 0xFF141519 : 0xFFC9CED8);
-            kind.setBackgroundResource(required ? R.drawable.rd_pill_silver : R.drawable.rd_pill);
+            int primaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_primary);
+            int secondaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
+            kind.setTextColor(required ? 0xFF000000 : secondaryText);
+            kind.setBackgroundResource(required ? R.drawable.md_pill_accent : R.drawable.md_pill_dark);
             kind.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), (int) (4 * d));
             LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -1233,7 +1241,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
             idText.setIncludeFontPadding(false);
             idText.setSingleLine(true);
             idText.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            idText.setTextColor(required ? 0xFFF4F6F9 : 0xFF9AA0AC);
+            idText.setTextColor(required ? primaryText : secondaryText);
             line.addView(idText, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -1258,10 +1266,14 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         mLinksCard.setVisibility(View.VISIBLE);
         mLinksContainer.removeAllViews();
 
+        int primaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_primary);
+        int secondaryText = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
+        int accent = ContextCompat.getColor(requireContext(), R.color.zero_accent);
+
         LinearLayout line = new LinearLayout(requireContext());
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
-        line.setBackgroundResource(R.drawable.rd_row);
+        line.setBackgroundResource(R.drawable.md_row);
         line.setPadding((int) (12 * d), (int) (10 * d), (int) (12 * d), (int) (10 * d));
 
         TextView label = new TextView(requireContext());
@@ -1269,7 +1281,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         label.setTextSize(10.5f);
         label.setIncludeFontPadding(false);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        label.setTextColor(0xFFF4F6F9);
+        label.setTextColor(primaryText);
         line.addView(label);
 
         TextView urlText = new TextView(requireContext());
@@ -1278,7 +1290,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         urlText.setIncludeFontPadding(false);
         urlText.setSingleLine(true);
         urlText.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-        urlText.setTextColor(0xFF8A909C);
+        urlText.setTextColor(secondaryText);
         LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         ulp.setMarginStart((int) (10 * d));
         line.addView(urlText, ulp);
@@ -1288,8 +1300,8 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         chev.setTextSize(12f);
         chev.setGravity(Gravity.CENTER);
         chev.setIncludeFontPadding(false);
-        chev.setTextColor(0xFFD2D6DE);
-        chev.setBackgroundResource(R.drawable.csc_chev_pill);
+        chev.setTextColor(accent);
+        chev.setBackgroundResource(R.drawable.md_pill_dark);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams((int) (26 * d), (int) (26 * d));
         clp.setMarginStart((int) (8 * d));
         line.addView(chev, clp);

@@ -163,14 +163,14 @@ public class InstalledModAdapter extends RecyclerView.Adapter<InstalledModAdapte
             });
         }
 
-        /** GREEN outline + dot when enabled, RED outline + dot when disabled. */
+        /** Zero cyan outline + dot when enabled, coral outline + dot when disabled. */
         void applyState(ModEntry entry) {
             itemView.setBackgroundResource(entry.enabled
                     ? R.drawable.pe4_mod_on : R.drawable.pe4_mod_off);
             itemView.animate().alpha(entry.enabled ? 1f : 0.8f).setDuration(180).start();
             if (status != null) {
                 status.setText(entry.enabled ? "Enabled" : "Disabled");
-                status.setTextColor(entry.enabled ? 0xFFD2D6DE : 0xFFFF6B6B);
+                status.setTextColor(entry.enabled ? 0xFF00E5FF : 0xFFFF6B6B);
                 status.setCompoundDrawablesRelativeWithIntrinsicBounds(
                         entry.enabled ? R.drawable.pe4_dot_on : R.drawable.pe4_dot_off, 0, 0, 0);
             }

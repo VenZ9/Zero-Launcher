@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ════════════════════════════════════════════════════════════════
-     CREATE PROFILE (v3 landscape) — editorial side panel + card grid
-     Same design language as the portrait rails, split for widescreen.
+     CREATE PROFILE (landscape) — Zero Design System
+     Editorial side panel + card grid
 ═════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/setup_hub_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0B0E"
+    android:background="@color/zero_bg"
     android:clipChildren="true"
     android:clipToPadding="true"
     android:orientation="horizontal"
@@ -19,9 +20,9 @@
         android:id="@+id/setup_hub_header"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.62"
         android:layout_marginEnd="8dp"
-        android:background="@drawable/bg_profile_type_card"
+        android:layout_weight="0.62"
+        android:background="@drawable/bg_zero_card"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:padding="18dp">
@@ -31,7 +32,7 @@
             android:layout_height="wrap_content"
             android:letterSpacing="0.22"
             android:text="@string/pt_eyebrow"
-            android:textColor="#7C7C88"
+            android:textColor="@color/zero_accent"
             android:textSize="10sp"
             android:textStyle="bold" />
 
@@ -42,7 +43,7 @@
             android:layout_marginTop="12dp"
             android:fontFamily="sans-serif-light"
             android:text="@string/pt_title"
-            android:textColor="#F2F2F5"
+            android:textColor="@color/zero_text_primary"
             android:textSize="30sp" />
 
         <TextView
@@ -51,14 +52,14 @@
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:text="@string/pt_subtitle"
-            android:textColor="#9C9CA8"
+            android:textColor="@color/zero_text_secondary"
             android:textSize="11.5sp" />
 
         <View
             android:layout_width="34dp"
             android:layout_height="2dp"
             android:layout_marginTop="16dp"
-            android:background="#3A3A46" />
+            android:background="@color/zero_accent" />
     </LinearLayout>
 
     <!-- ── Card grid: 4 columns × 2 rows ── -->
@@ -71,17 +72,17 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginEnd="5dp">
+            android:orientation="vertical">
 
             <FrameLayout
                 android:id="@+id/modded_profile_bta"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginBottom="5dp"
-                android:background="@drawable/bg_cs_client_promo_card"
+                android:layout_weight="1"
+                android:background="@drawable/bg_zero_ripple_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -96,13 +97,14 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_deck_icon_tile">
+                        android:background="@drawable/pe_zero_icon_well">
 
                         <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="21dp"
+                            android:layout_height="21dp"
                             android:layout_gravity="center"
-                            android:src="@drawable/cs_logo" />
+                            android:contentDescription="@string/pt_bta_name"
+                            android:src="@drawable/ic_zero_launcher_symbol" />
                     </FrameLayout>
 
                     <TextView
@@ -111,17 +113,17 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_bta_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_bta_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -131,17 +133,18 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    app:tint="@color/zero_accent" />
             </FrameLayout>
 
             <FrameLayout
                 android:id="@+id/jar_import_profile"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginTop="5dp"
-                android:background="@drawable/bg_profile_type_card"
+                android:layout_weight="1"
+                android:background="@drawable/bg_zero_ripple_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -156,12 +159,13 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_deck_icon_tile">
+                        android:background="@drawable/pe_zero_icon_well">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
+                            android:contentDescription="@string/pt_jar_import_name"
                             android:src="@drawable/ic_jar_import" />
                     </FrameLayout>
 
@@ -171,17 +175,17 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_jar_import_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_jar_import_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -191,25 +195,26 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    app:tint="@color/zero_accent" />
             </FrameLayout>
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginHorizontal="2.5dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginHorizontal="2.5dp">
+            android:orientation="vertical">
 
             <FrameLayout
                 android:id="@+id/modded_profile_fabric"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginBottom="5dp"
-                android:background="@drawable/bg_profile_type_card"
+                android:layout_weight="1"
+                android:background="@drawable/bg_zero_ripple_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -224,12 +229,13 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_deck_icon_tile">
+                        android:background="@drawable/pe_zero_icon_well">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
+                            android:contentDescription="@string/pt_fabric_name"
                             android:src="@drawable/ic_fabric" />
                     </FrameLayout>
 
@@ -239,17 +245,17 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_fabric_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_fabric_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -259,17 +265,18 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    app:tint="@color/zero_accent" />
             </FrameLayout>
 
             <FrameLayout
                 android:id="@+id/modded_profile_quilt"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginTop="5dp"
-                android:background="@drawable/bg_profile_type_card"
+                android:layout_weight="1"
+                android:background="@drawable/bg_zero_ripple_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -284,12 +291,13 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_deck_icon_tile">
+                        android:background="@drawable/pe_zero_icon_well">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
+                            android:contentDescription="@string/pt_quilt_name"
                             android:src="@drawable/ic_quilt" />
                     </FrameLayout>
 
@@ -299,17 +307,17 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_quilt_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_quilt_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -319,25 +327,26 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    app:tint="@color/zero_accent" />
             </FrameLayout>
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginHorizontal="2.5dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginHorizontal="2.5dp">
+            android:orientation="vertical">
 
             <FrameLayout
                 android:id="@+id/modded_profile_forge"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginBottom="5dp"
-                android:background="@drawable/bg_profile_type_card"
+                android:layout_weight="1"
+                android:background="@drawable/bg_zero_ripple_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -352,12 +361,13 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_deck_icon_tile">
+                        android:background="@drawable/pe_zero_icon_well">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
+                            android:contentDescription="@string/pt_forge_name"
                             android:src="@drawable/ic_forge" />
                     </FrameLayout>
 
@@ -367,17 +377,17 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_forge_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_forge_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -387,17 +397,18 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    app:tint="@color/zero_accent" />
             </FrameLayout>
 
             <FrameLayout
                 android:id="@+id/modded_profile_neoforge"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginTop="5dp"
-                android:background="@drawable/bg_profile_type_card"
+                android:layout_weight="1"
+                android:background="@drawable/bg_zero_ripple_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -412,12 +423,13 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_deck_icon_tile">
+                        android:background="@drawable/pe_zero_icon_well">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
+                            android:contentDescription="@string/pt_neoforge_name"
                             android:src="@drawable/ic_neoforge_profile" />
                     </FrameLayout>
 
@@ -427,17 +439,17 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_neoforge_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_neoforge_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -447,26 +459,27 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    app:tint="@color/zero_accent" />
             </FrameLayout>
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginStart="5dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="5dp">
+            android:orientation="vertical">
 
-            <!-- Featured white CTA card -->
+            <!-- Featured Cyan CTA card -->
             <FrameLayout
                 android:id="@+id/modded_profile_modpack"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginBottom="5dp"
-                android:background="@drawable/bg_profile_card_cta"
+                android:layout_weight="1"
+                android:background="@drawable/pe_zero_card_cta"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -481,8 +494,9 @@
                     <ImageView
                         android:layout_width="21dp"
                         android:layout_height="21dp"
+                        android:contentDescription="@string/pt_modpack_name"
                         android:src="@drawable/ic_modpack_profile"
-                        android:tint="#0E0E11" />
+                        app:tint="#000000" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -490,7 +504,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_modpack_name"
-                        android:textColor="#0E0E11"
+                        android:textColor="#000000"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -498,10 +512,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_modpack_desc"
-                        android:textColor="#3C3C46"
+                        android:textColor="#1A1D24"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -511,17 +525,18 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#6A6A76" />
+                    app:tint="#000000" />
             </FrameLayout>
 
             <FrameLayout
                 android:id="@+id/vanilla_profile"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:layout_marginTop="5dp"
-                android:background="@drawable/bg_cs_client_promo_card"
+                android:layout_weight="1"
+                android:background="@drawable/bg_zero_ripple_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/card_press_anim">
@@ -536,12 +551,13 @@
                     <FrameLayout
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_deck_icon_tile">
+                        android:background="@drawable/pe_zero_icon_well">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
+                            android:contentDescription="@string/pt_vanilla_name"
                             android:src="@drawable/ic_vanilla_profile" />
                     </FrameLayout>
 
@@ -549,21 +565,21 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
+                        android:ellipsize="end"
                         android:fontFamily="sans-serif-medium"
                         android:maxLines="2"
-                        android:ellipsize="end"
                         android:text="@string/pt_vanilla_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="@color/zero_text_primary"
                         android:textSize="12sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:maxLines="2"
                         android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/pt_vanilla_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -573,8 +589,9 @@
                     android:layout_gravity="top|end"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    app:tint="@color/zero_accent" />
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>

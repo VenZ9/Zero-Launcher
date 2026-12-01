@@ -294,9 +294,9 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             case LDR_FORGE:    return R.drawable.ic_forge;
             case LDR_NEOFORGE: return R.drawable.ic_neoforge_profile;
             case LDR_VANILLA:  return R.drawable.img_crafting_table;
-            case LDR_JAR:      return R.drawable.cs_logo;
+            case LDR_JAR:      return R.drawable.ic_zero_launcher_symbol;
             case LDR_OPTIFINE: return R.drawable.ic_optifine;
-            default:           return R.drawable.cs_logo;
+            default:           return R.drawable.ic_zero_launcher_symbol;
         }
     }
 
@@ -307,7 +307,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         mIconView.setImageResource(res);
         mIconView.setColorFilter(null);
         float d = getResources().getDisplayMetrics().density;
-        int pad = (int) ((res == R.drawable.cs_logo ? 10 : 8) * d);
+        int pad = (int) ((res == R.drawable.ic_zero_launcher_symbol ? 10 : 8) * d);
         mIconView.setPadding(pad, pad, pad, pad);
         mIconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
     }
@@ -480,8 +480,8 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             boolean active = i == index;
             boolean wasActive = Boolean.TRUE.equals(chip.getTag());
             chip.setTag(active);
-            chip.setBackgroundResource(active ? R.drawable.bg_loader_chip_active : R.drawable.bg_loader_chip);
-            chip.setTextColor(active ? 0xFF0E0E11 : 0xFFB9BEC7);
+            chip.setBackgroundResource(active ? R.drawable.pe_zero_loader_chip_active : R.drawable.pe_zero_loader_chip);
+            chip.setTextColor(active ? 0xFF00E5FF : 0xFFA0A5B0);
             if (active && !wasActive) Anime.pulse(chip);
         }
 
@@ -1405,7 +1405,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         mIconView.setColorFilter(null);
         mIconView.setClipToOutline(true);
         mIconView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        mIconView.setBackgroundResource(R.drawable.bg_creation_icon_well);
+        mIconView.setBackgroundResource(R.drawable.pe_zero_icon_well);
         Anime.pop(mIconView);
         PojavApplication.sExecutorService.execute(() -> {
             String dataUri = encodeIcon(contentBitmap);

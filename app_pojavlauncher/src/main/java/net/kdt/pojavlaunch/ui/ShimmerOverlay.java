@@ -29,7 +29,7 @@ import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
  */
 public class ShimmerOverlay extends View {
 
-    private static final long SWEEP_MS = 1400;
+    private static final long SWEEP_MS = 1350;
 
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix mMatrix = new Matrix();
@@ -39,7 +39,7 @@ public class ShimmerOverlay extends View {
     private ValueAnimator mAnimator;
     private float mProgress;
     private float mCornerRadius;
-    private int mBand = 0x30FFFFFF;
+    private int mBand = 0x2400E5FF;
 
     public ShimmerOverlay(Context context) { this(context, null); }
 
@@ -47,13 +47,13 @@ public class ShimmerOverlay extends View {
         super(context, attrs);
         setWillNotDraw(false);
         setLayerType(LAYER_TYPE_HARDWARE, null);
-        mCornerRadius = 20f * context.getResources().getDisplayMetrics().density;
+        mCornerRadius = 16f * context.getResources().getDisplayMetrics().density;
     }
 
     /** Corner radius used to clip the sweep to the card shape underneath. */
     public void setCornerRadius(float px) { mCornerRadius = px; invalidate(); }
 
-    /** ARGB colour of the highlight band (default: 19% white). */
+    /** ARGB colour of the highlight band (default: subtle Zero cyan #2400E5FF). */
     public void setBandColor(int argb) { mBand = argb; mShader = null; invalidate(); }
 
     @Override
@@ -68,9 +68,10 @@ public class ShimmerOverlay extends View {
     private void ensureShader() {
         if (mShader != null || getWidth() == 0) return;
         float w = getWidth();
-        // Narrow band: transparent → highlight → transparent, tilted 20°.
+        int edge = mBand & 0x00FFFFFF;
+        // Narrow band: transparent → cyan highlight → transparent, tilted 20°.
         mShader = new LinearGradient(0, 0, w * 0.45f, w * 0.16f,
-                new int[]{0x00FFFFFF, mBand, 0x00FFFFFF},
+                new int[]{edge, mBand, edge},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mPaint.setShader(mShader);
     }

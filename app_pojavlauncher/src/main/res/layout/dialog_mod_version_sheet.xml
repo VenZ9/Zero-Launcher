@@ -1,30 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════════
-     Resource Detail — FILE PICKER v2 (Phase 8, Graphite)
-
-     A centred two-pane card instead of the old flat bottom list:
-
-       ┌──────────────────────────────────────────────────────────────┐
-       │ RAIL (filters)      │  HEADER  title · target pill · ×       │
-       │  MINECRAFT          │  ─────────────────────────────────────  │
-       │   [1.21.1] [1.21]…  │  FILES (built in code, staggered)       │
-       │  LOADER             │    ✓ sodium-0.6.0  · LATEST             │
-       │   [Fabric] [Quilt]  │    2 sodium-0.5.11 · OK                 │
-       │  ── stats ──        │    …                                    │
-       │  12 files · 4 fit   │  ─────────────────────────────────────  │
-       │                     │  FOOTER  selected file  [USE THIS FILE] │
-       └──────────────────────────────────────────────────────────────┘
-
-     Old ids kept: mvs_sheet, mvs_list, mvs_count, mvs_filter_compat,
-     mvs_filter_all, mvs_title, mvs_target, mvs_close, mvs_filters.
-     ═══════════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mvs_sheet"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/mvs_card"
+    android:background="@drawable/bg_zero_card"
     android:baselineAligned="false"
+    android:clipToOutline="true"
     android:orientation="horizontal">
 
     <!-- ══ LEFT RAIL — filters ══ -->
@@ -32,7 +14,7 @@
         android:id="@+id/mvs_rail"
         android:layout_width="150dp"
         android:layout_height="match_parent"
-        android:background="@drawable/mvs_rail"
+        android:background="@color/zero_bg"
         android:fadeScrollbars="true"
         android:overScrollMode="never"
         android:scrollbars="none">
@@ -51,12 +33,11 @@
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.16"
-                android:text="FILTERS"
-                android:textColor="#5C6068"
+                android:text="@string/zero_mods_filters_label"
+                android:textColor="@color/zero_accent"
                 android:textSize="8sp"
-                tools:ignore="HardcodedText,SmallSp" />
+                tools:ignore="SmallSp" />
 
-            <!-- Compatible / All (legacy ids, now rail toggles) -->
             <LinearLayout
                 android:id="@+id/mvs_filters"
                 android:layout_width="match_parent"
@@ -68,34 +49,33 @@
                     android:id="@+id/mvs_filter_compat"
                     android:layout_width="match_parent"
                     android:layout_height="30dp"
-                    android:background="@drawable/mvs_rail_chip_on"
+                    android:background="@drawable/md_rail_chip_on"
                     android:clickable="true"
                     android:focusable="true"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center_vertical"
                     android:includeFontPadding="false"
                     android:paddingHorizontal="11dp"
-                    android:text="✓  Fits my profile"
-                    android:textColor="#141519"
+                    android:text="@string/zero_mods_fits_profile"
+                    android:textColor="#000000"
                     android:textSize="10sp"
-                    tools:ignore="HardcodedText" />
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/mvs_filter_all"
                     android:layout_width="match_parent"
                     android:layout_height="30dp"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/mvs_rail_chip"
+                    android:background="@drawable/md_rail_chip"
                     android:clickable="true"
                     android:focusable="true"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center_vertical"
                     android:includeFontPadding="false"
                     android:paddingHorizontal="11dp"
-                    android:text="All files"
-                    android:textColor="#C9CED8"
-                    android:textSize="10sp"
-                    tools:ignore="HardcodedText" />
+                    android:text="@string/zero_mods_all_files"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <TextView
@@ -106,12 +86,11 @@
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.16"
-                android:text="MINECRAFT"
-                android:textColor="#5C6068"
+                android:text="@string/zero_mods_minecraft"
+                android:textColor="@color/zero_text_secondary"
                 android:textSize="8sp"
-                tools:ignore="HardcodedText,SmallSp" />
+                tools:ignore="SmallSp" />
 
-            <!-- MC version chips, built in code (flow: wrap in rows of 2) -->
             <LinearLayout
                 android:id="@+id/mvs_mc_chips"
                 android:layout_width="match_parent"
@@ -127,10 +106,10 @@
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.16"
-                android:text="LOADER"
-                android:textColor="#5C6068"
+                android:text="@string/zero_mods_loader_label"
+                android:textColor="@color/zero_text_secondary"
                 android:textSize="8sp"
-                tools:ignore="HardcodedText,SmallSp" />
+                tools:ignore="SmallSp" />
 
             <LinearLayout
                 android:id="@+id/mvs_loader_chips"
@@ -143,7 +122,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="14dp"
-                android:background="#20FFFFFF" />
+                android:background="#232833" />
 
             <TextView
                 android:id="@+id/mvs_count"
@@ -151,7 +130,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:includeFontPadding="false"
-                android:textColor="#8A909C"
+                android:textColor="@color/zero_text_secondary"
                 android:textSize="9.5sp"
                 tools:text="12 files · 4 fit" />
 
@@ -166,10 +145,9 @@
                 android:includeFontPadding="false"
                 android:letterSpacing="0.06"
                 android:padding="4dp"
-                android:text="Reset filters"
-                android:textColor="#C9CED8"
-                android:textSize="9.5sp"
-                tools:ignore="HardcodedText" />
+                android:text="@string/zero_mods_reset_filters"
+                android:textColor="@color/zero_accent"
+                android:textSize="9.5sp" />
         </LinearLayout>
     </ScrollView>
 
@@ -195,7 +173,7 @@
             <View
                 android:layout_width="3dp"
                 android:layout_height="28dp"
-                android:background="@drawable/csc_accent_bar" />
+                android:background="@color/zero_accent" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -210,10 +188,10 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:letterSpacing="0.14"
-                    android:text="CHOOSE A FILE TO INSTALL"
-                    android:textColor="#8A909C"
+                    android:text="@string/zero_mods_choose_file_install"
+                    android:textColor="@color/zero_accent"
                     android:textSize="8.5sp"
-                    tools:ignore="HardcodedText,SmallSp" />
+                    tools:ignore="SmallSp" />
 
                 <TextView
                     android:id="@+id/mvs_title"
@@ -224,7 +202,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#F4F6F9"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="15sp"
                     tools:text="Sodium" />
             </LinearLayout>
@@ -233,14 +211,15 @@
                 android:id="@+id/mvs_target"
                 android:layout_width="wrap_content"
                 android:layout_height="22dp"
-                android:background="@drawable/rd_pill_silver"
+                android:background="@drawable/md_pill_accent"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.04"
                 android:paddingHorizontal="10dp"
-                android:textColor="#141519"
+                android:textColor="#000000"
                 android:textSize="9sp"
+                android:textStyle="bold"
                 tools:text="MC 1.21.1 · Fabric" />
 
             <TextView
@@ -248,21 +227,20 @@
                 android:layout_width="30dp"
                 android:layout_height="30dp"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/csc_chev_pill"
+                android:background="@drawable/bg_zero_btn_ghost"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:text="×"
-                android:textColor="#B9BEC7"
-                android:textSize="17sp"
-                tools:ignore="HardcodedText" />
+                android:text="@string/zero_mods_close_symbol"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="17sp" />
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#1AFFFFFF" />
+            android:background="#232833" />
 
         <!-- file rows -->
         <ScrollView
@@ -272,7 +250,7 @@
             android:layout_weight="1"
             android:fadeScrollbars="true"
             android:overScrollMode="never"
-            android:scrollbarThumbVertical="@drawable/rd_grab"
+            android:scrollbarThumbVertical="@drawable/md_scroll_thumb"
             android:scrollbars="vertical">
 
             <LinearLayout
@@ -285,12 +263,17 @@
                 android:paddingBottom="10dp" />
         </ScrollView>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#232833" />
+
         <!-- footer -->
         <LinearLayout
             android:id="@+id/mvs_footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/mvs_footer"
+            android:background="@color/zero_surface"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp"
@@ -308,10 +291,10 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:letterSpacing="0.14"
-                    android:text="SELECTED"
-                    android:textColor="#5C6068"
+                    android:text="@string/zero_mods_selected_label"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="7.5sp"
-                    tools:ignore="HardcodedText,SmallSp" />
+                    tools:ignore="SmallSp" />
 
                 <TextView
                     android:id="@+id/mvs_selected_name"
@@ -321,7 +304,7 @@
                     android:ellipsize="middle"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#F4F6F9"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="11sp"
                     tools:text="sodium-fabric-0.6.0+mc1.21.1.jar" />
 
@@ -333,7 +316,7 @@
                     android:ellipsize="end"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#8A909C"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="9sp"
                     tools:text="1.21.1  ·  Fabric, Quilt" />
             </LinearLayout>
@@ -343,7 +326,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
                 android:layout_marginStart="12dp"
-                android:background="@drawable/mvs_btn_primary"
+                android:background="@drawable/bg_zero_btn_primary"
                 android:clickable="true"
                 android:focusable="true"
                 android:fontFamily="sans-serif-medium"
@@ -351,10 +334,10 @@
                 android:includeFontPadding="false"
                 android:letterSpacing="0.08"
                 android:paddingHorizontal="18dp"
-                android:text="USE THIS FILE"
-                android:textColor="#141519"
+                android:text="@string/zero_mods_use_file"
+                android:textColor="#000000"
                 android:textSize="10.5sp"
-                tools:ignore="HardcodedText" />
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

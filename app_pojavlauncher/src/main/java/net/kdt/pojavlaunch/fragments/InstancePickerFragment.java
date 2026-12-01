@@ -8,8 +8,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import android.widget.TextView;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -44,6 +46,7 @@ public class InstancePickerFragment extends Fragment {
 
         RecyclerView recycler = view.findViewById(R.id.instance_picker_recycler);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        recycler.setItemAnimator(new DefaultItemAnimator());
 
         LauncherProfiles.load();
         Map<String, MinecraftProfile> profiles = LauncherProfiles.mainProfileJson.profiles;
@@ -134,6 +137,10 @@ public class InstancePickerFragment extends Fragment {
                         R.string.create_profile,
                         h.itemView.getContext().getDrawable(R.drawable.ic_add));
                 mProfileAdapter.setViewExtra(h.itemView, extra);
+                h.itemView.setBackgroundResource(R.drawable.bg_zero_ripple_card);
+                if (h.itemView instanceof TextView) {
+                    ((TextView) h.itemView).setTextColor(0xFF00E5FF);
+                }
                 h.itemView.setOnClickListener(v -> mOnCreate.onCreate());
                 return;
             }
@@ -141,13 +148,21 @@ public class InstancePickerFragment extends Fragment {
             String key = mKeys.get(position - 1); // offset by 1 for create row
             MinecraftProfile p = mProfiles.get(key);
 
+            boolean isSelected = key.equals(mSelectedKey);
             // Let ProfileAdapter.setView() handle icon + label — identical to spinner popup
-            mProfileAdapter.setView(h.itemView, key, key.equals(mSelectedKey));
+            mProfileAdapter.setView(h.itemView, key, isSelected);
+            h.itemView.setBackgroundResource(isSelected
+                    ? R.drawable.pe_zero_card_selected
+                    : R.drawable.bg_zero_ripple_card);
+            if (h.itemView instanceof TextView) {
+                ((TextView) h.itemView).setTextColor(0xFFFFFFFF);
+            }
 
             h.itemView.setOnClickListener(v -> {
                 String prev = mSelectedKey;
                 mSelectedKey = key;
-                notifyItemChanged(mKeys.indexOf(prev) + 1);
+                int prevIdx = mKeys.indexOf(prev);
+                if (prevIdx >= 0) notifyItemChanged(prevIdx + 1);
                 notifyItemChanged(position);
                 mOnSelect.onSelected(key);
             });

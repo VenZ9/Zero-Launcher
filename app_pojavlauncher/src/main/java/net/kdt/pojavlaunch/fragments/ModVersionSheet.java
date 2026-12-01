@@ -305,8 +305,8 @@ public class ModVersionSheet extends DialogFragment {
                 if (!(v instanceof TextView)) continue;
                 String tag = String.valueOf(v.getTag());
                 boolean on = active == null ? tag.isEmpty() : tag.equalsIgnoreCase(active);
-                v.setBackgroundResource(on ? R.drawable.mvs_rail_chip_on : R.drawable.mvs_rail_chip);
-                ((TextView) v).setTextColor(on ? 0xFF141519 : 0xFFC9CED8);
+                v.setBackgroundResource(on ? R.drawable.md_rail_chip_on : R.drawable.md_rail_chip);
+                ((TextView) v).setTextColor(on ? 0xFF000000 : 0xFFA0A5B0);
             }
         }
     }
@@ -326,10 +326,10 @@ public class ModVersionSheet extends DialogFragment {
     }
 
     private void applyFilterChips() {
-        mFilterCompat.setBackgroundResource(mOnlyCompatible ? R.drawable.mvs_rail_chip_on : R.drawable.mvs_rail_chip);
-        mFilterCompat.setTextColor(mOnlyCompatible ? 0xFF141519 : 0xFFC9CED8);
-        mFilterAll.setBackgroundResource(!mOnlyCompatible ? R.drawable.mvs_rail_chip_on : R.drawable.mvs_rail_chip);
-        mFilterAll.setTextColor(!mOnlyCompatible ? 0xFF141519 : 0xFFC9CED8);
+        mFilterCompat.setBackgroundResource(mOnlyCompatible ? R.drawable.md_rail_chip_on : R.drawable.md_rail_chip);
+        mFilterCompat.setTextColor(mOnlyCompatible ? 0xFF000000 : 0xFFA0A5B0);
+        mFilterAll.setBackgroundResource(!mOnlyCompatible ? R.drawable.md_rail_chip_on : R.drawable.md_rail_chip);
+        mFilterAll.setTextColor(!mOnlyCompatible ? 0xFF000000 : 0xFFA0A5B0);
     }
 
     // ───────────────────────────── rows ─────────────────────────────
@@ -376,7 +376,7 @@ public class ModVersionSheet extends DialogFragment {
             empty.setText(mOnlyCompatible
                     ? "No file fits this profile with these filters.\nTry \"All files\" or reset the filters."
                     : "No file matches these filters.");
-            empty.setTextColor(0xFF8A909C);
+            empty.setTextColor(0xFFA0A5B0);
             empty.setTextSize(10.5f);
             empty.setGravity(Gravity.CENTER);
             empty.setLineSpacing(0, 1.25f);
@@ -400,7 +400,7 @@ public class ModVersionSheet extends DialogFragment {
         wrap.setPadding((int) (4 * d), 0, (int) (4 * d), 0);
 
         View dot = new View(requireContext());
-        dot.setBackgroundResource(ok ? R.drawable.rd_dot : R.drawable.rd_dot_off);
+        dot.setBackgroundResource(ok ? R.drawable.md_dot : R.drawable.md_dot_off);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (6 * d), (int) (6 * d));
         dlp.setMarginEnd((int) (8 * d));
         wrap.addView(dot, dlp);
@@ -411,7 +411,7 @@ public class ModVersionSheet extends DialogFragment {
         tv.setLetterSpacing(0.12f);
         tv.setIncludeFontPadding(false);
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        tv.setTextColor(ok ? 0xFFD2D6DE : 0xFF8A909C);
+        tv.setTextColor(ok ? 0xFFFFFFFF : 0xFFA0A5B0);
         wrap.addView(tv);
         return wrap;
     }
@@ -422,8 +422,8 @@ public class ModVersionSheet extends DialogFragment {
         LinearLayout row = new LinearLayout(requireContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(selected ? R.drawable.rd_row_selected
-                : ok ? R.drawable.rd_row : R.drawable.mvs_row_mismatch);
+        row.setBackgroundResource(selected ? R.drawable.md_row_selected
+                : ok ? R.drawable.md_row : R.drawable.md_row_mismatch);
         row.setPadding((int) (12 * d), (int) (10 * d), (int) (12 * d), (int) (10 * d));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -438,8 +438,8 @@ public class ModVersionSheet extends DialogFragment {
         disc.setGravity(Gravity.CENTER);
         disc.setIncludeFontPadding(false);
         disc.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        disc.setTextColor(selected ? 0xFF141519 : 0xFF9AA0AC);
-        disc.setBackgroundResource(selected ? R.drawable.rd_pill_silver : R.drawable.rd_pill);
+        disc.setTextColor(selected ? 0xFF000000 : 0xFFA0A5B0);
+        disc.setBackgroundResource(selected ? R.drawable.md_pill_accent : R.drawable.md_pill_dark);
         disc.setTag("disc");
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (26 * d), (int) (26 * d));
         dlp.setMarginEnd((int) (11 * d));
@@ -456,7 +456,7 @@ public class ModVersionSheet extends DialogFragment {
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        name.setTextColor(ok ? 0xFFF4F6F9 : 0xFF9AA0AC);
+        name.setTextColor(ok ? 0xFFFFFFFF : 0xFFA0A5B0);
         col.addView(name);
 
         // meta as small tags: MC range + loaders
@@ -491,8 +491,8 @@ public class ModVersionSheet extends DialogFragment {
         state.setIncludeFontPadding(false);
         state.setGravity(Gravity.CENTER);
         state.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        state.setTextColor(ok ? 0xFFD2D6DE : 0xFFE8C989);
-        state.setBackgroundResource(ok ? R.drawable.mvs_state_ok : R.drawable.mvs_state_warn);
+        state.setTextColor(ok ? 0xFF00E5FF : 0xFFE8C989);
+        state.setBackgroundResource(ok ? R.drawable.md_state_ok : R.drawable.md_state_warn);
         state.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), (int) (4 * d));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -514,8 +514,8 @@ public class ModVersionSheet extends DialogFragment {
         t.setTextSize(8.5f);
         t.setIncludeFontPadding(false);
         t.setSingleLine(true);
-        t.setTextColor(hot ? 0xFF141519 : 0xFF9AA0AC);
-        t.setBackgroundResource(hot ? R.drawable.rd_pill_silver : R.drawable.rd_pill);
+        t.setTextColor(hot ? 0xFF000000 : 0xFFA0A5B0);
+        t.setBackgroundResource(hot ? R.drawable.md_pill_accent : R.drawable.md_pill_dark);
         t.setPadding((int) (7 * d), (int) (2 * d), (int) (7 * d), (int) (2 * d));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -543,15 +543,15 @@ public class ModVersionSheet extends DialogFragment {
 
     private void restyleRow(View row, int index, boolean selected) {
         boolean ok = mOk[index];
-        row.setBackgroundResource(selected ? R.drawable.rd_row_selected
-                : ok ? R.drawable.rd_row : R.drawable.mvs_row_mismatch);
+        row.setBackgroundResource(selected ? R.drawable.md_row_selected
+                : ok ? R.drawable.md_row : R.drawable.md_row_mismatch);
         View v = row.findViewWithTag("disc");
         if (v instanceof TextView) {
             TextView disc = (TextView) v;
             disc.setText(selected ? "✓" : String.valueOf(index + 1));
             disc.setTextSize(selected ? 12f : 9.5f);
-            disc.setTextColor(selected ? 0xFF141519 : 0xFF9AA0AC);
-            disc.setBackgroundResource(selected ? R.drawable.rd_pill_silver : R.drawable.rd_pill);
+            disc.setTextColor(selected ? 0xFF000000 : 0xFFA0A5B0);
+            disc.setBackgroundResource(selected ? R.drawable.md_pill_accent : R.drawable.md_pill_dark);
         }
     }
 
@@ -566,7 +566,7 @@ public class ModVersionSheet extends DialogFragment {
         mSelectedName.setText(mNames[mSelected] != null ? mNames[mSelected] : "File " + (mSelected + 1));
         String meta = mMeta[mSelected] != null ? mMeta[mSelected] : "";
         mSelectedMeta.setText(mOk[mSelected] ? meta : (meta.isEmpty() ? "May not work on this profile" : meta + "  ·  may not work"));
-        mSelectedMeta.setTextColor(mOk[mSelected] ? 0xFF8A909C : 0xFFE8C989);
+        mSelectedMeta.setTextColor(mOk[mSelected] ? 0xFFA0A5B0 : 0xFFE8C989);
         mUse.setEnabled(true);
         mUse.setAlpha(1f);
         mUse.setText(mOk[mSelected] ? "USE THIS FILE" : "USE ANYWAY");

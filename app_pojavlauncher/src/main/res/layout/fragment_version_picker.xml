@@ -1,28 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     MOD / MODPACK — PAGE 2 · VERSION TIMELINE  (Phase 10 rebuild)
-
-     Was: flat title bar + "Select a version:" label + plain card list.
-     Now: a glass HERO BAND (project icon, name, author, source, live
-     "N builds" counter) over a dark stage, a CHANNEL RAIL of filter
-     chips (All · Release · Beta · Alpha), and a vertical TIMELINE —
-     each build is a card hanging off a luminous rail with a node dot,
-     newest at the top. Footer pager is a floating pill.
-
-     Contract kept for ModVersionPickerFragment: version_picker_back /
-     _title / _loading / _error, version_list, pagination_footer/_text/
-     _prev/_next. New optional ids: vp_hero_icon, vp_hero_author,
-     vp_hero_source, vp_hero_count, vp_filter_all/_release/_beta/_alpha,
-     vp_filter_rail.
-     ═══════════════════════════════════════════════════════════════════ -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/vp_stage_bg">
+    android:background="@color/zero_bg">
 
-    <!-- soft top glow behind the hero -->
     <View
         android:layout_width="match_parent"
         android:layout_height="150dp"
@@ -44,7 +27,7 @@
             android:background="@drawable/vp_hero_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="6dp"
+            android:paddingStart="8dp"
             android:paddingTop="8dp"
             android:paddingEnd="12dp"
             android:paddingBottom="8dp">
@@ -56,22 +39,23 @@
                 android:background="@drawable/vp_round_btn"
                 android:contentDescription="@string/global_back"
                 android:src="@drawable/ic_arrow_back_white"
-                app:tint="#E6E9EF" />
+                app:tint="@color/zero_text_primary" />
 
             <FrameLayout
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/vp_icon_well">
 
                 <ImageView
                     android:id="@+id/vp_hero_icon"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center"
+                    android:clipToOutline="true"
                     android:contentDescription="@null"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_pojav_full" />
+                    android:src="@drawable/ic_zero_launcher_symbol" />
             </FrameLayout>
 
             <LinearLayout
@@ -89,7 +73,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#F4F6F9"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold"
                     tools:text="Sodium" />
@@ -109,7 +93,7 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:maxWidth="160dp"
-                        android:textColor="#9AA0AC"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="11sp"
                         tools:text="by jellysquid3" />
 
@@ -125,7 +109,7 @@
                         android:paddingTop="2dp"
                         android:paddingEnd="7dp"
                         android:paddingBottom="2dp"
-                        android:textColor="#C9CED8"
+                        android:textColor="@color/zero_accent"
                         android:textSize="8.5sp"
                         android:textStyle="bold"
                         tools:text="MODRINTH" />
@@ -149,7 +133,7 @@
                     android:paddingTop="6dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:textColor="#E6E9EF"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="10sp"
                     android:visibility="gone"
                     tools:text="42 BUILDS"
@@ -161,7 +145,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:indeterminate="true"
-                    android:indeterminateTint="#C9CED8"
+                    android:indeterminateTint="@color/zero_accent"
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
@@ -189,37 +173,32 @@
                     android:layout_marginEnd="10dp"
                     android:includeFontPadding="false"
                     android:letterSpacing="0.16"
-                    android:text="CHANNEL"
-                    android:textColor="#5C6068"
+                    android:text="@string/zero_mods_channel_label"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="9sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText" />
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/vp_filter_all"
                     style="@style/VpFilterChip"
                     android:background="@drawable/vp_chip_on"
-                    android:text="All"
-                    android:textColor="#141519"
-                    tools:ignore="HardcodedText" />
+                    android:text="@string/zero_mods_channel_all"
+                    android:textColor="#000000" />
 
                 <TextView
                     android:id="@+id/vp_filter_release"
                     style="@style/VpFilterChip"
-                    android:text="Release"
-                    tools:ignore="HardcodedText" />
+                    android:text="@string/zero_mods_channel_release" />
 
                 <TextView
                     android:id="@+id/vp_filter_beta"
                     style="@style/VpFilterChip"
-                    android:text="Beta"
-                    tools:ignore="HardcodedText" />
+                    android:text="@string/zero_mods_channel_beta" />
 
                 <TextView
                     android:id="@+id/vp_filter_alpha"
                     style="@style/VpFilterChip"
-                    android:text="Alpha"
-                    tools:ignore="HardcodedText" />
+                    android:text="@string/zero_mods_channel_alpha" />
 
                 <TextView
                     android:id="@+id/vp_filter_hint"
@@ -227,10 +206,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:includeFontPadding="false"
-                    android:text="newest first  ·  tap a build to open it"
-                    android:textColor="#5C6068"
-                    android:textSize="10sp"
-                    tools:ignore="HardcodedText" />
+                    android:text="@string/zero_mods_channel_hint"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="10sp" />
             </LinearLayout>
         </HorizontalScrollView>
 
@@ -240,7 +218,6 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <!-- the luminous rail the cards hang from -->
             <View
                 android:id="@+id/vp_rail_line"
                 android:layout_width="2dp"
@@ -256,12 +233,12 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:fadingEdgeLength="26dp"
+                android:layoutAnimation="@anim/zero_list_layout_anim"
                 android:paddingTop="8dp"
                 android:paddingBottom="70dp"
                 android:requiresFadingEdge="vertical"
                 android:scrollbars="none" />
 
-            <!-- error state, centred on the stage -->
             <TextView
                 android:id="@+id/version_picker_error"
                 android:layout_width="match_parent"
@@ -296,10 +273,9 @@
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:background="@drawable/vp_round_btn"
-                    android:contentDescription="Previous page"
+                    android:contentDescription="@string/zero_mods_prev_page"
                     android:src="@drawable/ic_chevron_left"
-                    app:tint="#E6E9EF"
-                    tools:ignore="HardcodedText" />
+                    app:tint="@color/zero_text_primary" />
 
                 <TextView
                     android:id="@+id/pagination_text"
@@ -311,7 +287,7 @@
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="80dp"
-                    android:textColor="#E6E9EF"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="10sp"
                     tools:text="PAGE 1 / 4" />
 
@@ -320,10 +296,9 @@
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:background="@drawable/vp_round_btn"
-                    android:contentDescription="Next page"
+                    android:contentDescription="@string/zero_mods_next_page"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#E6E9EF"
-                    tools:ignore="HardcodedText" />
+                    app:tint="@color/zero_text_primary" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>

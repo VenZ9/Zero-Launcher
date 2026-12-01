@@ -749,4 +749,30 @@
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>
+
+    <!-- ── Phase 4: Zero Launcher Material Inputs & Selection Chips ── -->
+    <style name="ZeroTextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/zero_surface</item>
+        <item name="boxStrokeColor">@color/zero_input_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="hintTextColor">@color/zero_accent</item>
+        <item name="android:textColorHint">@color/zero_text_secondary</item>
+        <item name="cursorColor">@color/zero_accent</item>
+    </style>
+
+    <style name="ZeroSelectionChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/zero_surface</item>
+        <item name="chipStrokeColor">@color/zero_input_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">12dp</item>
+        <item name="android:textColor">@color/zero_text_primary</item>
+        <item name="checkedIconVisible">true</item>
+        <item name="checkedIconTint">@color/zero_accent</item>
+    </style>
 </resources>

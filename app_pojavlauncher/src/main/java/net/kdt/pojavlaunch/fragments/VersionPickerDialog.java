@@ -96,6 +96,11 @@ public class VersionPickerDialog extends DialogFragment {
 
         mCard = root.findViewById(R.id.vp_card);
         mLoading = root.findViewById(R.id.vp_loading);
+        net.kdt.pojavlaunch.ui.ShimmerOverlay shimmer = root.findViewById(R.id.vp_loading_shimmer);
+        if (shimmer != null) {
+            shimmer.setBandColor(0x2600E5FF);
+            shimmer.setCornerRadius(16f * getResources().getDisplayMetrics().density);
+        }
         mError = root.findViewById(R.id.vp_error);
         mEmpty = root.findViewById(R.id.vp_empty);
         mSearchRow = root.findViewById(R.id.vp_search_row);
@@ -180,7 +185,7 @@ public class VersionPickerDialog extends DialogFragment {
         mAdapter.addAll(mAll);
         mAdapter.notifyDataSetChanged();
         filter(mSearch.getText().toString());
-        staggerRows();
+        mListView.scheduleLayoutAnimation();
     }
 
     private void onError() {
@@ -201,24 +206,6 @@ public class VersionPickerDialog extends DialogFragment {
         if (needle.isEmpty()) mAdapter.addAll(mAll);
         else for (String v : mAll) if (v.toLowerCase(Locale.ROOT).contains(needle)) mAdapter.add(v);
         mAdapter.notifyDataSetChanged();
-    }
-
-    /** Subtle cascading entrance for the first visible rows. */
-    private void staggerRows() {
-        mListView.post(() -> {
-            if (!isAdded()) return;
-            int count = Math.min(mListView.getChildCount(), 12);
-            for (int i = 0; i < count; i++) {
-                View row = mListView.getChildAt(i);
-                row.setAlpha(0f);
-                row.setTranslationY(10f);
-                row.animate().alpha(1f).translationY(0f)
-                        .setDuration(220)
-                        .setStartDelay(i * 22L)
-                        .setInterpolator(new DecelerateInterpolator(1.2f))
-                        .start();
-            }
-        });
     }
 
     private void select(int position, View row) {

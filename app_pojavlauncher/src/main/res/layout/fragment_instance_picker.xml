@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background_app">
+    android:background="@color/zero_bg">
 
-    <!-- Header bar — matches ManageModsFragment style -->
+    <!-- Header bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/_52sdp"
+        android:background="@color/zero_surface"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/padding_medium">
@@ -18,8 +20,11 @@
             android:id="@+id/instance_picker_back"
             android:layout_width="@dimen/_38sdp"
             android:layout_height="@dimen/_38sdp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_arrow_back_white"
+            android:background="@drawable/pe_zero_back_btn"
+            android:src="@drawable/ic_chevron_left"
+            android:padding="@dimen/_10sdp"
+            android:scaleType="centerInside"
+            app:tint="@color/zero_text_primary"
             android:contentDescription="@string/global_back" />
 
         <TextView
@@ -27,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginHorizontal="@dimen/padding_moderate"
-            android:textColor="@color/primary_text"
+            android:textColor="@color/zero_text_primary"
             android:textStyle="bold"
             android:textSize="@dimen/_14ssp"
             android:maxLines="1"
@@ -39,8 +44,8 @@
     <!-- Divider -->
     <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_1sdp"
-        android:background="@color/divider" />
+        android:layout_height="1dp"
+        android:background="#1AFFFFFF" />
 
     <!-- Instance list -->
     <androidx.recyclerview.widget.RecyclerView
@@ -50,6 +55,9 @@
         android:layout_weight="1"
         android:paddingHorizontal="@dimen/fragment_padding_medium"
         android:paddingTop="@dimen/padding_medium"
+        android:paddingBottom="@dimen/padding_medium"
+        android:overScrollMode="never"
+        android:layoutAnimation="@anim/zero_list_layout_anim"
         android:clipToPadding="false" />
 
 </LinearLayout>

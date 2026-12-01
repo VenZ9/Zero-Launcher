@@ -9,7 +9,9 @@ import android.view.View;
 import android.view.animation.LinearInterpolator;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
+import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.performance.LauncherQuietPolicy;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
@@ -38,7 +40,7 @@ public class LoadingDots extends View {
     public LoadingDots(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         mDensity = context.getResources().getDisplayMetrics().density;
-        mPaint.setColor(0xFFD2D6DE);
+        mPaint.setColor(ContextCompat.getColor(context, R.color.zero_accent));
         setWillNotDraw(false);
     }
 

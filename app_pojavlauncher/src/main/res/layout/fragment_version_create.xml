@@ -1,28 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     GRAPHITE v2 — CREATE VERSION / CUSTOM PROFILE ARCHITECT (redesign)
-     Root FrameLayout (Java only uses findViewById — root type unimportant).
-     IDs + View types preserved:
-       vcreate_back(View), vcreate_icon_frame(View), vcreate_icon(ImageView),
-       vcreate_name(EditText), vcreate_loader_chips(LinearLayout),
-       vcreate_loader_version_row(View), vcreate_loader_version_label(TV),
-       vcreate_loader_version_field(LinearLayout/clickable),
-       vcreate_loader_version_value(TV), vcreate_mc_version_field(LinearLayout),
-       vcreate_mc_version_value(TV), vcreate_hint(TV), vcreate_create(TextView)
+     CREATE VERSION / CUSTOM PROFILE ARCHITECT — Zero Design System
+     Root FrameLayout. All IDs + View types preserved:
+       vcreate_back, vcreate_icon_frame, vcreate_icon, vcreate_name,
+       vcreate_loader_chips, vcreate_loader_version_row,
+       vcreate_loader_version_label, vcreate_loader_version_field,
+       vcreate_loader_version_value, vcreate_mc_version_field,
+       vcreate_mc_version_value, vcreate_hint, vcreate_create
      ═══════════════════════════════════════════════════════════════════ -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/csc_page"
-    android:animateLayoutChanges="true">
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="220dp"
-        android:background="@drawable/csc_bloom"
-        android:alpha="0.6" />
+    android:animateLayoutChanges="true"
+    android:background="@color/zero_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,7 +25,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:background="@drawable/csc_topbar"
+            android:background="@color/zero_surface"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp">
@@ -42,16 +34,17 @@
                 android:id="@+id/vcreate_back"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
-                android:background="@drawable/csc_btn_back"
+                android:background="@drawable/pe_zero_back_btn"
                 android:clickable="true"
                 android:focusable="true">
+
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:layout_gravity="center"
-                    android:contentDescription="Back"
+                    android:contentDescription="@string/global_back"
                     android:src="@drawable/ic_chevron_left"
-                    app:tint="#D2D6DE" />
+                    app:tint="@color/zero_text_primary" />
             </FrameLayout>
 
             <LinearLayout
@@ -65,9 +58,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Create Version"
-                    android:textColor="#F4F6F9"
-                    android:textSize="17sp" />
+                    android:text="@string/zero_prof_vcreate_title"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -75,23 +69,29 @@
                     android:layout_marginTop="1dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.08"
-                    android:text="CUSTOM PROFILE ARCHITECT"
-                    android:textColor="#9AA0AC"
+                    android:text="@string/zero_prof_vcreate_subtitle"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="9sp" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="28dp"
-                android:background="@drawable/csc_badge_accent"
+                android:background="@drawable/pe_zero_chip_outline_accent"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
-                android:letterSpacing="0.05"
+                android:letterSpacing="0.06"
                 android:paddingHorizontal="14dp"
-                android:text="CUSTOM"
-                android:textColor="#C9CED8"
-                android:textSize="10sp" />
+                android:text="@string/zero_prof_vcreate_badge"
+                android:textColor="@color/zero_accent"
+                android:textSize="10sp"
+                android:textStyle="bold" />
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#1AFFFFFF" />
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
@@ -115,7 +115,7 @@
                     android:id="@+id/vcreate_identity_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/csc_card_hero"
+                    android:background="@drawable/bg_zero_card"
                     android:orientation="vertical"
                     android:padding="20dp">
 
@@ -124,9 +124,10 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:letterSpacing="0.1"
-                        android:text="PROFILE IDENTITY"
-                        android:textColor="#C9CED8"
-                        android:textSize="10sp" />
+                        android:text="@string/zero_prof_vcreate_identity"
+                        android:textColor="@color/zero_text_secondary"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -139,36 +140,40 @@
                             android:id="@+id/vcreate_icon_frame"
                             android:layout_width="76dp"
                             android:layout_height="76dp"
-                            android:background="@drawable/bg_creation_icon_well"
+                            android:background="@drawable/pe_zero_icon_well"
                             android:clickable="true"
                             android:focusable="true">
+
                             <ImageView
                                 android:id="@+id/vcreate_icon"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:contentDescription="Profile icon"
+                                android:contentDescription="@string/profiles_profile_name"
                                 android:padding="10dp"
                                 android:scaleType="fitCenter"
-                                android:src="@drawable/cs_logo" />
+                                android:src="@drawable/ic_zero_launcher_symbol" />
                         </FrameLayout>
 
-                        <EditText
-                            android:id="@+id/vcreate_name"
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/ZeroTextInputLayout"
                             android:layout_width="0dp"
-                            android:layout_height="52dp"
+                            android:layout_height="wrap_content"
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
-                            android:background="@drawable/csc_input"
-                            android:fontFamily="sans-serif"
-                            android:hint="My Survival Profile"
-                            android:imeOptions="actionNext"
-                            android:importantForAutofill="no"
-                            android:inputType="textCapWords"
-                            android:maxLines="1"
-                            android:paddingHorizontal="16dp"
-                            android:textColor="#F1F5F9"
-                            android:textColorHint="#7A808C"
-                            android:textSize="14sp" />
+                            android:hint="@string/zero_prof_profile_name">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/vcreate_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionNext"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapWords"
+                                android:maxLines="1"
+                                android:textColor="@color/zero_text_primary"
+                                android:textColorHint="@color/zero_text_secondary"
+                                android:textSize="14sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
 
                     <TextView
@@ -176,9 +181,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:fontFamily="sans-serif"
-                        android:text="Tap the tile to choose a profile icon"
-                        android:textColor="#7A808C"
-                        android:textSize="10sp" />
+                        android:text="@string/zero_prof_vcreate_icon_hint"
+                        android:textColor="@color/zero_text_secondary"
+                        android:textSize="10.5sp" />
                 </LinearLayout>
 
                 <!-- ── Loader engine card ── -->
@@ -187,7 +192,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:background="@drawable/csc_card"
+                    android:background="@drawable/bg_zero_card"
                     android:orientation="vertical"
                     android:padding="20dp">
 
@@ -198,19 +203,20 @@
                         android:orientation="horizontal">
 
                         <View
-                            android:layout_width="4dp"
+                            android:layout_width="3dp"
                             android:layout_height="16dp"
-                            android:background="@drawable/csc_accent_bar" />
+                            android:background="@color/zero_accent" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
                             android:fontFamily="sans-serif-medium"
-                            android:letterSpacing="0.05"
-                            android:text="MOD LOADER ENGINE"
-                            android:textColor="#F4F6F9"
-                            android:textSize="13sp" />
+                            android:letterSpacing="0.06"
+                            android:text="@string/zero_prof_vcreate_engine"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <HorizontalScrollView
@@ -242,16 +248,17 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
                             android:letterSpacing="0.08"
-                            android:text="FABRIC LOADER"
-                            android:textColor="#C9CED8"
-                            android:textSize="9sp" />
+                            android:text="@string/zero_prof_vcreate_fabric_loader"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
 
                         <LinearLayout
                             android:id="@+id/vcreate_loader_version_field"
                             android:layout_width="match_parent"
-                            android:layout_height="52dp"
+                            android:layout_height="54dp"
                             android:layout_marginTop="8dp"
-                            android:background="@drawable/bg_creation_field"
+                            android:background="@drawable/bg_zero_ripple_card"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
@@ -264,16 +271,16 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:fontFamily="sans-serif"
-                                android:text="Select loader version"
-                                android:textColor="#8A909C"
+                                android:text="@string/zero_prof_vcreate_select_loader"
+                                android:textColor="@color/zero_text_secondary"
                                 android:textSize="13sp" />
 
                             <ImageView
                                 android:layout_width="18dp"
                                 android:layout_height="18dp"
-                                android:contentDescription="Select"
+                                android:contentDescription="@string/global_select"
                                 android:src="@drawable/ic_chevron_down"
-                                app:tint="#C9CED8" />
+                                app:tint="@color/zero_accent" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -286,27 +293,28 @@
                         android:orientation="horizontal">
 
                         <View
-                            android:layout_width="4dp"
+                            android:layout_width="3dp"
                             android:layout_height="16dp"
-                            android:background="@drawable/csc_accent_bar" />
+                            android:background="@color/zero_accent" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
                             android:fontFamily="sans-serif-medium"
-                            android:letterSpacing="0.05"
-                            android:text="MINECRAFT VERSION"
-                            android:textColor="#F4F6F9"
-                            android:textSize="13sp" />
+                            android:letterSpacing="0.06"
+                            android:text="@string/zero_prof_vcreate_mc_version"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/vcreate_mc_version_field"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
+                        android:layout_height="54dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_creation_field"
+                        android:background="@drawable/bg_zero_ripple_card"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -317,7 +325,7 @@
                             android:layout_width="22dp"
                             android:layout_height="22dp"
                             android:layout_marginEnd="10dp"
-                            android:contentDescription="MC"
+                            android:contentDescription="@string/zero_prof_vs_glyph"
                             android:src="@drawable/img_crafting_table" />
 
                         <TextView
@@ -326,16 +334,16 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif"
-                            android:text="Select version"
-                            android:textColor="#8A909C"
+                            android:text="@string/zero_prof_vcreate_select_version"
+                            android:textColor="@color/zero_text_secondary"
                             android:textSize="13sp" />
 
                         <ImageView
                             android:layout_width="18dp"
                             android:layout_height="18dp"
-                            android:contentDescription="Select"
+                            android:contentDescription="@string/global_select"
                             android:src="@drawable/ic_chevron_down"
-                            app:tint="#C9CED8" />
+                            app:tint="@color/zero_accent" />
                     </LinearLayout>
 
                     <TextView
@@ -345,8 +353,8 @@
                         android:layout_marginTop="14dp"
                         android:fontFamily="sans-serif"
                         android:lineSpacingMultiplier="1.2"
-                        android:text="Pick a loader — the rest of the form follows."
-                        android:textColor="#9AA0AC"
+                        android:text="@string/zero_prof_vcreate_hint"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="11sp"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -362,7 +370,7 @@
         android:layout_gravity="bottom"
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="16dp"
-        android:background="@drawable/csc_sheet"
+        android:background="@drawable/pe_zero_dock"
         android:elevation="14dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -380,10 +388,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:text="Ready to create"
-                android:textColor="#F4F6F9"
+                android:text="@string/zero_prof_vcreate_dock_ready"
+                android:textColor="@color/zero_text_primary"
                 android:textSize="13sp"
-                tools:ignore="HardcodedText" />
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/vcreate_dock_sub"
@@ -391,17 +399,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:fontFamily="sans-serif"
-                android:text="Pick a loader and version"
-                android:textColor="#8A909C"
-                android:textSize="10sp"
-                tools:ignore="HardcodedText" />
+                android:text="@string/zero_prof_vcreate_dock_sub"
+                android:textColor="@color/zero_text_secondary"
+                android:textSize="10.5sp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/vcreate_create"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:background="@drawable/csc_btn_primary"
+            android:background="@drawable/bg_zero_btn_primary"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
@@ -409,8 +416,8 @@
             android:letterSpacing="0.05"
             android:minWidth="150dp"
             android:paddingHorizontal="22dp"
-            android:text="CREATE PROFILE"
-            android:textColor="#141519"
+            android:text="@string/zero_prof_vcreate_create_btn"
+            android:textColor="#000000"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>

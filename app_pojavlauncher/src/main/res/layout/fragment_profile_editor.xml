@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     PROFILE EDITOR v5 — "Clean Console" (portrait)
-     One slim command bar, text-only pill nav with ORIGINAL names
-     (RAM, Renderer, Java Runtime…), flat sections — zero clutter.
-     All legacy view IDs preserved.
+     PROFILE EDITOR — Zero Design System (portrait)
+     Matte obsidian (#0E0F12), elevated surface cards (#14161A, 16dp),
+     electric cyan (#00E5FF) accents & ripples, Material3 TextInputLayout.
+     All legacy view IDs and types preserved.
      ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -11,15 +11,15 @@
     android:id="@+id/fragment_profile_editor_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/pe4_page_bg"
+    android:background="@color/zero_bg"
     android:orientation="vertical">
 
     <!-- ── COMMAND BAR ──────────────────────────────────────────────── -->
     <LinearLayout
-    android:id="@+id/vprof_top_bar"
+        android:id="@+id/vprof_top_bar"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@drawable/pe5_topbar"
+        android:background="@color/zero_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp">
@@ -28,7 +28,7 @@
             android:id="@+id/vprof_back"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/pe4_back_btn"
+            android:background="@drawable/pe_zero_back_btn"
             android:clickable="true"
             android:focusable="true">
 
@@ -36,9 +36,9 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
+                android:contentDescription="@string/global_back"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="#EAECEF"
-                android:contentDescription="@null" />
+                app:tint="@color/zero_text_primary" />
         </FrameLayout>
 
         <FrameLayout
@@ -52,6 +52,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@drawable/bg_profile_icon_rounded"
+                android:contentDescription="@string/profiles_profile_name"
                 android:padding="3dp"
                 tools:src="@tools:sample/avatars" />
 
@@ -59,28 +60,29 @@
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:layout_gravity="bottom|end"
-                android:src="@drawable/ic_edit_profile"
                 android:background="@drawable/background_icon_edit_new"
-                android:padding="3dp"
+                android:contentDescription="@null"
                 android:elevation="4dp"
-                android:contentDescription="@null" />
+                android:padding="3dp"
+                android:src="@drawable/ic_edit_profile" />
         </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginStart="10dp"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:letterSpacing="0.2"
                 android:text="@string/cs_studio_title"
-                android:textColor="#7C828E"
-                android:textSize="8sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.2" />
+                android:textAllCaps="true"
+                android:textColor="@color/zero_accent"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/vprof_hdr_name"
@@ -88,7 +90,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/zero_text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 tools:text="My Survival World" />
@@ -99,54 +101,77 @@
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:layout_marginStart="8dp"
+            android:background="@drawable/bg_zero_btn_primary"
+            android:letterSpacing="0.08"
             android:minHeight="0dp"
             android:minWidth="0dp"
             android:paddingHorizontal="18dp"
             android:text="@string/global_save"
             android:textAllCaps="true"
-            android:textColor="#14151A"
+            android:textColor="#000000"
             android:textSize="11sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08"
-            android:background="@drawable/pe4_btn_save" />
+            android:textStyle="bold" />
     </LinearLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#1AFFFFFF" />
+
     <!-- meta line -->
-
-        <HorizontalScrollView
+    <HorizontalScrollView
         android:id="@+id/vprof_chips_row"
-            android:layout_width="match_parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:overScrollMode="never"
-            android:scrollbars="none">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/vprof_hdr_version_text"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="8dp">
+                android:layout_height="22dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/pe_zero_chip_accent"
+                android:gravity="center"
+                android:paddingHorizontal="11dp"
+                android:textColor="#000000"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="1.21" />
 
-                <TextView
-                    android:id="@+id/vprof_hdr_version_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="22dp"
-                    android:layout_marginEnd="12dp"
-                    android:gravity="center"
-                    android:paddingHorizontal="11dp"
-                    android:background="@drawable/pe4_chip_green"
-                    android:textColor="#14151A"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    tools:text="1.21" />
+            <TextView
+                android:id="@+id/vprof_hdr_loader_text"
+                style="@style/Pe5Meta"
+                android:textColor="@color/zero_text_secondary"
+                tools:text="Fabric" />
 
-                <TextView android:id="@+id/vprof_hdr_loader_text" style="@style/Pe5Meta" tools:text="Fabric" />
-                <TextView android:id="@+id/vprof_hdr_runtime_text" style="@style/Pe5Meta" tools:text="Java 21" />
-                <TextView android:id="@+id/vprof_hdr_lastplayed_text" style="@style/Pe5Meta" tools:text="Played 2d ago" />
-                <TextView android:id="@+id/vprof_hdr_size_text" style="@style/Pe5Meta" tools:text="842 MB" />
-            </LinearLayout>
-        </HorizontalScrollView>
+            <TextView
+                android:id="@+id/vprof_hdr_runtime_text"
+                style="@style/Pe5Meta"
+                android:textColor="@color/zero_text_secondary"
+                tools:text="Java 21" />
+
+            <TextView
+                android:id="@+id/vprof_hdr_lastplayed_text"
+                style="@style/Pe5Meta"
+                android:textColor="@color/zero_text_secondary"
+                tools:text="Played 2d ago" />
+
+            <TextView
+                android:id="@+id/vprof_hdr_size_text"
+                style="@style/Pe5Meta"
+                android:textColor="@color/zero_text_secondary"
+                tools:text="842 MB" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -158,32 +183,32 @@
             android:id="@+id/vprof_studio_sidebar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layoutAnimation="@anim/pe4_nav_stagger"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp"
             android:paddingTop="4dp"
-            android:paddingBottom="10dp"
-            android:layoutAnimation="@anim/pe4_nav_stagger">
+            android:paddingBottom="10dp">
 
-            <TextView android:id="@+id/vprof_nav_general" style="@style/Pe5Pill" android:text="@string/cs_section_general" />
-            <TextView android:id="@+id/vprof_nav_mods" style="@style/Pe5Pill" android:text="@string/cs_section_mods" />
-            <TextView android:id="@+id/vprof_nav_rpacks" style="@style/Pe5Pill" android:text="@string/cs_section_rpacks" />
-            <TextView android:id="@+id/vprof_nav_shaders" style="@style/Pe5Pill" android:text="@string/cs_section_shaders" />
-            <TextView android:id="@+id/vprof_nav_memory" style="@style/Pe5Pill" android:text="@string/cs_section_memory" />
-            <TextView android:id="@+id/vprof_nav_graphics" style="@style/Pe5Pill" android:text="@string/cs_section_graphics" />
-            <TextView android:id="@+id/vprof_nav_skin" style="@style/Pe5Pill" android:text="@string/cs_section_skin" />
-            <TextView android:id="@+id/vprof_nav_cape" style="@style/Pe5Pill" android:text="@string/cs_section_cape" />
-            <TextView android:id="@+id/vprof_nav_java" style="@style/Pe5Pill" android:text="@string/cs_section_java" />
-            <TextView android:id="@+id/vprof_nav_runtime" style="@style/Pe5Pill" android:text="@string/cs_section_runtime" />
-            <TextView android:id="@+id/vprof_nav_servers" style="@style/Pe5Pill" android:text="@string/cs_section_servers" />
-            <TextView android:id="@+id/vprof_nav_advanced" style="@style/Pe5Pill" android:text="@string/cs_section_advanced" />
-            <TextView android:id="@+id/vprof_nav_logs" style="@style/Pe5Pill" android:text="Logs" />
+            <TextView android:id="@+id/vprof_nav_general" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_general" />
+            <TextView android:id="@+id/vprof_nav_mods" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_mods" />
+            <TextView android:id="@+id/vprof_nav_rpacks" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_rpacks" />
+            <TextView android:id="@+id/vprof_nav_shaders" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_shaders" />
+            <TextView android:id="@+id/vprof_nav_memory" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_memory" />
+            <TextView android:id="@+id/vprof_nav_graphics" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_graphics" />
+            <TextView android:id="@+id/vprof_nav_skin" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_skin" />
+            <TextView android:id="@+id/vprof_nav_cape" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_cape" />
+            <TextView android:id="@+id/vprof_nav_java" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_java" />
+            <TextView android:id="@+id/vprof_nav_runtime" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_runtime" />
+            <TextView android:id="@+id/vprof_nav_servers" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_servers" android:textColor="@color/zero_text_secondary" />
+            <TextView android:id="@+id/vprof_nav_advanced" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/cs_section_advanced" />
+            <TextView android:id="@+id/vprof_nav_logs" style="@style/Pe5Pill" android:background="@drawable/pe_zero_nav_pill" android:text="@string/zero_prof_logs" />
         </LinearLayout>
     </HorizontalScrollView>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#1AD4D8E0" />
+        android:background="#1AFFFFFF" />
 
     <!-- ── ACTIVE SECTION ───────────────────────────────────────────── -->
     <androidx.core.widget.NestedScrollView
@@ -205,123 +230,178 @@
             <!-- ══ GENERAL ══ -->
             <LinearLayout
                 android:id="@+id/vprof_section_general"
-                style="@style/Pe5Section">
+                style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card">
 
-                <TextView style="@style/Pe5Title" android:text="@string/cs_section_general" />
-                <TextView style="@style/Pe5Desc" android:text="Profile name, Minecraft version and game folder." />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/cs_section_general"
+                    android:textColor="@color/zero_text_primary" />
+
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_general_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <TextView
                     android:id="@+id/vprof_editor_profile_name_sub"
                     style="@style/Pe5Label"
-                    android:text="@string/profiles_profile_name" />
+                    android:text="@string/profiles_profile_name"
+                    android:visibility="gone" />
 
-                <EditText
-                    android:id="@+id/vprof_editor_profile_name"
-                    style="@style/Pe4Input"
-                    android:hint="@string/unnamed"
-                    android:inputType="textPersonName"
-                    android:importantForAutofill="no" />
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ZeroTextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:hint="@string/profiles_profile_name">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/vprof_editor_profile_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="textPersonName"
+                        android:maxLines="1"
+                        android:textColor="@color/zero_text_primary"
+                        android:textColorHint="@color/zero_text_secondary"
+                        android:textSize="14sp"
+                        tools:text="My Survival World" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
                     android:id="@+id/textView4"
                     style="@style/Pe5Label"
-                    android:text="@string/profiles_profile_version" />
+                    android:text="@string/profiles_profile_version"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="6dp"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_zero_ripple_card"
+                    android:gravity="center_vertical"
+                    android:minHeight="54dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp">
 
                     <TextView
                         android:id="@+id/vprof_editor_version_spinner"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/pe4_input"
+                        android:background="@null"
+                        android:ellipsize="end"
                         android:gravity="center_vertical"
                         android:hint="@string/version_select_hint"
-                        android:ellipsize="end"
                         android:maxLines="1"
-                        android:paddingHorizontal="14dp"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#5C6070"
+                        android:textColor="@color/zero_text_primary"
+                        android:textColorHint="@color/zero_text_secondary"
                         android:textSize="13.5sp" />
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/vprof_editor_version_button"
-                        style="@style/Pe4Mini"
-                        android:text="@string/global_select" />
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/pe_zero_change_pill"
+                        android:letterSpacing="0.06"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/global_select"
+                        android:textAllCaps="true"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/vprof_editor_beginPathView"
                     style="@style/Pe5Label"
-                    android:text="Game Directory" />
+                    android:text="@string/zero_prof_game_dir"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="6dp"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_zero_ripple_card"
+                    android:gravity="center_vertical"
+                    android:minHeight="54dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp">
 
                     <TextView
                         android:id="@+id/vprof_editor_path"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/pe4_input"
+                        android:background="@null"
                         android:ellipsize="end"
                         android:gravity="center_vertical"
                         android:hint=".minecraft"
                         android:maxLines="1"
-                        android:paddingHorizontal="14dp"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#5C6070"
+                        android:textColor="@color/zero_text_primary"
+                        android:textColorHint="@color/zero_text_secondary"
                         android:textSize="13.5sp" />
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/vprof_editor_path_button"
-                        style="@style/Pe4Mini"
-                        android:text="@string/global_select" />
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/pe_zero_change_pill"
+                        android:letterSpacing="0.06"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/global_select"
+                        android:textAllCaps="true"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/vprof_editor_background_sub"
                     style="@style/Pe5Label"
-                    android:text="@string/profile_background" />
+                    android:text="@string/profile_background"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
-                    android:layout_height="92dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_height="96dp"
+                    android:layout_marginTop="8dp"
+                    app:cardBackgroundColor="@color/zero_bg"
                     app:cardCornerRadius="14dp"
-                    app:cardBackgroundColor="#0D0F12"
                     app:cardElevation="0dp">
 
                     <ImageView
                         android:id="@+id/vprof_editor_background_preview"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
                         android:contentDescription="@string/profile_background"
+                        android:scaleType="centerCrop"
                         tools:src="@tools:sample/backgrounds/scenic" />
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/vprof_editor_background_button"
                         android:layout_width="wrap_content"
-                        android:layout_height="30dp"
+                        android:layout_height="32dp"
                         android:layout_gravity="bottom|end"
                         android:layout_margin="8dp"
+                        android:background="@drawable/bg_zero_btn_ghost"
                         android:minHeight="0dp"
                         android:minWidth="0dp"
                         android:paddingHorizontal="12dp"
                         android:text="@string/change_background"
                         android:textAllCaps="true"
-                        android:textColor="#F0F1F5"
-                        android:textSize="8.5sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/pe4_btn_ghost" />
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
 
@@ -329,29 +409,44 @@
             <LinearLayout
                 android:id="@+id/vprof_section_memory"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView style="@style/Pe5Title" android:text="@string/cs_section_memory" />
-                    <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+                    <TextView
+                        style="@style/Pe5Title"
+                        android:text="@string/cs_section_memory"
+                        android:textColor="@color/zero_text_primary" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
                     <TextView
                         android:id="@+id/vprof_ram_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#F2F3F6"
+                        android:textColor="@color/zero_accent"
                         android:textSize="15sp"
                         android:textStyle="bold"
                         tools:text="4096 MB" />
                 </LinearLayout>
 
-                <TextView style="@style/Pe5Desc" android:text="More RAM = smoother modded gameplay." />
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_ram_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
-                <TextView style="@style/Pe5Label" android:text="RAM Allocation" />
+                <TextView
+                    style="@style/Pe5Label"
+                    android:text="@string/zero_prof_ram_allocation"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <SeekBar
                     android:id="@+id/vprof_ram_seekbar"
@@ -359,19 +454,19 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:max="8192"
-                    android:progress="2048"
-                    android:minHeight="6dp"
                     android:maxHeight="6dp"
+                    android:minHeight="6dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    android:progressDrawable="@drawable/pe4_seek_progress"
-                    android:thumb="@drawable/pe4_seek_thumb" />
+                    android:progress="2048"
+                    android:progressDrawable="@drawable/pe_zero_seek_progress"
+                    android:thumb="@drawable/pe_zero_seek_thumb" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/vprof_ram_hint"
@@ -379,14 +474,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/cs_ram_global_hint"
-                        android:textColor="#6B7280"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/vprof_ram_total"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#6B7280"
+                        android:textColor="@color/zero_text_secondary"
                         android:textSize="11sp"
                         tools:text="Device: 12 GB" />
                 </LinearLayout>
@@ -396,18 +491,26 @@
             <LinearLayout
                 android:id="@+id/vprof_section_graphics"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
-                <TextView style="@style/Pe5Title" android:text="@string/cs_section_graphics" />
-                <TextView style="@style/Pe5Desc" android:text="Leave it on default if unsure." />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/cs_section_graphics"
+                    android:textColor="@color/zero_text_primary" />
+
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_graphics_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <TextView
                     android:id="@+id/textView3"
                     style="@style/Pe5Label"
-                    android:text="@string/pedit_renderer" />
+                    android:text="@string/pedit_renderer"
+                    android:textColor="@color/zero_text_secondary" />
 
-                <!-- Phase 9: Spinner stays as the state holder (invisible); the visible
-                     control is a spec-row field that opens a CsPickerSheet popup. -->
+                <!-- Spinner stays as the invisible state holder; visible control is a Zero ripple card -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -417,33 +520,33 @@
                         android:id="@+id/vprof_editor_profile_renderer"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:visibility="invisible"
-                        android:dropDownWidth="match_parent" />
+                        android:dropDownWidth="match_parent"
+                        android:visibility="invisible" />
 
                     <LinearLayout
                         android:id="@+id/vprof_renderer_field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/pk_field"
+                        android:background="@drawable/bg_zero_ripple_card"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
-                        android:minHeight="60dp"
+                        android:minHeight="62dp"
                         android:orientation="horizontal"
                         android:paddingStart="12dp"
-                        android:paddingEnd="10dp"
-                        android:paddingTop="9dp"
-                        android:paddingBottom="9dp">
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp">
 
                         <TextView
                             android:id="@+id/vprof_renderer_glyph"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/pk_row_glyph"
+                            android:background="@drawable/pe_zero_glyph_box"
                             android:fontFamily="monospace"
                             android:gravity="center"
-                            android:text="GL"
-                            android:textColor="#E6E9EF"
+                            android:text="@string/zero_prof_glyph_gl"
+                            android:textColor="@color/zero_accent"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -461,8 +564,8 @@
                                 android:ellipsize="end"
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
-                                android:text="Default renderer"
-                                android:textColor="#F4F6F9"
+                                android:text="@string/zero_prof_default_renderer"
+                                android:textColor="@color/zero_text_primary"
                                 android:textSize="14sp" />
 
                             <TextView
@@ -473,8 +576,8 @@
                                 android:ellipsize="end"
                                 android:fontFamily="monospace"
                                 android:maxLines="1"
-                                android:text="auto"
-                                android:textColor="#8A909C"
+                                android:text="@string/zero_prof_auto"
+                                android:textColor="@color/zero_text_secondary"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
 
@@ -482,14 +585,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="28dp"
                             android:layout_marginStart="8dp"
-                            android:background="@drawable/pk_close_pill"
+                            android:background="@drawable/pe_zero_change_pill"
                             android:fontFamily="sans-serif-medium"
                             android:gravity="center"
                             android:letterSpacing="0.08"
                             android:paddingHorizontal="11dp"
-                            android:text="CHANGE"
-                            android:textColor="#C9CED8"
-                            android:textSize="9.5sp" />
+                            android:text="@string/zero_prof_change"
+                            android:textColor="@color/zero_accent"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </FrameLayout>
             </LinearLayout>
@@ -498,35 +602,43 @@
             <LinearLayout
                 android:id="@+id/vprof_section_mods"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/vprof_editor_mods_header"
                         style="@style/Pe5Title"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="@string/cs_section_mods" />
+                        android:text="@string/cs_section_mods"
+                        android:textColor="@color/zero_text_primary" />
+
                     <ImageButton
                         android:id="@+id/vprof_editor_mods_import"
                         style="@style/Pe4IconAction"
+                        android:background="@drawable/pe_zero_icon_action"
                         android:contentDescription="@string/cs_section_mods"
                         android:src="@drawable/ic_add"
-                        app:tint="#B9BEC9" />
+                        app:tint="@color/zero_accent" />
                 </LinearLayout>
 
-                <TextView style="@style/Pe5Desc" android:text="Tap + to add a mod (.jar). Use each card&#8217;s switch to turn a mod on or off." />
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_mods_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/vprof_editor_mods_recycler"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:layoutAnimation="@anim/zero_list_layout_anim"
                     android:nestedScrollingEnabled="false"
                     android:overScrollMode="never" />
 
@@ -535,11 +647,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/pe4_empty"
+                    android:background="@drawable/pe_zero_icon_well"
                     android:gravity="center"
                     android:padding="20dp"
                     android:text="@string/manage_mods_empty"
-                    android:textColor="#6B7280"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -548,42 +660,52 @@
             <LinearLayout
                 android:id="@+id/vprof_section_rpacks"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/vprof_editor_resource_packs_header"
                         style="@style/Pe5Title"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="@string/mcl_button_resource_packs" />
+                        android:text="@string/mcl_button_resource_packs"
+                        android:textColor="@color/zero_text_primary" />
+
                     <ImageButton
                         android:id="@+id/vprof_editor_resource_packs_import"
                         style="@style/Pe4IconAction"
                         android:layout_marginEnd="8dp"
+                        android:background="@drawable/pe_zero_icon_action"
                         android:contentDescription="@string/cs_section_rpacks"
                         android:src="@drawable/ic_add"
-                        app:tint="#B9BEC9" />
+                        app:tint="@color/zero_accent" />
+
                     <ImageButton
                         android:id="@+id/vprof_editor_resource_packs_folder"
                         style="@style/Pe4IconAction"
+                        android:background="@drawable/pe_zero_icon_action"
                         android:contentDescription="@string/cs_section_rpacks"
                         android:src="@drawable/ic_folder"
-                        app:tint="#C6CAD3" />
+                        app:tint="@color/zero_text_primary" />
                 </LinearLayout>
 
-                <TextView style="@style/Pe5Desc" android:text="Add texture packs with + or open the folder to manage them." />
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_rpacks_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/vprof_editor_resource_packs_recycler"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:layoutAnimation="@anim/zero_list_layout_anim"
                     android:nestedScrollingEnabled="false"
                     android:overScrollMode="never" />
 
@@ -592,11 +714,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/pe4_empty"
+                    android:background="@drawable/pe_zero_icon_well"
                     android:gravity="center"
                     android:padding="20dp"
-                    android:text="No resource packs installed."
-                    android:textColor="#6B7280"
+                    android:text="@string/zero_prof_rpacks_empty"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -605,42 +727,52 @@
             <LinearLayout
                 android:id="@+id/vprof_section_shaders"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/vprof_editor_shader_packs_header"
                         style="@style/Pe5Title"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="@string/mcl_button_shader_packs" />
+                        android:text="@string/mcl_button_shader_packs"
+                        android:textColor="@color/zero_text_primary" />
+
                     <ImageButton
                         android:id="@+id/vprof_editor_shader_packs_import"
                         style="@style/Pe4IconAction"
                         android:layout_marginEnd="8dp"
+                        android:background="@drawable/pe_zero_icon_action"
                         android:contentDescription="@string/cs_section_shaders"
                         android:src="@drawable/ic_add"
-                        app:tint="#B9BEC9" />
+                        app:tint="@color/zero_accent" />
+
                     <ImageButton
                         android:id="@+id/vprof_editor_shader_packs_folder"
                         style="@style/Pe4IconAction"
+                        android:background="@drawable/pe_zero_icon_action"
                         android:contentDescription="@string/cs_section_shaders"
                         android:src="@drawable/ic_folder"
-                        app:tint="#C6CAD3" />
+                        app:tint="@color/zero_text_primary" />
                 </LinearLayout>
 
-                <TextView style="@style/Pe5Desc" android:text="Shader packs make the game look beautiful." />
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_shaders_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/vprof_editor_shader_packs_recycler"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:layoutAnimation="@anim/zero_list_layout_anim"
                     android:nestedScrollingEnabled="false"
                     android:overScrollMode="never" />
 
@@ -649,11 +781,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/pe4_empty"
+                    android:background="@drawable/pe_zero_icon_well"
                     android:gravity="center"
                     android:padding="20dp"
-                    android:text="No shader packs installed."
-                    android:textColor="#6B7280"
+                    android:text="@string/zero_prof_shaders_empty"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -662,72 +794,120 @@
             <LinearLayout
                 android:id="@+id/vprof_section_skin"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
-                <TextView style="@style/Pe5Title" android:text="@string/cs_section_skin" />
-                <TextView style="@style/Pe5Desc" android:text="Change your player skin and preview it before applying." />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/cs_section_skin"
+                    android:textColor="@color/zero_text_primary" />
+
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_skin_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/vprof_btn_open_skins"
                     style="@style/Pe4Wide"
                     android:layout_marginTop="14dp"
-                    android:text="Open Skin Studio" />
+                    android:background="@drawable/bg_zero_btn_ghost"
+                    android:text="@string/zero_prof_open_skins"
+                    android:textColor="@color/zero_text_primary" />
             </LinearLayout>
 
             <!-- ══ CAPE ══ -->
             <LinearLayout
                 android:id="@+id/vprof_section_cape"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
-                <TextView style="@style/Pe5Title" android:text="@string/cs_section_cape" />
-                <TextView style="@style/Pe5Desc" android:text="Pick a cape linked to your Microsoft account." />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/cs_section_cape"
+                    android:textColor="@color/zero_text_primary" />
+
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_cape_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/vprof_btn_open_capes"
                     style="@style/Pe4Wide"
                     android:layout_marginTop="14dp"
-                    android:text="Open Cape Picker" />
+                    android:background="@drawable/bg_zero_btn_ghost"
+                    android:text="@string/zero_prof_open_capes"
+                    android:textColor="@color/zero_text_primary" />
             </LinearLayout>
 
             <!-- ══ JVM ARGUMENTS ══ -->
             <LinearLayout
                 android:id="@+id/vprof_section_java"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
-                <TextView style="@style/Pe5Title" android:text="@string/cs_section_java" />
-                <TextView style="@style/Pe5Desc" android:text="Optional. Leave empty for defaults." />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/cs_section_java"
+                    android:textColor="@color/zero_text_primary" />
+
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_java_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <TextView
                     android:id="@+id/textView6"
                     style="@style/Pe5Label"
-                    android:text="@string/pvc_jvmArgs" />
+                    android:text="@string/pvc_jvmArgs"
+                    android:visibility="gone" />
 
-                <EditText
-                    android:id="@+id/vprof_editor_jre_args"
-                    style="@style/Pe4Input"
-                    android:hint="@string/use_global_default"
-                    android:inputType="text"
-                    android:importantForAutofill="no" />
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ZeroTextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:hint="@string/pvc_jvmArgs">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/vprof_editor_jre_args"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:textColor="@color/zero_text_primary"
+                        android:textColorHint="@color/zero_text_secondary"
+                        android:textSize="14sp" />
+                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
             <!-- ══ JAVA RUNTIME ══ -->
             <LinearLayout
                 android:id="@+id/vprof_section_runtime"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
-                <TextView style="@style/Pe5Title" android:text="@string/cs_section_runtime" />
-                <TextView style="@style/Pe5Desc" android:text="Which Java version runs this profile. Default works for most versions." />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/cs_section_runtime"
+                    android:textColor="@color/zero_text_primary" />
+
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_runtime_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <TextView
                     android:id="@+id/textView2"
                     style="@style/Pe5Label"
-                    android:text="@string/pedit_java_runtime" />
+                    android:text="@string/pedit_java_runtime"
+                    android:textColor="@color/zero_text_secondary" />
 
-                <!-- Phase 9: Spinner stays as the state holder (invisible); the visible
-                     control is a spec-row field that opens a CsPickerSheet popup. -->
+                <!-- Spinner stays as the invisible state holder; visible control is a Zero ripple card -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -743,26 +923,26 @@
                         android:id="@+id/vprof_runtime_field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/pk_field"
+                        android:background="@drawable/bg_zero_ripple_card"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
-                        android:minHeight="60dp"
+                        android:minHeight="62dp"
                         android:orientation="horizontal"
                         android:paddingStart="12dp"
-                        android:paddingEnd="10dp"
-                        android:paddingTop="9dp"
-                        android:paddingBottom="9dp">
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp">
 
                         <TextView
                             android:id="@+id/vprof_runtime_glyph"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/pk_row_glyph"
+                            android:background="@drawable/pe_zero_glyph_box"
                             android:fontFamily="monospace"
                             android:gravity="center"
-                            android:text="J"
-                            android:textColor="#E6E9EF"
+                            android:text="@string/zero_prof_glyph_java"
+                            android:textColor="@color/zero_accent"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -780,8 +960,8 @@
                                 android:ellipsize="end"
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
-                                android:text="Default runtime"
-                                android:textColor="#F4F6F9"
+                                android:text="@string/zero_prof_default_runtime"
+                                android:textColor="@color/zero_text_primary"
                                 android:textSize="14sp" />
 
                             <TextView
@@ -792,8 +972,8 @@
                                 android:ellipsize="end"
                                 android:fontFamily="monospace"
                                 android:maxLines="1"
-                                android:text="auto-pick per version"
-                                android:textColor="#8A909C"
+                                android:text="@string/zero_prof_runtime_auto_hint"
+                                android:textColor="@color/zero_text_secondary"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
 
@@ -801,14 +981,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="28dp"
                             android:layout_marginStart="8dp"
-                            android:background="@drawable/pk_close_pill"
+                            android:background="@drawable/pe_zero_change_pill"
                             android:fontFamily="sans-serif-medium"
                             android:gravity="center"
                             android:letterSpacing="0.08"
                             android:paddingHorizontal="11dp"
-                            android:text="CHANGE"
-                            android:textColor="#C9CED8"
-                            android:textSize="9.5sp" />
+                            android:text="@string/zero_prof_change"
+                            android:textColor="@color/zero_accent"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </FrameLayout>
             </LinearLayout>
@@ -817,17 +998,21 @@
             <LinearLayout
                 android:id="@+id/vprof_section_logs"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
-                <TextView style="@style/Pe5Title" android:text="Latest Session Log" />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/zero_prof_logs_title"
+                    android:textColor="@color/zero_text_primary" />
 
                 <TextView
                     android:id="@+id/vprof_log_status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="No launch log saved yet"
-                    android:textColor="#F0F0F2"
+                    android:text="@string/zero_prof_logs_empty"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -836,8 +1021,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
-                    android:text="This profile keeps exactly one latest launch session."
-                    android:textColor="#8D93A1"
+                    android:text="@string/zero_prof_logs_hint"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="10.5sp" />
 
                 <LinearLayout
@@ -851,11 +1036,11 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1.2"
-                        android:background="@drawable/pe4_btn_save"
+                        android:background="@drawable/bg_zero_btn_primary"
                         android:minHeight="0dp"
-                        android:text="View Full Console"
-                        android:textColor="#14151A"
-                        android:textSize="10sp"
+                        android:text="@string/zero_prof_logs_view"
+                        android:textColor="#000000"
+                        android:textSize="10.5sp"
                         android:textStyle="bold" />
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -864,11 +1049,11 @@
                         android:layout_height="match_parent"
                         android:layout_marginStart="8dp"
                         android:layout_weight="0.8"
-                        android:background="@drawable/pe4_btn_ghost"
+                        android:background="@drawable/bg_zero_btn_ghost"
                         android:minHeight="0dp"
-                        android:text="Share File"
-                        android:textColor="#F0F1F5"
-                        android:textSize="10sp"
+                        android:text="@string/zero_prof_logs_share"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="10.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -877,89 +1062,118 @@
             <LinearLayout
                 android:id="@+id/vprof_section_advanced"
                 style="@style/Pe5Section"
+                android:background="@drawable/bg_zero_card"
                 android:visibility="gone">
 
-                <TextView style="@style/Pe5Title" android:text="@string/cs_section_advanced" />
-                <TextView style="@style/Pe5Desc" android:text="Choose which on-screen control layout this profile uses." />
+                <TextView
+                    style="@style/Pe5Title"
+                    android:text="@string/cs_section_advanced"
+                    android:textColor="@color/zero_text_primary" />
+
+                <TextView
+                    style="@style/Pe5Desc"
+                    android:text="@string/zero_prof_controls_desc"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <TextView
                     android:id="@+id/textView7"
                     style="@style/Pe5Label"
-                    android:text="@string/default_control" />
+                    android:text="@string/default_control"
+                    android:textColor="@color/zero_text_secondary" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="6dp"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_zero_ripple_card"
+                    android:gravity="center_vertical"
+                    android:minHeight="54dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp">
 
                     <TextView
                         android:id="@+id/vprof_editor_ctrl_spinner"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/pe4_input"
+                        android:background="@null"
+                        android:ellipsize="end"
                         android:gravity="center_vertical"
                         android:hint="@string/use_global_default"
-                        android:ellipsize="end"
                         android:maxLines="1"
-                        android:paddingHorizontal="14dp"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#5C6070"
+                        android:textColor="@color/zero_text_primary"
+                        android:textColorHint="@color/zero_text_secondary"
                         android:textSize="13.5sp" />
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/vprof_editor_ctrl_button"
-                        style="@style/Pe4Mini"
-                        android:text="@string/global_select" />
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/pe_zero_change_pill"
+                        android:letterSpacing="0.06"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/global_select"
+                        android:textAllCaps="true"
+                        android:textColor="@color/zero_accent"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#1AFFFFFF" />
+
     <!-- ── FOOTER ───────────────────────────────────────────────────── -->
     <LinearLayout
-    android:id="@+id/vprof_bottom_bar"
+        android:id="@+id/vprof_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:background="@color/zero_surface"
+        android:elevation="12dp"
         android:gravity="center_vertical"
-        android:background="#0D1118"
+        android:orientation="horizontal"
         android:paddingHorizontal="14dp"
         android:paddingTop="8dp"
-        android:paddingBottom="10dp"
-        android:elevation="12dp">
+        android:paddingBottom="10dp">
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/vprof_editor_cancel_button"
             android:layout_width="0dp"
             android:layout_height="44dp"
-            android:layout_weight="1"
             android:layout_marginEnd="10dp"
-            android:text="@string/cs_cancel"
-            android:textAllCaps="true"
-            android:textColor="#B9BEC9"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
+            android:layout_weight="1"
+            android:background="@drawable/bg_zero_btn_ghost"
             android:letterSpacing="0.08"
             android:minWidth="0dp"
-            android:background="@drawable/pe4_btn_ghost" />
+            android:text="@string/cs_cancel"
+            android:textAllCaps="true"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/vprof_editor_delete_button"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_weight="1"
-            android:text="@string/global_delete"
-            android:textAllCaps="true"
-            android:textColor="#FF9A9A"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08"
-            android:background="@drawable/pe4_btn_danger"
+            android:background="@drawable/pe_zero_btn_danger"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center" />
+            android:gravity="center"
+            android:letterSpacing="0.08"
+            android:text="@string/global_delete"
+            android:textAllCaps="true"
+            android:textColor="#FF8A96"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

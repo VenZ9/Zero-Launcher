@@ -303,16 +303,28 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
 
         View.OnClickListener gameDirListener = getGameDirListener();
         mGameDirButton.setOnClickListener(gameDirListener);
-        mDefaultPath.setOnClickListener(gameDirListener);
+        if (mDefaultPath.getParent() instanceof View) {
+            ((View) mDefaultPath.getParent()).setOnClickListener(gameDirListener);
+        } else {
+            mDefaultPath.setOnClickListener(gameDirListener);
+        }
 
         View.OnClickListener controlSelectListener = getControlSelectListener();
         mControlSelectButton.setOnClickListener(controlSelectListener);
-        mDefaultControl.setOnClickListener(controlSelectListener);
+        if (mDefaultControl.getParent() instanceof View) {
+            ((View) mDefaultControl.getParent()).setOnClickListener(controlSelectListener);
+        } else {
+            mDefaultControl.setOnClickListener(controlSelectListener);
+        }
 
         // Setup the expendable list behavior
         View.OnClickListener versionSelectListener = getVersionSelectListener();
         mVersionSelectButton.setOnClickListener(versionSelectListener);
-        mDefaultVersion.setOnClickListener(versionSelectListener);
+        if (mDefaultVersion.getParent() instanceof View) {
+            ((View) mDefaultVersion.getParent()).setOnClickListener(versionSelectListener);
+        } else {
+            mDefaultVersion.setOnClickListener(versionSelectListener);
+        }
 
         // Set up the icon change click listener
         mProfileIcon.setOnClickListener(v -> CropperUtils.startCropper(mCropperLauncher));
@@ -544,7 +556,8 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         if (mDeleteButton == null) return;
         mDeleteArmed = true;
         mDeleteButton.setText(R.string.cs_confirm_delete);
-        mDeleteButton.setBackgroundResource(R.drawable.bg_cs_danger_solid_button);
+        mDeleteButton.setBackgroundResource(R.drawable.pe_zero_btn_danger_solid);
+        mDeleteButton.setTextColor(0xFFFFFFFF);
         mDeleteButton.animate().cancel();
         mDeleteButton.setScaleX(0.94f);
         mDeleteButton.setScaleY(0.94f);
@@ -558,7 +571,8 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         if (mDeleteButton == null || !mDeleteArmed) return;
         mDeleteArmed = false;
         mDeleteButton.setText(R.string.global_delete);
-        mDeleteButton.setBackgroundResource(R.drawable.bg_cs_danger_button);
+        mDeleteButton.setBackgroundResource(R.drawable.pe_zero_btn_danger);
+        mDeleteButton.setTextColor(0xFFFF8A96);
     }
 
     /** Original Pojav delete flow, unchanged aside from the confirm gate. */
@@ -786,19 +800,22 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
      */
     private void bindPacksAdapters(File modsDir, File resourcePacksDir, File shaderPacksDir) {
         mModsRecycler.setLayoutManager(new LinearLayoutManager(getContext()));
-        mModsRecycler.setItemAnimator(null);
+        mModsRecycler.setItemAnimator(new androidx.recyclerview.widget.DefaultItemAnimator());
         mModsRecycler.setAdapter(new InstalledModAdapter(modsDir, isEmpty ->
                 mModsEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE)));
+        mModsRecycler.scheduleLayoutAnimation();
 
         mResourcePacksRecycler.setLayoutManager(new LinearLayoutManager(getContext()));
-        mResourcePacksRecycler.setItemAnimator(null);
+        mResourcePacksRecycler.setItemAnimator(new androidx.recyclerview.widget.DefaultItemAnimator());
         mResourcePacksRecycler.setAdapter(new LocalPackAdapter(resourcePacksDir, isEmpty ->
                 mResourcePacksEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE)));
+        mResourcePacksRecycler.scheduleLayoutAnimation();
 
         mShaderPacksRecycler.setLayoutManager(new LinearLayoutManager(getContext()));
-        mShaderPacksRecycler.setItemAnimator(null);
+        mShaderPacksRecycler.setItemAnimator(new androidx.recyclerview.widget.DefaultItemAnimator());
         mShaderPacksRecycler.setAdapter(new LocalPackAdapter(shaderPacksDir, isEmpty ->
                 mShaderPacksEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE)));
+        mShaderPacksRecycler.scheduleLayoutAnimation();
     }
 
     private void setupPacksListsAsync() {
@@ -1124,6 +1141,12 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             boolean active = i == selected;
             if (nav.isSelected() != active) {
                 nav.setSelected(active);
+            }
+            if (nav instanceof TextView) {
+                boolean isVerticalSidebar = nav.getParent() instanceof LinearLayout
+                        && ((LinearLayout) nav.getParent()).getOrientation() == LinearLayout.VERTICAL;
+                int activeColor = isVerticalSidebar ? 0xFF00E5FF : 0xFF000000;
+                ((TextView) nav).setTextColor(active ? activeColor : 0xFFA0A5B0);
             }
             if (active) {
                 nav.animate().cancel();

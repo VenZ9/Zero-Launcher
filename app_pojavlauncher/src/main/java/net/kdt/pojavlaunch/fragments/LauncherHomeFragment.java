@@ -147,12 +147,15 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     // ── Compact download progress pill ──
     private View mDlPill;
     private View mDlIconWrap;
+    private ImageView mDlIcon;
     private TextView mDlTitle, mDlPercent, mDlDetail;
     private ProgressBar mDlBar;
     private boolean mDlListening = false;
+    private boolean mDlCompleting = false;
     private android.animation.ValueAnimator mDlIconPulse;
     private android.animation.ValueAnimator mDlShimmer;
     private int mDlLastProgress = 0;
+    private final Runnable mDlHideRunnable = () -> showDlPill(false);
 
     public LauncherHomeFragment() {
         super(R.layout.fragment_launcher_home);
@@ -190,6 +193,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         mDlPill = view.findViewById(R.id.lh_dl_pill);
         mDlIconWrap = view.findViewById(R.id.lh_dl_icon_wrap);
+        mDlIcon = view.findViewById(R.id.lh_dl_icon);
         mDlTitle = view.findViewById(R.id.lh_dl_title);
         mDlPercent = view.findViewById(R.id.lh_dl_percent);
         mDlDetail = view.findViewById(R.id.lh_dl_detail);
@@ -755,6 +759,20 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             final String detail = extractDlDetail(va);
             final String title = safeResString(resid);
             getActivity().runOnUiThread(() -> {
+                if (progress >= 100) {
+                    if (mDlPill != null && mDlPill.getVisibility() != View.VISIBLE) {
+                        showDlPill(true);
+                    }
+                    triggerDlCompletionAnimation();
+                    return;
+                }
+                if (mDlCompleting) {
+                    mDlCompleting = false;
+                    if (mDlPill != null) mDlPill.removeCallbacks(mDlHideRunnable);
+                    if (mDlIcon != null) mDlIcon.setImageResource(R.drawable.ic_download);
+                    startDlShimmer();
+                    startDlIconPulse();
+                }
                 showDlPill(true);
                 if (mDlBar != null && progress >= 0) animateBarTo(Math.min(100, progress));
                 if (mDlPercent != null) mDlPercent.setText((progress >= 0 ? progress : 0) + "%");
@@ -768,10 +786,40 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         }
         @Override public void onProgressEnded() {
             if (getActivity() != null) getActivity().runOnUiThread(() -> {
-                if (ProgressKeeper.getTaskCount() <= 0) showDlPill(false);
+                if (ProgressKeeper.getTaskCount() <= 0) {
+                    if (mDlPill != null && mDlPill.getVisibility() == View.VISIBLE) {
+                        if (!mDlCompleting) triggerDlCompletionAnimation();
+                    } else {
+                        showDlPill(false);
+                    }
+                }
             });
         }
     };
+
+    private void triggerDlCompletionAnimation() {
+        if (mDlPill == null || mDlCompleting) return;
+        mDlCompleting = true;
+        mDlPill.removeCallbacks(mDlHideRunnable);
+        stopDlAnimators();
+        animateBarTo(100);
+        if (mDlPercent != null) mDlPercent.setText("100%");
+        if (mDlTitle != null && getContext() != null) mDlTitle.setText(R.string.zero_dl_complete);
+        if (mDlDetail != null) mDlDetail.setVisibility(View.GONE);
+        if (mDlIcon != null) mDlIcon.setImageResource(R.drawable.ic_zero_check);
+        if (mDlIconWrap != null) {
+            mDlIconWrap.animate().cancel();
+            mDlIconWrap.setScaleX(1.15f);
+            mDlIconWrap.setScaleY(1.15f);
+            mDlIconWrap.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(260)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(2f))
+                    .start();
+        }
+        mDlPill.postDelayed(mDlHideRunnable, 950L);
+    }
 
     private String safeResString(int resid) {
         try { return resid != 0 && getContext() != null ? getString(resid) : "Downloading"; }
@@ -846,6 +894,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private void showDlPill(boolean show) {
         if (mDlPill == null) return;
         if (show) {
+            mDlPill.removeCallbacks(mDlHideRunnable);
+            mDlCompleting = false;
+            if (mDlIcon != null) mDlIcon.setImageResource(R.drawable.ic_download);
             if (mDlPill.getVisibility() != View.VISIBLE) {
                 // Slide + fade in from the LEFT edge (side-anchored, never centered).
                 mDlPill.setAlpha(0f);
@@ -863,11 +914,14 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 startDlIconPulse();
             }
         } else if (mDlPill.getVisibility() == View.VISIBLE) {
+            mDlPill.removeCallbacks(mDlHideRunnable);
+            mDlCompleting = false;
             mDlPill.animate().alpha(0f).translationX(-40f).scaleX(0.96f).scaleY(0.96f)
                     .setDuration(240)
                     .setInterpolator(new android.view.animation.AccelerateInterpolator())
                     .withEndAction(() -> {
                         if (mDlPill != null) mDlPill.setVisibility(View.GONE);
+                        if (mDlIcon != null) mDlIcon.setImageResource(R.drawable.ic_download);
                         stopDlAnimators();
                     })
                     .start();
@@ -886,6 +940,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private void unregisterDlListeners() {
         if (!mDlListening) return;
         mDlListening = false;
+        mDlCompleting = false;
+        if (mDlPill != null) mDlPill.removeCallbacks(mDlHideRunnable);
         ProgressKeeper.removeListener(ProgressLayout.DOWNLOAD_MINECRAFT, mDlListener);
         ProgressKeeper.removeListener(ProgressLayout.UNPACK_RUNTIME, mDlListener);
         ProgressKeeper.removeListener(ProgressLayout.INSTALL_MODPACK, mDlListener);

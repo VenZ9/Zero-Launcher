@@ -23,6 +23,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
@@ -264,8 +265,7 @@ public class ModsSearchFragment extends Fragment {
         chip.setGravity(android.view.Gravity.CENTER);
         chip.setIncludeFontPadding(false);
         chip.setTypeface(null, Typeface.BOLD);
-        chip.setTextColor(Color.parseColor("#C3C6CE"));
-        chip.setBackgroundResource(R.drawable.bg_mr_sort_chip);
+        styleSortChip(chip);
         int padH = (int) (12 * d);
         int padV = (int) (5 * d);
         chip.setPadding(padH, padV, padH, padV);
@@ -276,12 +276,21 @@ public class ModsSearchFragment extends Fragment {
         mSortBar.addView(chip);
     }
 
+    private void styleSortChip(@NonNull TextView chip) {
+        boolean customSort = mSortIndex != 0;
+        chip.setTextColor(ContextCompat.getColor(requireContext(),
+                customSort ? R.color.zero_accent : R.color.zero_text_secondary));
+        chip.setBackgroundResource(customSort ? R.drawable.mr_sort_chip_active : R.drawable.mr_sort_chip);
+    }
+
     /** Keeps the single sort chip labelled with the ordering actually in use. */
     private void refreshSortChip() {
         if (mSortBar == null) return;
         View chip = mSortBar.getChildAt(0);
         if (chip instanceof TextView) {
-            ((TextView) chip).setText(getString(R.string.browse_sort_chip, SORT_LABELS[mSortIndex]));
+            TextView tv = (TextView) chip;
+            tv.setText(getString(R.string.browse_sort_chip, SORT_LABELS[mSortIndex]));
+            styleSortChip(tv);
         }
     }
 
@@ -353,6 +362,8 @@ public class ModsSearchFragment extends Fragment {
         mTabBar.removeAllViews();
         mTabBar.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
         float d = getResources().getDisplayMetrics().density;
+        int activeText = ContextCompat.getColor(requireContext(), R.color.zero_text_primary);
+        int idleText = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
         for (int i = 0; i < TAB_TITLES.length; i++) {
             TextView tab = new TextView(requireContext());
             tab.setText(TAB_TITLES[i]);
@@ -360,8 +371,8 @@ public class ModsSearchFragment extends Fragment {
             tab.setPadding((int) (d * 12), 0, (int) (d * 12), 0);
             tab.setGravity(android.view.Gravity.CENTER);
             tab.setIncludeFontPadding(false);
-            tab.setBackgroundResource(i == 0 ? R.drawable.bg_mr_tab_active : R.drawable.bg_mr_tab_idle);
-            tab.setTextColor(Color.parseColor(i == 0 ? "#FFFFFF" : "#7E818D"));
+            tab.setBackgroundColor(Color.TRANSPARENT);
+            tab.setTextColor(i == 0 ? activeText : idleText);
             tab.setTypeface(null, i == 0 ? Typeface.BOLD : Typeface.NORMAL);
             tab.setTag(i);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -378,14 +389,47 @@ public class ModsSearchFragment extends Fragment {
             });
             mTabBar.addView(tab);
         }
+        mTabBar.post(() -> moveTabIndicator(mCurrentTab, false));
+    }
+
+    private void moveTabIndicator(int position, boolean animate) {
+        if (mTabIndicator == null || mTabBar == null) return;
+        View selected = mTabBar.getChildAt(position);
+        if (selected == null) return;
+        int targetW = selected.getWidth();
+        float targetX = selected.getLeft();
+        if (targetW <= 0) return;
+        mTabIndicator.setVisibility(View.VISIBLE);
+        ViewGroup.LayoutParams lp = mTabIndicator.getLayoutParams();
+        if (!animate || lp.width <= 0) {
+            lp.width = targetW;
+            mTabIndicator.setLayoutParams(lp);
+            mTabIndicator.setTranslationX(targetX);
+            return;
+        }
+        final int startW = lp.width;
+        final float startX = mTabIndicator.getTranslationX();
+        android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        va.setDuration(220);
+        va.setInterpolator(new DecelerateInterpolator(1.6f));
+        va.addUpdateListener(anim -> {
+            if (mTabIndicator == null) return;
+            float f = (float) anim.getAnimatedValue();
+            lp.width = Math.round(startW + (targetW - startW) * f);
+            mTabIndicator.setLayoutParams(lp);
+            mTabIndicator.setTranslationX(startX + (targetX - startX) * f);
+        });
+        va.start();
     }
 
     private void updateTabSelection(int position) {
+        int activeText = ContextCompat.getColor(requireContext(), R.color.zero_text_primary);
+        int idleText = ContextCompat.getColor(requireContext(), R.color.zero_text_secondary);
         for (int i = 0; i < mTabBar.getChildCount(); i++) {
             TextView tab = (TextView) mTabBar.getChildAt(i);
             boolean active = i == position;
-            tab.setBackgroundResource(active ? R.drawable.bg_mr_tab_active : R.drawable.bg_mr_tab_idle);
-            tab.setTextColor(Color.parseColor(active ? "#FFFFFF" : "#7E818D"));
+            tab.setBackgroundColor(Color.TRANSPARENT);
+            tab.setTextColor(active ? activeText : idleText);
             tab.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
             tab.animate().alpha(active ? 1f : 0.85f).setDuration(140).start();
         }
@@ -393,6 +437,7 @@ public class ModsSearchFragment extends Fragment {
         if (selectedTab != null) {
             mTabScroll.smoothScrollTo(selectedTab.getLeft() - 50, 0);
         }
+        moveTabIndicator(position, true);
         // Context-aware search hint
         if (mSearchEditText != null) {
             String type = TAB_TYPES[position];
@@ -542,12 +587,17 @@ public class ModsSearchFragment extends Fragment {
         }
     }
 
-    /** Silver dot on the filter button while any filter is active. */
+    /** Cyan dot + icon tint on the filter button while any filter is active. */
     private void updateFilterDot() {
-        if (mFilterDot == null) return;
         boolean active = (mSearchFilters.mcVersion != null && !mSearchFilters.mcVersion.isEmpty())
                 || (mSearchFilters.modLoader != null && !mSearchFilters.modLoader.isEmpty());
-        mFilterDot.setVisibility(active ? View.VISIBLE : View.GONE);
+        if (mFilterDot != null) {
+            mFilterDot.setVisibility(active ? View.VISIBLE : View.GONE);
+        }
+        if (mFilterButton != null && getContext() != null) {
+            mFilterButton.setColorFilter(ContextCompat.getColor(requireContext(),
+                    active ? R.color.zero_accent : R.color.zero_text_primary));
+        }
     }
 
     @Override
