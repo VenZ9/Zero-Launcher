@@ -643,18 +643,18 @@ public class LoggerView extends ConstraintLayout {
         if (tagEnd > 0) {
             tagEnd += stamp.length();
             String tag = important.substring(0, important.indexOf(']') + 1).toUpperCase(java.util.Locale.US);
-            int color = tag.contains("ERROR") ? 0xFFFF6B74
-                    : tag.contains("WARN") ? 0xFFFFB020
-                    : tag.contains("READY") ? 0xFFD2D6DE
-                    : tag.contains("MOD") ? 0xFFB8A7E8
-                    : tag.contains("GRAPHICS") ? 0xFF91B7D9
-                    : 0xFFB9BBC4;
+            int color = tag.contains("ERROR") ? 0xFFEF4444
+                    : tag.contains("WARN") ? 0xFFF59E0B
+                    : tag.contains("READY") ? 0xFFA78BFA
+                    : tag.contains("MOD") ? 0xFFA78BFA
+                    : tag.contains("GRAPHICS") ? 0xFF8B5CF6
+                    : 0xFFA0A5B0;
             styled.setSpan(new android.text.style.ForegroundColorSpan(color),
                     tagStart, tagEnd, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             styled.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                     tagStart, tagEnd, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             if (tagEnd < full.length()) {
-                styled.setSpan(new android.text.style.ForegroundColorSpan(0xFFD1D2D8),
+                styled.setSpan(new android.text.style.ForegroundColorSpan(0xFFA0A5B0),
                         tagEnd, full.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
@@ -853,22 +853,22 @@ public class LoggerView extends ConstraintLayout {
 
     /** Severity highlighting: error → red, warn → amber, success → green, info → silver. */
     private CharSequence colorizeLine(String line) {
-        int color = 0xFFD0D0D0; // default body tone
+        int color = 0xFFA0A5B0; // standard log tone
         String up = line.toUpperCase(java.util.Locale.US);
         if (up.contains("ERROR") || up.contains("FATAL") || up.contains("EXCEPTION")
                 || up.contains("CAUSED BY") || up.contains("FAILED")) {
-            color = 0xFFFF6B74; // error red
+            color = 0xFFEF4444; // error red
         } else if (up.contains("WARN")) {
-            color = 0xFFFFB020; // warning amber
+            color = 0xFFF59E0B; // warning amber
         } else if (up.startsWith("[READY]") || up.contains("SUCCESS")
                 || up.contains("DONE!") || up.contains("DONE ")
                 || up.contains("FINISHED") || up.contains("STARTED SERVER")
                 || up.contains("SUCCESSFULLY")) {
             color = 0xFFD2D6DE; // success — silver (no green in the graphite theme)
         } else if (up.startsWith("[INFO]") || up.contains(" INFO ")) {
-            color = 0xFFFFFFFF; // silver
-        } else if (up.contains("DEBUG")) {
-            color = 0xFF6B7280; // dim
+            color = 0xFFA0A5B0; // standard info tone
+        } else if (up.contains("DEBUG") || up.contains("TRACE")) {
+            color = 0xFF71717A; // dim
         }
         return tinted(line, color);
     }

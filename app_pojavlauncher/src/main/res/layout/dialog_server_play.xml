@@ -1,30 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  "Save or play?" popup shown when a server card's PLAY button is tapped.
-  Deliberately short: one line of text and two obvious buttons.
--->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="10dp">
+    android:background="@android:color/transparent"
+    android:padding="12dp">
 
     <LinearLayout
         android:id="@+id/spd_root"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_dialog_plantmc"
+        android:clipChildren="true"
+        android:clipToPadding="false"
         android:orientation="vertical">
 
-        <!-- Artwork head (built-in server only) -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/spd_banner_card"
             android:layout_width="match_parent"
-            android:layout_height="104dp"
-            android:layout_margin="10dp"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp">
+            android:layout_height="120dp"
+            app:cardBackgroundColor="@color/zero_bg"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -43,48 +42,56 @@
                     android:layout_height="match_parent"
                     android:background="@drawable/bg_featured_scrim" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/spd_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:text="Play on PlantMC"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/spd_address"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="play.plantmc.fun:25627"
+                        android:textColor="@color/zero_accent_light"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
             </FrameLayout>
-        </androidx.cardview.widget.CardView>
-
-        <TextView
-            android:id="@+id/spd_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="PlantMC"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/spd_address"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="1dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="play.plantmc.fun:25627"
-            android:textColor="#8B95A3"
-            android:textSize="11sp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/spd_message"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="12dp"
-            android:text="Play now, or just save it to your list?"
-            android:textColor="#D7DCE4"
-            android:textSize="13sp" />
+            android:lineSpacingExtra="3dp"
+            android:paddingStart="18dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="10dp"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="13.5sp"
+            tools:text="Adding PlantMC to your server list makes it easy to connect whenever you launch." />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_margin="16dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="18dp"
+            android:layout_marginBottom="12dp"
             android:orientation="horizontal">
 
             <TextView
@@ -93,9 +100,13 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@drawable/bg_dialog_ghost_btn"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
-                android:text="SAVE"
-                android:textColor="#E7EAF0"
+                android:letterSpacing="0.06"
+                android:text="SAVE SERVER"
+                android:textColor="@color/zero_text_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -106,11 +117,14 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1.4"
                 android:background="@drawable/bg_featured_play"
-                android:elevation="2dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
+                android:letterSpacing="0.08"
                 android:text="PLAY"
-                android:textColor="#07130B"
-                android:textSize="12sp"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -118,12 +132,17 @@
             android:id="@+id/spd_btn_discord"
             android:layout_width="match_parent"
             android:layout_height="42dp"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="18dp"
+            android:layout_marginBottom="18dp"
             android:background="@drawable/bg_featured_discord"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
             android:gravity="center"
+            android:letterSpacing="0.06"
             android:text="JOIN DISCORD"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/zero_accent_light"
             android:textSize="12sp"
             android:textStyle="bold"
             tools:visibility="visible" />

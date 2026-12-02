@@ -150,9 +150,9 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     }
 
     private static int pingColor(long ping) {
-        if (ping < 120) return 0xFFB6F5C6;
-        if (ping < 260) return 0xFFFFE28A;
-        return 0xFFFFB3B3;
+        if (ping < 120) return 0xFF22C55E;
+        if (ping < 260) return 0xFFF59E0B;
+        return 0xFFEF4444;
     }
 
     /** Light sweep travelling across the artwork, restarted every few seconds. */
@@ -214,37 +214,47 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         } else h.players.setVisibility(View.GONE);
 
         int[] barIds = {R.id.ping_bar_1, R.id.ping_bar_2, R.id.ping_bar_3, R.id.ping_bar_4, R.id.ping_bar_5};
-        h.pingContainer.setVisibility(View.VISIBLE);
 
         if (e.online && e.pingMs >= 0) {
             // Views are recycled: every property set in the offline branch must be undone here.
+            h.pingContainer.setVisibility(View.VISIBLE);
+            int statusColor = pingColor(e.pingMs);
             h.ping.setText(e.pingMs + " ms");
-            h.ping.setTextColor(0xFF9AA3B2);
+            h.ping.setTextColor(statusColor);
             h.offlineText.setVisibility(View.GONE);
             int bars = getBars(e.pingMs);
-            int filledColor = 0xFF62D99B;
-            int emptyColor = 0xFF3A404C;
-            if (bars <= 2) filledColor = 0xFFFF6B6B;
-            else if (bars <= 3) filledColor = 0xFFFFD166;
+            int filledColor = statusColor;
+            int emptyColor = 0xFF27272A;
             for (int i=0;i<5;i++) {
                 View bar = h.itemView.findViewById(barIds[i]);
                 if (bar != null) bar.setBackgroundColor(i < bars ? filledColor : emptyColor);
             }
+            if (h.dot != null) {
+                h.dot.setVisibility(View.VISIBLE);
+                h.dot.setBackgroundResource(R.drawable.bg_server_online_dot);
+                android.graphics.drawable.Drawable bg = h.dot.getBackground();
+                if (bg instanceof android.graphics.drawable.GradientDrawable) {
+                    ((android.graphics.drawable.GradientDrawable) bg.mutate()).setColor(statusColor);
+                }
+            }
             h.btnJoin.setAlpha(1f); h.btnJoin.setEnabled(true);
             h.btnJoin.setText("PLAY");
         } else {
+            h.pingContainer.setVisibility(View.GONE);
             h.ping.setText("Offline");
-            h.ping.setTextColor(0xFFFF6B6B);
+            h.ping.setTextColor(0xFFEF4444);
             for (int id : barIds) {
                 View bar = h.itemView.findViewById(id);
-                if (bar != null) bar.setBackgroundColor(0xFF3A404C);
+                if (bar != null) bar.setBackgroundColor(0xFF27272A);
             }
             h.offlineText.setVisibility(View.VISIBLE);
             h.offlineText.setText("Offline");
+            h.offlineText.setTextColor(0xFFEF4444);
             h.motd.setText(e.motdRaw != null && !e.motdRaw.isEmpty()
                     ? MotdRenderer.render(e)
                     : "Server offline \u2014 tap refresh to retry");
             h.players.setVisibility(View.GONE);
+            if (h.dot != null) h.dot.setVisibility(View.GONE);
             // Offline servers can still be queued: Minecraft may reach a host the phone cannot.
             h.btnJoin.setAlpha(0.75f); h.btnJoin.setEnabled(true);
             h.btnJoin.setText("JOIN");
@@ -253,8 +263,6 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         if (e.versionName != null && !e.versionName.isEmpty()) {
             h.version.setVisibility(View.VISIBLE); h.version.setText(e.versionName);
         } else h.version.setVisibility(View.GONE);
-        h.dot.setVisibility(e.online ? View.VISIBLE : View.GONE);
-        h.dot.setBackgroundResource(R.drawable.bg_server_online_dot);
         Bitmap icon = e.decodeIcon();
         if (icon != null) { h.icon.setImageBitmap(icon); h.icon.setPadding(0,0,0,0); }
         else h.icon.setImageResource(R.drawable.ic_globe);

@@ -99,7 +99,7 @@ public class CrashActivity extends AppCompatActivity {
                     sb.append(line).append('\n');
                 }
                 mFullLog = sb.toString();
-                mLogView.setText(mFullLog);
+                mLogView.setText(styleLog(mFullLog));
             } catch (Exception e) {
                 mLogView.setText("Unable to read the crash log.");
             }
@@ -165,11 +165,36 @@ public class CrashActivity extends AppCompatActivity {
     private void resetUploadUi() {
         mLoading.setVisibility(View.GONE);
         mUploadBtn.setEnabled(true);
-        mUploadBtn.setText("ANALYSE & SHARE");
+        mUploadBtn.setText("Upload to Mclogs");
+    }
+
+    private CharSequence styleLog(String text) {
+        if (text == null || text.isEmpty()) return "";
+        android.text.SpannableStringBuilder ssb = new android.text.SpannableStringBuilder(text);
+        int i = 0;
+        int len = text.length();
+        while (i < len) {
+            int end = text.indexOf('\n', i);
+            if (end < 0) end = len;
+            String line = text.substring(i, end).toLowerCase(java.util.Locale.ROOT);
+            int color = 0xFFA0A5B0;
+            if (line.contains("error") || line.contains("exception") || line.contains("fatal")
+                    || line.contains("caused by") || line.contains("failed")) {
+                color = 0xFFEF4444;
+            } else if (line.contains("warn")) {
+                color = 0xFFF59E0B;
+            } else if (line.contains("debug") || line.contains("trace")) {
+                color = 0xFF71717A;
+            }
+            ssb.setSpan(new android.text.style.ForegroundColorSpan(color), i, end,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            i = end + 1;
+        }
+        return ssb;
     }
 
     private String buildShareText(String url) {
-        return "CS LAUNCHER PLUS crash analysis\nReason: " + mAnalysis.title
+        return "Zero Launcher crash analysis\nReason: " + mAnalysis.title
                 + "\nCategory: " + mAnalysis.category
                 + (mAnalysis.culprit == null ? "" : "\nPossible culprit: " + mAnalysis.culprit)
                 + "\nFull filtered log: " + url;
@@ -190,9 +215,9 @@ public class CrashActivity extends AppCompatActivity {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         conn.setRequestProperty("Accept", "application/json");
-        conn.setRequestProperty("User-Agent", "CSLauncher/" + BuildConfig.VERSION_NAME);
+        conn.setRequestProperty("User-Agent", "ZeroLauncher/" + BuildConfig.VERSION_NAME);
         JSONObject payload = new JSONObject();
-        payload.put("content", content); payload.put("source", "CS LAUNCHER PLUS");
+        payload.put("content", content); payload.put("source", "Zero Launcher");
         JSONArray metadata = new JSONArray();
         metadata.put(meta("launcher_version", BuildConfig.VERSION_NAME, "Launcher Version"));
         metadata.put(meta("android_version", android.os.Build.VERSION.RELEASE, "Android"));

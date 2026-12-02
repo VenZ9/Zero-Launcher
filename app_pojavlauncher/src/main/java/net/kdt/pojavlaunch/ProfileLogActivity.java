@@ -114,7 +114,7 @@ public class ProfileLogActivity extends AppCompatActivity {
                         }
                         out.append(line).append('\n'); lines++;
                     }
-                    if (truncated) out.append("\n[CS LAUNCHER PLUS] Display truncated at the mclo.gs safety limit.\n");
+                    if (truncated) out.append("\n[Zero Launcher] Display truncated at the mclo.gs safety limit.\n");
                     content = out.toString();
                 } catch (Exception e) {
                     content = "Unable to read this profile log:\n" + e.getMessage();
@@ -143,10 +143,11 @@ public class ProfileLogActivity extends AppCompatActivity {
             int end = text.indexOf('\n', start);
             if (end < 0) end = text.length();
             String line = text.substring(start, end).toLowerCase(java.util.Locale.ROOT);
-            int color = 0xFFF2F2F2;
-            if (line.contains("error") || line.contains("exception") || line.contains("fatal")) color = 0xFFFF737D;
-            else if (line.contains("warn")) color = 0xFFFFC857;
-            else if (line.contains("debug") || line.contains("trace")) color = 0xFF8A8C92;
+            int color = 0xFFA0A5B0;
+            if (line.contains("error") || line.contains("exception") || line.contains("fatal")
+                    || line.contains("caused by") || line.contains("failed")) color = 0xFFEF4444;
+            else if (line.contains("warn")) color = 0xFFF59E0B;
+            else if (line.contains("debug") || line.contains("trace")) color = 0xFF71717A;
             styled.setSpan(new android.text.style.ForegroundColorSpan(color), start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             start = end + 1;
         }
@@ -177,14 +178,14 @@ public class ProfileLogActivity extends AppCompatActivity {
         if (TextUtils.isEmpty(mContent) || mLogFile == null || !mLogFile.isFile()) {
             Toast.makeText(this, "No log to upload", Toast.LENGTH_SHORT).show(); return;
         }
-        mUpload.setEnabled(false); mUpload.setText("UPLOADING…");
+        mUpload.setEnabled(false); mUpload.setText("Uploading…");
         PojavApplication.sExecutorService.execute(() -> {
             try {
                 String url = uploadToMclogs(mContent);
                 runOnUiThread(() -> {
                     mUpload.setEnabled(true);
                     if (url == null) {
-                        mUpload.setText("MCLO.GS");
+                        mUpload.setText("Upload to Mclogs");
                         Toast.makeText(this, "Upload failed", Toast.LENGTH_LONG).show();
                     } else {
                         mUploadedUrl = url;
@@ -195,7 +196,7 @@ public class ProfileLogActivity extends AppCompatActivity {
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
-                    mUpload.setEnabled(true); mUpload.setText("MCLO.GS");
+                    mUpload.setEnabled(true); mUpload.setText("Upload to Mclogs");
                     Toast.makeText(this, "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
             }
@@ -208,9 +209,9 @@ public class ProfileLogActivity extends AppCompatActivity {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         conn.setRequestProperty("Accept", "application/json");
-        conn.setRequestProperty("User-Agent", "CSLauncher/" + BuildConfig.VERSION_NAME);
+        conn.setRequestProperty("User-Agent", "ZeroLauncher/" + BuildConfig.VERSION_NAME);
         JSONObject body = new JSONObject();
-        body.put("content", content); body.put("source", "CS LAUNCHER PLUS");
+        body.put("content", content); body.put("source", "Zero Launcher");
         JSONArray metadata = new JSONArray();
         metadata.put(meta("profile", mProfileName, "Profile"));
         metadata.put(meta("minecraft_version", mVersion, "Minecraft Version"));

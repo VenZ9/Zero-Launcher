@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="252dp"
     android:layout_margin="5dp"
-    android:background="@drawable/bg_zero_card"
+    android:background="@drawable/bg_zero_card_1px"
     android:clickable="true"
     android:clipChildren="true"
     android:clipToOutline="true"

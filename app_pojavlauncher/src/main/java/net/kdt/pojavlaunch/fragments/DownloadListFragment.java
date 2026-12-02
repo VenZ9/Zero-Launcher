@@ -16,6 +16,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import com.kdt.mcgui.ProgressLayout;
+import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.ProgressListener;
 import net.kdt.pojavlaunch.modloaders.modpacks.GridSpacingItemDecoration;
 import net.kdt.pojavlaunch.modloaders.modpacks.ModItemAdapter;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.CommonApi;
@@ -47,6 +50,14 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
     private View mSkeletonGrid;
     private View mLoadingCapsule;
     private View mCompleteBadge;
+    private View mActiveDlPanel;
+    private ProgressBar mActiveDlProgress;
+    private TextView mActiveDlTitle;
+    private TextView mActiveDlDetail;
+    private TextView mActiveDlPercent;
+    private android.widget.ImageView mActiveDlIcon;
+    private boolean mActiveDlListening = false;
+    private final Runnable mActiveDlHideRunnable = () -> showActiveDlPanel(false);
     private boolean mAnimateNextLoad = false;
     private TextView mStatusText;
     private ModItemAdapter mAdapter;
@@ -153,6 +164,12 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         mSkeletonGrid = view.findViewById(R.id.download_skeleton_grid);
         mLoadingCapsule = view.findViewById(R.id.download_loading_capsule);
         mCompleteBadge = view.findViewById(R.id.download_complete_badge);
+        mActiveDlPanel = view.findViewById(R.id.download_active_panel);
+        mActiveDlProgress = view.findViewById(R.id.download_active_progress);
+        mActiveDlTitle = view.findViewById(R.id.download_active_title);
+        mActiveDlDetail = view.findViewById(R.id.download_active_detail);
+        mActiveDlPercent = view.findViewById(R.id.download_active_percent);
+        mActiveDlIcon = view.findViewById(R.id.download_active_icon);
         mPageProgress = findPageProgress();
 
         // Two-column discovery grid; every card has a fixed height so the
@@ -273,6 +290,122 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         // Pick up installs/removals that happened while we were away.
         applyInstallContext();
         if (mAdapter != null) mAdapter.refreshInstallStates();
+        registerActiveDlListener();
+    }
+
+    @Override
+    public void onPause() {
+        unregisterActiveDlListener();
+        super.onPause();
+    }
+
+    private final ProgressListener mActiveDlListener = new ProgressListener() {
+        @Override
+        public void onProgressStarted() {
+            if (getActivity() == null) return;
+            getActivity().runOnUiThread(() -> {
+                if (mActiveDlIcon != null) mActiveDlIcon.setImageResource(R.drawable.ic_download);
+                showActiveDlPanel(true);
+            });
+        }
+
+        @Override
+        public void onProgressUpdated(int progress, int resid, Object... va) {
+            if (getActivity() == null) return;
+            String title = safeActiveDlTitle(resid);
+            String detail = extractActiveDlDetail(va);
+            getActivity().runOnUiThread(() -> {
+                if (!isAdded() || mActiveDlPanel == null) return;
+                mActiveDlPanel.removeCallbacks(mActiveDlHideRunnable);
+                showActiveDlPanel(true);
+                int clamped = Math.max(0, Math.min(100, progress));
+                if (mActiveDlProgress != null) mActiveDlProgress.setProgress(clamped);
+                if (mActiveDlPercent != null) mActiveDlPercent.setText(clamped + "%");
+                if (mActiveDlTitle != null) mActiveDlTitle.setText(progress >= 100 ? getString(R.string.zero_dl_complete) : title);
+                if (mActiveDlDetail != null) {
+                    mActiveDlDetail.setText(detail == null ? "" : detail);
+                    mActiveDlDetail.setVisibility(detail == null || detail.isEmpty() ? View.GONE : View.VISIBLE);
+                }
+                if (mActiveDlIcon != null) {
+                    mActiveDlIcon.setImageResource(progress >= 100 ? R.drawable.ic_zero_check : R.drawable.ic_download);
+                }
+                if (progress >= 100) {
+                    mActiveDlPanel.postDelayed(mActiveDlHideRunnable, 1100L);
+                }
+            });
+        }
+
+        @Override
+        public void onProgressEnded() {
+            if (getActivity() == null) return;
+            getActivity().runOnUiThread(() -> {
+                if (mActiveDlPanel == null) return;
+                if (ProgressKeeper.getTaskCount() <= 0) {
+                    if (mActiveDlProgress != null) mActiveDlProgress.setProgress(100);
+                    if (mActiveDlPercent != null) mActiveDlPercent.setText("100%");
+                    if (mActiveDlTitle != null && getContext() != null) mActiveDlTitle.setText(R.string.zero_dl_complete);
+                    if (mActiveDlIcon != null) mActiveDlIcon.setImageResource(R.drawable.ic_zero_check);
+                    mActiveDlPanel.removeCallbacks(mActiveDlHideRunnable);
+                    mActiveDlPanel.postDelayed(mActiveDlHideRunnable, 950L);
+                }
+            });
+        }
+    };
+
+    private void registerActiveDlListener() {
+        if (mActiveDlListening) return;
+        mActiveDlListening = true;
+        ProgressKeeper.addListener(ProgressLayout.INSTALL_MODPACK, mActiveDlListener);
+        ProgressKeeper.addListener(ProgressLayout.DOWNLOAD_MINECRAFT, mActiveDlListener);
+        ProgressKeeper.addListener(ProgressLayout.UNPACK_RUNTIME, mActiveDlListener);
+        if (ProgressKeeper.getTaskCount() <= 0) showActiveDlPanel(false);
+    }
+
+    private void unregisterActiveDlListener() {
+        if (!mActiveDlListening) return;
+        mActiveDlListening = false;
+        if (mActiveDlPanel != null) mActiveDlPanel.removeCallbacks(mActiveDlHideRunnable);
+        ProgressKeeper.removeListener(ProgressLayout.INSTALL_MODPACK, mActiveDlListener);
+        ProgressKeeper.removeListener(ProgressLayout.DOWNLOAD_MINECRAFT, mActiveDlListener);
+        ProgressKeeper.removeListener(ProgressLayout.UNPACK_RUNTIME, mActiveDlListener);
+    }
+
+    private void showActiveDlPanel(boolean show) {
+        if (mActiveDlPanel == null) return;
+        mActiveDlPanel.removeCallbacks(mActiveDlHideRunnable);
+        if (show) {
+            if (mActiveDlPanel.getVisibility() != View.VISIBLE) {
+                mActiveDlPanel.setAlpha(0f);
+                mActiveDlPanel.setVisibility(View.VISIBLE);
+                mActiveDlPanel.animate().alpha(1f).setDuration(200L).start();
+            }
+        } else if (mActiveDlPanel.getVisibility() == View.VISIBLE) {
+            mActiveDlPanel.animate().alpha(0f).setDuration(180L).withEndAction(() -> {
+                if (mActiveDlPanel != null) mActiveDlPanel.setVisibility(View.GONE);
+            }).start();
+        }
+    }
+
+    private String safeActiveDlTitle(int resid) {
+        try {
+            return resid != 0 && getContext() != null ? getString(resid) : "Downloading…";
+        } catch (Throwable t) {
+            return "Downloading…";
+        }
+    }
+
+    private String extractActiveDlDetail(Object... va) {
+        try {
+            if (va != null && va.length >= 3
+                    && va[1] instanceof Number && va[2] instanceof Number) {
+                double cur = ((Number) va[1]).doubleValue();
+                double total = ((Number) va[2]).doubleValue();
+                if (total > 0) {
+                    return String.format(java.util.Locale.US, "%.1f MB / %.1f MB", cur, total);
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     /** World Manager datapacks: exact install slot instead of profile resolution. */
@@ -346,6 +479,8 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
             mRetainedLayoutState = null;
         }
         // Cancel every pending animation / callback before views are torn down.
+        unregisterActiveDlListener();
+        if (mActiveDlPanel != null) mActiveDlPanel.animate().cancel();
         if (mStatusText != null) mStatusText.animate().cancel();
         if (mPageProgress != null) mPageProgress.setVisibility(View.GONE);
         if (mRecyclerView != null) {
@@ -355,6 +490,12 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         mRecyclerView = null;
         mPageProgress = null;
         mStatusText = null;
+        mActiveDlPanel = null;
+        mActiveDlProgress = null;
+        mActiveDlTitle = null;
+        mActiveDlDetail = null;
+        mActiveDlPercent = null;
+        mActiveDlIcon = null;
         super.onDestroyView();
     }
 
