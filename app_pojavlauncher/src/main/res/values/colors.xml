@@ -4,6 +4,7 @@
     <!-- Zero Launcher Design System (Purple/Violet) -->
     <color name="zero_bg">#09090B</color>
     <color name="zero_surface">#18181B</color>
+    <color name="zero_border">#27272A</color>
     <color name="zero_accent">#7C3AED</color>
     <color name="zero_accent_light">#A78BFA</color>
     <color name="zero_accent_dark">#6D28D9</color>

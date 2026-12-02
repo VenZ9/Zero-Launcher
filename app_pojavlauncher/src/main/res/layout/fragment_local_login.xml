@@ -131,10 +131,10 @@
 
                 <FrameLayout
                     android:id="@+id/ll_identity_well"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:background="@drawable/bg_zero_icon_circle"
-                    android:padding="8dp">
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_zero_square_1px"
+                    android:padding="9dp">
 
                     <ImageView
                         android:id="@+id/live_head_preview"
@@ -159,10 +159,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
+                    app:boxBackgroundColor="@color/zero_surface"
+                    app:boxBackgroundMode="outline"
                     app:boxCornerRadiusBottomEnd="16dp"
                     app:boxCornerRadiusBottomStart="16dp"
                     app:boxCornerRadiusTopEnd="16dp"
                     app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeColor="@color/zero_input_stroke"
+                    app:boxStrokeWidth="1dp"
+                    app:boxStrokeWidthFocused="2dp"
                     app:hintEnabled="false">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -184,10 +189,10 @@
 
                 <ImageButton
                     android:id="@+id/ll_randomize_btn"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
                     android:layout_marginStart="10dp"
-                    android:background="@drawable/bg_zero_icon_circle"
+                    android:background="@drawable/bg_zero_pill_1px"
                     android:contentDescription="@string/zero_auth_local_randomize_cd"
                     android:padding="11dp"
                     android:scaleType="fitCenter"
@@ -212,10 +217,10 @@
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="30dp"
-                        android:background="@drawable/bg_zero_pill_subtle"
+                        android:background="@drawable/bg_zero_val_chip"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="11dp">
+                        android:paddingHorizontal="12dp">
 
                         <View
                             android:id="@+id/ll_rule_len_dot"
@@ -237,10 +242,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="30dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_zero_pill_subtle"
+                        android:background="@drawable/bg_zero_val_chip"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="11dp">
+                        android:paddingHorizontal="12dp">
 
                         <View
                             android:id="@+id/ll_rule_chars_dot"
@@ -262,10 +267,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="30dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_zero_pill_subtle"
+                        android:background="@drawable/bg_zero_val_chip"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="11dp">
+                        android:paddingHorizontal="12dp">
 
                         <View
                             android:id="@+id/ll_rule_free_dot"
@@ -285,11 +290,11 @@
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <!-- Primary CTA Button -->
+            <!-- Primary CTA Button (Purple gradient + 24dp radius) -->
             <LinearLayout
                 android:id="@+id/login_button"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="54dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_zero_btn_purple_grad"
                 android:clickable="true"

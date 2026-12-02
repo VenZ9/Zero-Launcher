@@ -34,67 +34,68 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:letterSpacing="0.16"
-                android:text="ACCOUNTS"
-                android:textColor="#8A909C"
-                android:textSize="8sp"
-                tools:ignore="HardcodedText,SmallSp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.16"
+                    android:text="ACCOUNTS"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="9sp"
+                    tools:ignore="HardcodedText,SmallSp" />
+
+                <TextView
+                    android:id="@+id/acc_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="sans-serif-black"
+                    android:includeFontPadding="false"
+                    android:text="Switch Account"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/acc_title"
+                android:id="@+id/acc_count"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_zero_pill_subtle"
                 android:fontFamily="sans-serif-medium"
+                android:gravity="center"
                 android:includeFontPadding="false"
-                android:text="Who is playing?"
-                android:textColor="#F4F6F9"
-                android:textSize="15sp"
+                android:letterSpacing="0.06"
+                android:paddingHorizontal="10dp"
+                android:text="0"
+                android:textColor="@color/zero_accent_light"
+                android:textSize="9.5sp"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                android:id="@+id/acc_close"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_zero_icon_circle"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="✕"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="12sp"
                 tools:ignore="HardcodedText" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/acc_count"
-            android:layout_width="wrap_content"
-            android:layout_height="22dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/rd_pill"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:letterSpacing="0.06"
-            android:paddingHorizontal="9dp"
-            android:text="0"
-            android:textColor="#C9CED8"
-            android:textSize="8.5sp"
-            tools:ignore="HardcodedText" />
-
-        <TextView
-            android:id="@+id/acc_close"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/csc_chev_pill"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:text="✕"
-            android:textColor="#C9CED8"
-            android:textSize="12sp"
-            tools:ignore="HardcodedText" />
-    </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="10dp"
-        android:background="#262932" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/zero_border" />
 
     <ScrollView
         android:id="@+id/acc_scroll"

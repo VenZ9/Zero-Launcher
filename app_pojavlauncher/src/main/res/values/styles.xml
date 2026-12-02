@@ -756,11 +756,11 @@
         <item name="boxBackgroundColor">@color/zero_surface</item>
         <item name="boxStrokeColor">@color/zero_input_stroke</item>
         <item name="boxStrokeWidth">1dp</item>
-        <item name="boxStrokeWidthFocused">1.5dp</item>
-        <item name="boxCornerRadiusTopStart">14dp</item>
-        <item name="boxCornerRadiusTopEnd">14dp</item>
-        <item name="boxCornerRadiusBottomStart">14dp</item>
-        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
         <item name="hintTextColor">@color/zero_accent</item>
         <item name="android:textColorHint">@color/zero_text_secondary</item>
         <item name="cursorColor">@color/zero_accent</item>

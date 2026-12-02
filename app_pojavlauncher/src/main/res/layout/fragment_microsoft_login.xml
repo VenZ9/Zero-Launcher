@@ -97,14 +97,14 @@
                     android:textColor="@color/zero_text_secondary"
                     android:textSize="13sp" />
 
-                <!-- Status / Info Card -->
+                <!-- Status / Info Card (24dp radius, @color/zero_surface + @color/zero_border) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
-                    android:background="@drawable/bg_zero_card"
+                    android:background="@drawable/bg_zero_auth_preview_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -138,7 +138,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="26dp"
-                            android:background="@drawable/bg_zero_pill_subtle"
+                            android:background="@drawable/bg_zero_val_chip"
                             android:gravity="center"
                             android:paddingHorizontal="10dp"
                             android:text="Multiplayer"
@@ -149,7 +149,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="26dp"
                             android:layout_marginStart="8dp"
-                            android:background="@drawable/bg_zero_pill_subtle"
+                            android:background="@drawable/bg_zero_val_chip"
                             android:gravity="center"
                             android:paddingHorizontal="10dp"
                             android:text="Skins &amp; Capes"
@@ -160,7 +160,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="26dp"
                             android:layout_marginStart="8dp"
-                            android:background="@drawable/bg_zero_pill_subtle"
+                            android:background="@drawable/bg_zero_val_chip"
                             android:gravity="center"
                             android:paddingHorizontal="10dp"
                             android:text="Realms"
@@ -173,7 +173,7 @@
                 <LinearLayout
                     android:id="@+id/ms_start_login_btn"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="54dp"
                     android:layout_marginTop="20dp"
                     android:background="@drawable/bg_zero_btn_purple_grad"
                     android:clickable="true"

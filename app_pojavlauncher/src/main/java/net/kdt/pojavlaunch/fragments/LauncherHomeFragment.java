@@ -1635,6 +1635,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         float dp = getResources().getDisplayMetrics().density;
 
         LinearLayout panel = createPopupPanel(ctx, dp);
+        int pad = Math.round(12 * dp);
+        panel.setPadding(pad, pad, pad, pad);
+
         int maxShown = Math.min(mKeys.size(), 6);
         for (int i = 0; i < maxShown; i++) {
             final String key = mKeys.get(i);
@@ -1645,9 +1648,55 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             String meta = displayVersion(profile.lastVersionId) + " · "
                     + (loader != null ? loader : getString(R.string.zero_home_vanilla));
             boolean isActive = key.equals(mPrimaryKey);
-            int iconRes = isActive ? R.drawable.ic_zero_check : R.drawable.ic_layers;
-            View row = menuRow(ctx, dp, iconRes, title + "  (" + meta + ")",
-                    () -> promoteToPrimary(key, profile));
+
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackgroundResource(isActive ? R.drawable.acc_row_active : R.drawable.acc_row);
+            int padH = Math.round(12 * dp), padV = Math.round(10 * dp);
+            row.setPadding(padH, padV, padH, padV);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = Math.round(6 * dp);
+            row.setLayoutParams(lp);
+
+            LinearLayout textCol = new LinearLayout(ctx);
+            textCol.setOrientation(LinearLayout.VERTICAL);
+            textCol.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView nameTv = new TextView(ctx);
+            nameTv.setText(title);
+            nameTv.setTextColor(0xFFFFFFFF);
+            nameTv.setTextSize(13.5f);
+            nameTv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            nameTv.setSingleLine(true);
+            nameTv.setEllipsize(TextUtils.TruncateAt.END);
+            textCol.addView(nameTv);
+
+            TextView metaTv = new TextView(ctx);
+            metaTv.setText(meta);
+            metaTv.setTextColor(0xFFA0A5B0);
+            metaTv.setTextSize(11f);
+            metaTv.setSingleLine(true);
+            textCol.addView(metaTv);
+            row.addView(textCol);
+
+            if (isActive) {
+                ImageView check = new ImageView(ctx);
+                check.setImageResource(R.drawable.ic_zero_check);
+                check.setColorFilter(androidx.core.content.ContextCompat.getColor(ctx, R.color.zero_accent));
+                int sz = Math.round(18 * dp);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(sz, sz);
+                clp.leftMargin = Math.round(10 * dp);
+                check.setLayoutParams(clp);
+                row.addView(check);
+            }
+
+            row.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                closeMenuAnimated(() -> promoteToPrimary(key, profile));
+            });
             panel.addView(row);
         }
         if (mKeys.size() > maxShown) {
@@ -1655,11 +1704,16 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                     "All Profiles (" + mKeys.size() + ")",
                     () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
         }
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_add,
+        View addRow = menuRow(ctx, dp, R.drawable.ic_add,
                 getString(R.string.zero_home_new_profile),
-                () -> CreationTypeDialog.show(this)));
+                () -> CreationTypeDialog.show(this));
+        addRow.setBackgroundResource(R.drawable.acc_row_add);
+        if (addRow.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            ((LinearLayout.LayoutParams) addRow.getLayoutParams()).bottomMargin = 0;
+        }
+        panel.addView(addRow);
 
-        presentAnchoredPopup(anchor, panel, Math.round(272 * dp));
+        presentAnchoredPopup(anchor, panel, Math.round(288 * dp));
     }
 
     private void showHelpMenu(@NonNull View anchor) {

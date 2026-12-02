@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="320dp"
+    android:viewportWidth="240"
+    android:viewportHeight="320">
+    <!-- Faint isometric diamond grid pattern -->
+    <path
+        android:pathData="M0,-120 L240,0 M0,-88 L240,32 M0,-56 L240,64 M0,-24 L240,96 M0,8 L240,128 M0,40 L240,160 M0,72 L240,192 M0,104 L240,224 M0,136 L240,256 M0,168 L240,288 M0,200 L240,320 M0,232 L240,352 M0,264 L240,384 M0,296 L240,416"
+        android:strokeColor="#1AA78BFA"
+        android:strokeWidth="0.7" />
+    <path
+        android:pathData="M0,0 L240,-120 M0,32 L240,-88 M0,64 L240,-56 M0,96 L240,-24 M0,128 L240,8 M0,160 L240,40 M0,192 L240,72 M0,224 L240,104 M0,256 L240,136 M0,288 L240,168 M0,320 L240,200 M0,352 L240,232 M0,384 L240,264 M0,416 L240,296"
+        android:strokeColor="#14FFFFFF"
+        android:strokeWidth="0.7" />
+</vector>

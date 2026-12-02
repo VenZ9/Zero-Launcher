@@ -57,7 +57,7 @@ public final class AuthSkinPreviewHelper {
         try {
             mSurface.setEGLContextClientVersion(2);
             mSurface.getHolder().setFormat(PixelFormat.TRANSLUCENT);
-            mSurface.setZOrderMediaOverlay(true);
+            mSurface.setZOrderOnTop(true);
             mSurface.setEGLConfigChooser(8, 8, 8, 8, 16, 0);
             mSurface.setRenderer(mRenderer);
             mSurface.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
