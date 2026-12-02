@@ -187,7 +187,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            app:boxBackgroundColor="#10131B"
+            app:boxBackgroundColor="@color/zero_surface"
             app:boxStrokeColor="#5BD097"
             app:counterEnabled="true"
             app:counterMaxLength="25"

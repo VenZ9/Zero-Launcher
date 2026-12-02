@@ -64,7 +64,7 @@ public final class SchedulingPolicy {
     private SchedulingPolicy(Context ctx, PerformancePolicy policy) {
         this.appContext = ctx.getApplicationContext();
         this.policy = policy;
-        this.thread = new HandlerThread("CS-PerfEngine", Process.THREAD_PRIORITY_BACKGROUND);
+        this.thread = new HandlerThread("Zero-PerfEngine", Process.THREAD_PRIORITY_BACKGROUND);
         this.thread.start();
         this.handler = new Handler(thread.getLooper());
     }
@@ -141,7 +141,7 @@ public final class SchedulingPolicy {
                 s.updateHintTarget();
             }
         });
-        android.util.Log.i("CSPerf", shed
+        android.util.Log.i("ZeroPerf", shed
                 ? "thermal: shedding boost (ADPF target relaxed, thread priorities lowered)"
                 : "thermal: boost restored");
     }
@@ -339,9 +339,13 @@ public final class SchedulingPolicy {
         try {
             net.kdt.pojavlaunch.performance.PerformancePolicy policy =
                     net.kdt.pojavlaunch.performance.PerformancePolicy.current();
-            if (policy != null && policy.game != null) {
-                int wanted = policy.game.mcMaxFps();
-                if (wanted > 0 && wanted < hz) hz = wanted;
+            if (policy != null) {
+                if (policy.targetRefreshHz >= 30 && policy.targetRefreshHz <= 240) {
+                    hz = policy.targetRefreshHz;
+                } else if (policy.game != null) {
+                    int wanted = policy.game.mcMaxFps();
+                    if (wanted > 0 && wanted < hz) hz = wanted;
+                }
             }
         } catch (Throwable ignored) {
         }
@@ -349,7 +353,7 @@ public final class SchedulingPolicy {
     }
 
     private static void note(String message) {
-        android.util.Log.i("CSPerf", message);
+        android.util.Log.i("ZeroPerf", message);
     }
 
     /** Reported by the settings card so an unavailable lever is visible rather than imaginary. */

@@ -469,7 +469,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
         Tools.MAIN_HANDLER.removeCallbacks(mFirstFrameWatcher);
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionEnd(this);
-        stopFpsTicker(); // CS Perf
+        stopFpsTicker(); // Zero Perf
+        CallbackBridge.setInputHudListener(null);
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
         if (minecraftGLView != null) minecraftGLView.releaseHostResources();
         CallbackBridge.removeGrabListener(touchpad);
@@ -509,8 +510,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     };
 
     private TextView mMemChip;
+    private TextView mThermalChip;
+    private net.kdt.pojavlaunch.customcontrols.KeystrokesOverlayView mKeystrokesOverlay;
     private long mLastMemorySampleUptime;
     private String mLastMemoryText = "RAM —";
+    private long mLastThermalSampleUptime;
     private static final long FPS_HUD_INTERVAL_MS = 750L;
     private static final long MEMORY_HUD_INTERVAL_MS = 2500L;
 
@@ -660,15 +664,34 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private void startFpsTicker() {
         if (mFpsChip == null) mFpsChip = findViewById(R.id.fps_counter_chip);
         if (mMemChip == null) mMemChip = findViewById(R.id.mem_counter_chip);
+        if (mThermalChip == null) mThermalChip = findViewById(R.id.thermal_counter_chip);
+        if (mKeystrokesOverlay == null) mKeystrokesOverlay = findViewById(R.id.keystrokes_overlay_view);
         if (mFpsChip != null) armFpsChipDrag(mFpsChip, "fpsChipTx", "fpsChipTy");
         if (mMemChip != null) armFpsChipDrag(mMemChip, "memChipTx", "memChipTy");
+        if (mThermalChip != null) armFpsChipDrag(mThermalChip, "thermalChipTx", "thermalChipTy");
         Tools.MAIN_HANDLER.removeCallbacks(mFpsTicker);
         boolean showFps = isDiagnosticHudEnabled("showFpsCounter");
         boolean showMem = isDiagnosticHudEnabled("showMemoryChip");
-        if (!showFps && !showMem) {
+        boolean showThermal = isDiagnosticHudEnabled("hud_thermal_enabled");
+        boolean showKeystrokes = isDiagnosticHudEnabled("hud_keystrokes_enabled");
+        if (mKeystrokesOverlay != null) {
+            mKeystrokesOverlay.setVisibility(showKeystrokes ? View.VISIBLE : View.GONE);
+            CallbackBridge.setInputHudListener(showKeystrokes
+                    ? new CallbackBridge.InputHudListener() {
+                        @Override public void onKeyEvent(int keycode, boolean isDown) {
+                            if (mKeystrokesOverlay != null) mKeystrokesOverlay.onKeyState(keycode, isDown);
+                        }
+                        @Override public void onMouseEvent(int button, boolean isDown) {
+                            if (mKeystrokesOverlay != null) mKeystrokesOverlay.onMouseState(button, isDown);
+                        }
+                    }
+                    : null);
+        }
+        if (!showFps && !showMem && !showThermal) {
             if (mFpsChip != null) mFpsChip.setVisibility(View.GONE);
             if (mMemChip != null) mMemChip.setVisibility(View.GONE);
-            return; // No hidden heartbeat while both diagnostics are disabled.
+            if (mThermalChip != null) mThermalChip.setVisibility(View.GONE);
+            return;
         }
         Tools.MAIN_HANDLER.post(mFpsTicker);
     }
@@ -684,6 +707,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     // inside the content frame; a light press-scale gives premium feedback.
     private boolean mFpsDragArmed;
     private boolean mMemDragArmed;
+    private boolean mThermalDragArmed;
 
     /** Long-press-free drag for the HUD chips (user req: place them anywhere).
      *  @param keyX/keyY per-chip persistence keys so every chip remembers its spot. */
@@ -691,6 +715,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if ("fpsChipTx".equals(keyX)) {
             if (mFpsDragArmed) return;
             mFpsDragArmed = true;
+        } else if ("thermalChipTx".equals(keyX)) {
+            if (mThermalDragArmed) return;
+            mThermalDragArmed = true;
         } else {
             if (mMemDragArmed) return;
             mMemDragArmed = true;
@@ -766,13 +793,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private void tickFpsOverlay() {
         TextView chip = mFpsChip;
         if (chip == null || isFinishing() || isDestroyed()) return;
-        boolean showFps = false, showMem = false;
+        boolean showFps = false, showMem = false, showThermal = false;
         try {
             SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                     ? LauncherPreferences.DEFAULT_PREF
                     : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
             showFps = p.getBoolean("showFpsCounter", false);
             showMem = p.getBoolean("showMemoryChip", false);
+            showThermal = p.getBoolean("hud_thermal_enabled", false);
         } catch (Throwable ignored) {}
 
         if (!showFps) {
@@ -786,8 +814,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             if (fps >= 0) updateFpsChipAdvanced(chip, fps);
         }
 
-        // RAM/PSS is a diagnostic query, not a frame metric. Sample it much
-        // slower than FPS even when both chips are visible.
         TextView mem = mMemChip;
         if (mem != null) {
             if (!showMem) {
@@ -807,11 +833,60 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
         }
 
-        if (!showFps && !showMem) {
-            return; // Completely stop until a toggle explicitly restarts it.
+        TextView therm = mThermalChip;
+        if (therm != null) {
+            if (!showThermal) {
+                if (therm.getVisibility() != View.GONE) therm.setVisibility(View.GONE);
+            } else {
+                if (therm.getVisibility() != View.VISIBLE) {
+                    therm.setVisibility(View.VISIBLE);
+                    restoreFpsChipPosition(therm, "thermalChipTx", "thermalChipTy");
+                }
+                long now = android.os.SystemClock.uptimeMillis();
+                if (mLastThermalSampleUptime == 0
+                        || now - mLastThermalSampleUptime >= MEMORY_HUD_INTERVAL_MS) {
+                    applyHudSkin(therm);
+                    therm.setText(buildThermalBatteryText());
+                    mLastThermalSampleUptime = now;
+                }
+            }
+        }
+
+        if (!showFps && !showMem && !showThermal) {
+            return;
         }
         Tools.MAIN_HANDLER.postDelayed(mFpsTicker,
                 showFps ? FPS_HUD_INTERVAL_MS : MEMORY_HUD_INTERVAL_MS);
+    }
+
+    private String buildThermalBatteryText() {
+        String levelLabel = "COOL";
+        int batPct = -1;
+        float tempC = -1f;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                if (pm != null) {
+                    int s = pm.getCurrentThermalStatus();
+                    if (s >= android.os.PowerManager.THERMAL_STATUS_SEVERE) levelLabel = "HOT";
+                    else if (s == android.os.PowerManager.THERMAL_STATUS_MODERATE) levelLabel = "WARM";
+                    else if (s == android.os.PowerManager.THERMAL_STATUS_LIGHT) levelLabel = "MILD";
+                }
+            }
+            android.content.Intent bi = registerReceiver(null,
+                    new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+            if (bi != null) {
+                int lv = bi.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+                int sc = bi.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1);
+                int tp = bi.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -1);
+                if (lv >= 0 && sc > 0) batPct = (lv * 100) / sc;
+                if (tp > 0) tempC = tp / 10f;
+            }
+        } catch (Throwable ignored) {}
+        StringBuilder sb = new StringBuilder(levelLabel);
+        if (tempC > 0f) sb.append(String.format(java.util.Locale.US, " · %.1f°C", tempC));
+        if (batPct >= 0) sb.append(" · ").append(batPct).append("%");
+        return sb.toString();
     }
 
     /** "RAM 1234 MB" — real total PSS of the game process (includes everything). */
@@ -924,7 +999,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (NumberFormatException e) { folder.mkdir(); }
 
         if (hasMods("sodium"))
-            Logger.appendToLog("WARNING: Sodium is being used. CS LAUNCHER PLUS supports it, but if you encounter visual glitches or crashes, report them in our community!");
+            Logger.appendToLog("WARNING: Sodium is being used. Zero Launcher supports it, but if you encounter visual glitches or crashes, report them in our community!");
         Tools.printLauncherInfo(versionId, Tools.isValidString(minecraftProfile.javaArgs) ? minecraftProfile.javaArgs : LauncherPreferences.PREF_CUSTOM_JAVA_ARGS, Tools.getTotalDeviceMemory(this));
         if(Tools.LOCAL_RENDERER.equals("opengles_mobileglues")) {
             try {
@@ -945,7 +1020,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // boundary. Re-reading async SharedPreferences here could select a stale
         // local account and wrongly enable the offline skin injector.
         MinecraftAccount minecraftAccount = PojavProfile.getCurrentProfileContent(this, mLaunchAccountName);
-        try { if(net.kdt.pojavlaunch.csclient.CsClientManagedFiles.ensureForProfile(this,minecraftProfile)) Log.i("CSClient","Bundled managed core verified before launch"); } catch(Exception updateError){ throw new RuntimeException("Unable to verify bundled CS Client",updateError); }
         JREUtils.redirectAndPrintJRELog();
         LauncherProfiles.load();
         int requiredJavaVersion = 8;

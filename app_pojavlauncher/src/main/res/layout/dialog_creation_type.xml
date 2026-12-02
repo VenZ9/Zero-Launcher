@@ -1,24 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     GRAPHITE v4 — PROFILE ARCHITECT, centred card, "just right" size.
-
-     Height budget (landscape phone ≈ 360dp tall, minus system bars):
-         header row                 48dp
-         3 option rows × 64dp      192dp
-         gaps 2 × 8dp               16dp
-         footer hint                18dp
-         paddings                   30dp
-         ─────────────────────────────
-                                  ≈304dp  → every option always visible.
-     Width: 460dp max (set in code), full-bleed rows.
-     Root ScrollView is only a safety net for huge font scales.
-
-     IDs preserved: creation_opt_normal, creation_opt_client,
-                    creation_opt_modpack (clickable LinearLayouts)
-     Extra ids (Java, optional): creation_sheet, creation_close,
-                    creation_featured_badge, creation_ring, creation_footer,
-                    creation_icon_normal/client/modpack
-     ═══════════════════════════════════════════════════════════════════ -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -31,13 +11,13 @@
         android:id="@+id/creation_sheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/csc_popup_compact"
+        android:background="@drawable/bg_zero_card_1px"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="14dp">
+        android:paddingHorizontal="18dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
 
-        <!-- ── header ── -->
+        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -47,7 +27,7 @@
             <FrameLayout
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/csc_medallion">
+                android:background="@drawable/pe_zero_icon_well">
 
                 <ImageView
                     android:layout_width="20dp"
@@ -55,7 +35,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_add"
-                    android:tint="#E6E9EF"
+                    android:tint="@color/zero_accent_light"
                     tools:ignore="UseAppTint" />
             </FrameLayout>
 
@@ -72,9 +52,9 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:letterSpacing="0.14"
-                    android:text="PROFILE ARCHITECT"
-                    android:textColor="#8A909C"
-                    android:textSize="9sp"
+                    android:text="INSTANCE ARCHITECT"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="9.5sp"
                     tools:ignore="HardcodedText,SmallSp" />
 
                 <TextView
@@ -84,34 +64,34 @@
                     android:layout_marginTop="2dp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
-                    android:text="What do you want to create?"
-                    android:textColor="#F4F6F9"
+                    android:text="Create new instance"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="16sp"
                     tools:ignore="HardcodedText" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/creation_close"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/csc_chev_pill"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_zero_pill_1px"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="×"
-                android:textColor="#B9BEC7"
-                android:textSize="17sp"
+                android:textColor="@color/zero_text_secondary"
+                android:textSize="18sp"
                 tools:ignore="HardcodedText" />
         </LinearLayout>
 
-        <!-- ── Option 1 — Normal Version ── -->
+        <!-- Option 1: Normal Version -->
         <LinearLayout
             android:id="@+id/creation_opt_normal"
             android:layout_width="match_parent"
             android:layout_height="64dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/csc_optrow"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_zero_ripple_card"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
@@ -122,12 +102,12 @@
             <FrameLayout
                 android:layout_width="44dp"
                 android:layout_height="44dp"
-                android:background="@drawable/csc_medallion">
+                android:background="@drawable/pe_zero_icon_well">
 
                 <ImageView
                     android:id="@+id/creation_icon_normal"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:scaleType="fitCenter"
@@ -147,7 +127,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:text="Normal Version"
-                    android:textColor="#F4F6F9"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="13.5sp"
                     tools:ignore="HardcodedText" />
 
@@ -160,42 +140,41 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="Vanilla · Fabric · Forge · NeoForge · Quilt · OptiFine"
-                    android:textColor="#8A909C"
-                    android:textSize="10sp"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="10.5sp"
                     tools:ignore="HardcodedText" />
             </LinearLayout>
 
             <TextView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/csc_chev_pill"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_zero_pill_1px"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="›"
-                android:textColor="#D2D6DE"
-                android:textSize="18sp"
+                android:textColor="@color/zero_text_secondary"
+                android:textSize="17sp"
                 tools:ignore="HardcodedText" />
         </LinearLayout>
 
-        <!-- ── Option 2 — CS Client (featured) — wrapped so the breathing ring
-             is a sibling, not the clickable view itself ── -->
+        <!-- Option 2: Zero Optimized (Featured) -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="66dp"
             android:layout_marginTop="8dp">
 
             <View
                 android:id="@+id/creation_ring"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:alpha="0.6"
-                android:background="@drawable/csc_optrow_ring" />
+                android:alpha="0.55"
+                android:background="@drawable/bg_zero_card_featured" />
 
             <LinearLayout
                 android:id="@+id/creation_opt_client"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/csc_optrow_featured"
+                android:background="@drawable/bg_zero_card_featured"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -206,7 +185,7 @@
                 <FrameLayout
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:background="@drawable/csc_medallion">
+                    android:background="@drawable/pe_zero_icon_well">
 
                     <ImageView
                         android:id="@+id/creation_icon_client"
@@ -214,7 +193,7 @@
                         android:layout_height="26dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
-                        android:src="@drawable/cs_logo" />
+                        android:src="@drawable/ic_zero_launcher_symbol" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -235,8 +214,8 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
                             android:includeFontPadding="false"
-                            android:text="CS Client"
-                            android:textColor="#F4F6F9"
+                            android:text="Zero Optimized"
+                            android:textColor="@color/zero_text_primary"
                             android:textSize="13.5sp"
                             tools:ignore="HardcodedText" />
 
@@ -245,14 +224,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="18dp"
                             android:layout_marginStart="8dp"
-                            android:background="@drawable/csc_badge_accent"
+                            android:background="@drawable/bg_zero_badge_purple"
                             android:fontFamily="sans-serif-medium"
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:letterSpacing="0.06"
                             android:paddingHorizontal="8dp"
-                            android:text="FEATURED"
-                            android:textColor="#C9CED8"
+                            android:text="MAX FPS"
+                            android:textColor="@color/zero_accent_light"
                             android:textSize="7.5sp"
                             tools:ignore="HardcodedText,SmallSp" />
                     </LinearLayout>
@@ -265,32 +244,32 @@
                         android:fontFamily="sans-serif"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:text="Optimised atomic builds + custom mod builder"
-                        android:textColor="#8A909C"
-                        android:textSize="10sp"
+                        android:text="Fabric loader + Sodium / Lithium optimization ready"
+                        android:textColor="@color/zero_text_secondary"
+                        android:textSize="10.5sp"
                         tools:ignore="HardcodedText" />
                 </LinearLayout>
 
                 <TextView
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/csc_chev_pill"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/bg_zero_badge_purple"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="›"
-                    android:textColor="#D2D6DE"
-                    android:textSize="18sp"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="17sp"
                     tools:ignore="HardcodedText" />
             </LinearLayout>
         </FrameLayout>
 
-        <!-- ── Option 3 — Modpack ── -->
+        <!-- Option 3: Modpack -->
         <LinearLayout
             android:id="@+id/creation_opt_modpack"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/csc_optrow"
+            android:background="@drawable/bg_zero_ripple_card"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
@@ -301,7 +280,7 @@
             <FrameLayout
                 android:layout_width="44dp"
                 android:layout_height="44dp"
-                android:background="@drawable/csc_medallion">
+                android:background="@drawable/pe_zero_icon_well">
 
                 <ImageView
                     android:id="@+id/creation_icon_modpack"
@@ -325,7 +304,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:text="Modpack"
-                    android:textColor="#F4F6F9"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="13.5sp"
                     tools:ignore="HardcodedText" />
 
@@ -338,35 +317,35 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="CurseForge · Modrinth · import a .zip / .mrpack"
-                    android:textColor="#8A909C"
-                    android:textSize="10sp"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="10.5sp"
                     tools:ignore="HardcodedText" />
             </LinearLayout>
 
             <TextView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/csc_chev_pill"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_zero_pill_1px"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="›"
-                android:textColor="#D2D6DE"
-                android:textSize="18sp"
+                android:textColor="@color/zero_text_secondary"
+                android:textSize="17sp"
                 tools:ignore="HardcodedText" />
         </LinearLayout>
 
-        <!-- ── footer hint ── -->
+        <!-- Footer hint -->
         <TextView
             android:id="@+id/creation_footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:fontFamily="sans-serif"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:text="You can pick the loader and game version on the next screen"
-            android:textColor="#5C6068"
-            android:textSize="9sp"
+            android:text="Pick your loader, mods, and performance profile on the next screen"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="9.5sp"
             tools:ignore="HardcodedText,SmallSp" />
     </LinearLayout>
 </ScrollView>

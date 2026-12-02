@@ -33,7 +33,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     private SharedPreferences.Editor mEditor;
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private Switch mGyroSwitch, mGyroXSwitch, mGyroYSwitch, mGestureSwitch, mMouseGrabSwitch;
-    private Switch mOsdMemSwitch; // CS On-Screen Display (user req)
+    private Switch mOsdMemSwitch, mOsdThermalSwitch, mOsdKeystrokesSwitch;
     private CustomSeekbar mGyroSensitivityBar, mMouseSpeedBar, mGestureDelayBar, mResolutionBar;
     private TextView mGyroSensitivityText, mGyroSensitivityDisplayText, mMouseSpeedText, mGestureDelayText, mGestureDelayDisplayText, mResolutionText;
 
@@ -88,6 +88,26 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
             mOsdMemSwitch.setChecked(LauncherPreferences.DEFAULT_PREF.getBoolean("showMemoryChip", false));
             mOsdMemSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 SharedSettings.putBoolean(ctx(), "showMemoryChip", isChecked);
+                if (buttonView.getContext() instanceof net.kdt.pojavlaunch.MainActivity)
+                    ((net.kdt.pojavlaunch.MainActivity) buttonView.getContext()).refreshDiagnosticHudTicker();
+                showSaveFeedback(buttonView.getContext());
+            });
+        }
+        mOsdThermalSwitch = mDialogContent.findViewById(R.id.osd_show_thermal);
+        if (mOsdThermalSwitch != null) {
+            mOsdThermalSwitch.setChecked(LauncherPreferences.DEFAULT_PREF.getBoolean("hud_thermal_enabled", false));
+            mOsdThermalSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                SharedSettings.putBoolean(ctx(), "hud_thermal_enabled", isChecked);
+                if (buttonView.getContext() instanceof net.kdt.pojavlaunch.MainActivity)
+                    ((net.kdt.pojavlaunch.MainActivity) buttonView.getContext()).refreshDiagnosticHudTicker();
+                showSaveFeedback(buttonView.getContext());
+            });
+        }
+        mOsdKeystrokesSwitch = mDialogContent.findViewById(R.id.osd_show_keystrokes);
+        if (mOsdKeystrokesSwitch != null) {
+            mOsdKeystrokesSwitch.setChecked(LauncherPreferences.DEFAULT_PREF.getBoolean("hud_keystrokes_enabled", false));
+            mOsdKeystrokesSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                SharedSettings.putBoolean(ctx(), "hud_keystrokes_enabled", isChecked);
                 if (buttonView.getContext() instanceof net.kdt.pojavlaunch.MainActivity)
                     ((net.kdt.pojavlaunch.MainActivity) buttonView.getContext()).refreshDiagnosticHudTicker();
                 showSaveFeedback(buttonView.getContext());

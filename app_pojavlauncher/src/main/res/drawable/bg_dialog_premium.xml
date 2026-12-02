@@ -9,5 +9,5 @@
         android:centerColor="#15151B"
         android:endColor="#121217" />
     <corners android:radius="20dp" />
-    <stroke android:width="0.75dp" android:color="#2D2D35" />
+    <stroke android:width="0.75dp" android:color="#27272A" />
 </shape>

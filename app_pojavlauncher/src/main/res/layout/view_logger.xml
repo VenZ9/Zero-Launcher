@@ -119,7 +119,7 @@
                 <View
                     android:layout_width="3dp"
                     android:layout_height="24dp"
-                    android:background="@drawable/csc_accent_bar" />
+                    android:background="@drawable/bg_zero_accent_bar" />
 
                 <TextView
                     android:id="@+id/log_title"

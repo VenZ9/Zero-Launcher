@@ -132,7 +132,10 @@ public final class ThermalGovernor {
         sLevel = level;
         if (!Float.isNaN(headroom)) sHeadroom = headroom;
 
-        boolean shouldShed = policyAllowsShed() && level.atLeast(Level.MODERATE);
+        PerformancePolicy policy = PerformancePolicy.current();
+        String guardMode = policy != null && policy.thermalGuardMode != null ? policy.thermalGuardMode : "auto";
+        Level threshold = "aggressive".equals(guardMode) ? Level.MILD : Level.MODERATE;
+        boolean shouldShed = policyAllowsShed() && !"off".equals(guardMode) && level.atLeast(threshold);
         if (shouldShed) {
             sCoolSince = 0L;
             if (!sShed) {

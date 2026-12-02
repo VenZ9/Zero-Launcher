@@ -577,7 +577,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Miscellaneous":
                 return "Verification, capes, and extra compatibility switches that support special cases.";
             case "Sponsors":
-                return "Official partners who keep CS LAUNCHER PLUS fast, free, and professionally backed.";
+                return "Official partners who keep Zero Launcher fast, free, and professionally backed.";
             case "Performance":
                 return "Live FPS, memory telemetry and low-pause runtime tuning for steadier gameplay.";
             default:
@@ -690,7 +690,7 @@ public class LauncherPreferenceFragment extends Fragment {
                 items.add(new SettingItem("perf_presets_general", SettingItem.TYPE_PRESET_PANEL,
                         "Quick Device Optimizer", "1-Click auto-tuning for your device", null));
                 items.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
-                        "Check for updates", "See if a newer CS Launcher Plus is available", null)
+                        "Check for updates", "See if a newer Zero Launcher is available", null)
                         .setAction(() -> net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity())));
                 items.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                         "Animations", "Turn launcher animations on or off", "full")
@@ -803,6 +803,10 @@ public class LauncherPreferenceFragment extends Fragment {
                 items.add(new SettingItem("touchControllerVibrateLength", SettingItem.TYPE_SLIDER,
                         "Touch vibration length", "Haptic duration on touch presses", 100)
                         .setSliderConfig(0, 500, 10, " ms"));
+                items.add(new SettingItem("hud_keystrokes_enabled", SettingItem.TYPE_SWITCH,
+                        "Keystrokes Overlay HUD", "Show live reactive WASD / LMB / RMB / Space HUD overlay in-game", false));
+                items.add(new SettingItem("hud_thermal_enabled", SettingItem.TYPE_SWITCH,
+                        "Thermal & Battery Telemetry Pill", "Display live device heat & battery chip in-game", false));
                 break;
             default:
                 return;
@@ -877,7 +881,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     launcherItems.add(new SettingItem("perf_presets_launcher", SettingItem.TYPE_PRESET_PANEL, "Performance Presets", "", null));
                     launcherItems.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
                             "Check for Update",
-                            "Check online for the latest CS LAUNCHER PLUS release",
+                            "Check online for the latest Zero Launcher release",
                             null).setAction(() -> {
                         net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
                     }));
@@ -934,6 +938,18 @@ public class LauncherPreferenceFragment extends Fragment {
                     graphicsItems.add(new SettingItem("alternate_surface", SettingItem.TYPE_SWITCH, getString(R.string.mcl_setting_title_use_surface_view), getString(R.string.mcl_setting_subtitle_use_surface_view), true));
                     graphicsItems.add(new SettingItem("force_vsync", SettingItem.TYPE_SWITCH, getString(R.string.preference_force_vsync_title), getString(R.string.preference_force_vsync_description), false));
                     graphicsItems.add(new SettingItem("vsync_in_zink", SettingItem.TYPE_SWITCH, getString(R.string.preference_vsync_in_zink_title), getString(R.string.preference_vsync_in_zink_description), true));
+                    graphicsItems.add(new SettingItem("perfMesaGlthread", SettingItem.TYPE_SWITCH,
+                            "Mesa Threaded Dispatch (glthread)",
+                            "Offload OpenGL command encoding onto a dedicated driver thread (Mesa/Zink)", false));
+                    graphicsItems.add(new SettingItem("perfMesaNoError", SettingItem.TYPE_SWITCH,
+                            "Skip GL Error Checks (MESA_NO_ERROR)",
+                            "Reduce driver validation CPU overhead on Mesa/Turnip/Zink", false));
+                    graphicsItems.add(new SettingItem("perfShaderCacheMb", SettingItem.TYPE_DROPDOWN,
+                            "Mesa Shader Cache Limit",
+                            "Control compiled shader cache disk budget for Zink/Gallium", "auto")
+                            .setDropdownOptions(
+                                    new String[]{"Auto (Per-Device)", "Off", "64 MB", "128 MB", "256 MB", "512 MB"},
+                                    new String[]{"auto", "off", "64M", "128M", "256M", "512M"}));
                     categories.add(new SettingCategory("Graphics", graphicsItems));
                     break;
 
@@ -980,6 +996,29 @@ public class LauncherPreferenceFragment extends Fragment {
 
                     javaItems.add(new SettingItem("disable_autojre_select", SettingItem.TYPE_SWITCH, "Disable automatic JRE selection", "Stops automatic selection of which runtime to use", false));
                     javaItems.add(new SettingItem("java_sandbox", SettingItem.TYPE_SWITCH, getString(R.string.mcl_setting_java_sandbox), getString(R.string.mcl_setting_java_sandbox_subtitle), true));
+                    javaItems.add(new SettingItem("perfGcStrategy", SettingItem.TYPE_DROPDOWN,
+                            "Garbage Collector Strategy",
+                            "Select JVM collector: G1 Low-Pause prevents chunk hitches; Generational ZGC yields sub-ms pauses on Java 21+",
+                            "auto")
+                            .setDropdownOptions(
+                                    new String[]{"Auto (Policy Decided)", "G1 Low-Pause (Recommended Modded)", "G1 High-Throughput", "Generational ZGC (Java 17/21+)", "Parallel GC (Legacy 1.8)"},
+                                    new String[]{"auto", "g1_low_pause", "g1_throughput", "zgc_gen", "parallel"}));
+                    javaItems.add(new SettingItem("perfGcPauseMs", SettingItem.TYPE_SLIDER,
+                            "GC Max Pause Target",
+                            "Target upper pause window in milliseconds for G1 / Parallel collectors", 50)
+                            .setSliderConfig(20, 150, 5, " ms"));
+                    javaItems.add(new SettingItem("perfAlwaysPreTouch", SettingItem.TYPE_SWITCH,
+                            "Pre-Touch Heap Memory (AlwaysPreTouch)",
+                            "Commit allocated heap pages at startup to prevent mid-game paging stutters (uses full -Xmx immediately)", false));
+                    javaItems.add(new SettingItem("perfStringDedup", SettingItem.TYPE_SWITCH,
+                            "G1 String Deduplication",
+                            "Shrink RAM footprint in heavy modpacks by deduplicating identical Java strings", false));
+                    javaItems.add(new SettingItem("perfCodeCacheMb", SettingItem.TYPE_DROPDOWN,
+                            "JIT Code Cache Budget",
+                            "Set ReservedCodeCacheSize for JIT-compiled modded methods", "0")
+                            .setDropdownOptions(
+                                    new String[]{"Auto", "128 MB", "192 MB", "256 MB"},
+                                    new String[]{"0", "128", "192", "256"}));
                     categories.add(new SettingCategory("Memory & Java", javaItems));
                     break;
 
@@ -1021,7 +1060,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     List<SettingItem> advItems = new ArrayList<>();
                     advItems.add(new SettingItem("check_for_update_adv_btn", SettingItem.TYPE_ACTION,
                             "Check for Update",
-                            "Check online for the latest CS LAUNCHER PLUS release",
+                            "Check online for the latest Zero Launcher release",
                             null).setAction(() -> {
                         net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
                     }));
@@ -1060,26 +1099,38 @@ public class LauncherPreferenceFragment extends Fragment {
 
                 case "Performance":
                     List<SettingItem> perfItems = new ArrayList<>();
-                    // One control decides everything the engine does. The cards underneath print the
-                    // policy exactly as it resolves on THIS phone, so the promise and the behaviour are
-                    // produced by the same code and cannot drift apart.
+                    perfItems.add(new SettingItem("zero_turbo_quick", SettingItem.TYPE_CUSTOM_FASTCLIENT,
+                            "Zero Turbo Engine", "", null));
                     perfItems.add(new SettingItem(PerformanceMode.PREF_KEY, SettingItem.TYPE_DROPDOWN,
                             "Performance Mode", perfModeSummary(mDraftPrefs), PerformanceMode.NORMAL.key)
                             .setDropdownOptions(PERF_MODE_LABELS, PERF_MODE_VALUES));
+                    perfItems.add(new SettingItem("perfTargetHz", SettingItem.TYPE_DROPDOWN,
+                            "ADPF Frame Budget Target",
+                            "Hint Android's performance governor (Android 12+) toward your target refresh cadence",
+                            "0")
+                            .setDropdownOptions(
+                                    new String[]{"Auto (Highest Display Mode)", "60 Hz", "90 Hz", "120 Hz", "144 Hz"},
+                                    new String[]{"0", "60", "90", "120", "144"}));
+                    perfItems.add(new SettingItem("perfThermalGuard", SettingItem.TYPE_DROPDOWN,
+                            "Thermal Protection Guard",
+                            "Choose when thread boost steps back under device heat",
+                            "auto")
+                            .setDropdownOptions(
+                                    new String[]{"Balanced (Step back on Moderate)", "Aggressive (Protect Battery & Cool)", "Off (Active Cooling Only)"},
+                                    new String[]{"auto", "aggressive", "off"}));
+                    perfItems.add(new SettingItem("hud_keystrokes_enabled", SettingItem.TYPE_SWITCH,
+                            "In-Game Keystrokes Overlay",
+                            "Render live WASD / Clicks / Space HUD overlay while playing", false));
+                    perfItems.add(new SettingItem("hud_thermal_enabled", SettingItem.TYPE_SWITCH,
+                            "In-Game Thermal & Battery Chip",
+                            "Show real-time device thermal state & battery level overlay in-game", false));
                     perfItems.add(new SettingItem("perfPolicyInfo", SettingItem.TYPE_INFO,
-                            "What this means on this phone", perfPolicySummary(), null));
+                            "Active Launch Policy & Hardware Telemetry", perfPolicySummary(), null));
                     perfItems.add(new SettingItem("perfRendererAdvice", SettingItem.TYPE_INFO,
-                            "Renderer on this device", perfRendererAdvice(), null));
-                    // Phase 9: "Show FPS" / "Transparent FPS" left this page. The
-                    // frame counter is a canvas control now (Custom Controls →
-                    // ADD → FPS Counter) with its own look settings — transparent
-                    // background, text size, unit — inside the control editor.
-                    perfItems.add(new SettingItem("fpsCounterInfo", SettingItem.TYPE_INFO,
-                            "FPS counter",
-                            "Lives in Custom Controls now: add the FPS element from the control editor and style it there (transparent, size, unit).", null));
+                            "Renderer Benchmark Advisor", perfRendererAdvice(), null));
                     perfItems.add(new SettingItem("perf_presets", SettingItem.TYPE_PRESET_PANEL,
-                            "Performance Presets",
-                            "Sets the mode and the RAM band for a device class. Never touches resolution, shaders, FSR or frame pacing.",
+                            "1-Click Device Optimizer",
+                            "Calibrates RAM allocation, mode, and scaling cleanly for your RAM tier.",
                             null));
                     categories.add(new SettingCategory("Performance", perfItems));
                     break;
@@ -1098,10 +1149,10 @@ public class LauncherPreferenceFragment extends Fragment {
                     }
                     sponsorItems.add(new SettingItem("infrawire_partner_info", SettingItem.TYPE_INFO,
                             "Infrawire — Official Hosting Partner",
-                            "High-Performance VPS & Cloud Hosting • Official Cloud Hosting Partner of CS LAUNCHER PLUS", null));
+                            "High-Performance VPS & Cloud Hosting • Official Cloud Hosting Partner of Zero Launcher", null));
                     sponsorItems.add(new SettingItem("infrawire_about_info", SettingItem.TYPE_INFO,
                             "Official Sponsor",
-                            "Infrawire powers CS LAUNCHER PLUS with latest-generation VPS & cloud infrastructure — NVMe SSD storage, DDR4 memory, a 10 Gbps independent global network, multi-layer Anti-DDoS protection, hourly billing from €0.007/hour and 24/7 expert support.", null));
+                            "Infrawire powers Zero Launcher with latest-generation VPS & cloud infrastructure — NVMe SSD storage, DDR4 memory, a 10 Gbps independent global network, multi-layer Anti-DDoS protection, hourly billing from €0.007/hour and 24/7 expert support.", null));
                     sponsorItems.add(new SettingItem("infrawire_view_partner_page", SettingItem.TYPE_ACTION,
                             "View Partner Page", "Plans, benefits, and promotions — inside the launcher", null)
                             .setAction(() -> Tools.swapFragment(requireActivity(),
@@ -1936,7 +1987,7 @@ public class LauncherPreferenceFragment extends Fragment {
                         }
                     });
 
-                    // O9 (CS Launcher interaction): tapping the value chip (e.g.
+                    // O9 (Zero Launcher interaction): tapping the value chip (e.g.
                     // "4096 MB") opens a dialog to type an exact number, clamped
                     // to the slider's min/max — no more dragging through steps.
                     tvVal.setClickable(true);

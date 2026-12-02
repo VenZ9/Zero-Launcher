@@ -36,7 +36,11 @@ public final class PerformancePolicy {
         /** G1 with a bounded pause target — the stutter-sensitive, modded case. */
         G1_LOW_PAUSE,
         /** G1 tuned for throughput rather than pause time (Maximum, big heap). */
-        G1_THROUGHPUT
+        G1_THROUGHPUT,
+        /** Generational ZGC (Java 21+) or ZGC (Java 17+) for sub-millisecond pauses. */
+        ZGC_GEN,
+        /** ParallelGC for maximum chunk generation & throughput on legacy versions. */
+        PARALLEL
     }
 
     /** How much work the launcher UI does while a game session is on screen. */
@@ -68,9 +72,14 @@ public final class PerformancePolicy {
 
     // ── JVM ──
     public final GcPlan gcPlan;
+    public final int gcPauseMs;
     public final int heapBiasPercent;
     public final int maxHeapMb;
+    public final int codeCacheMb;
+    public final boolean alwaysPreTouch;
+    public final boolean stringDedup;
     public final boolean experimentalJvmFlags;
+    public final int javaMajorHint;
 
     // ── driver / GL ──
     public final Map<String, String> rendererEnv;
@@ -78,7 +87,9 @@ public final class PerformancePolicy {
     // ── launcher UI ──
     public final QuietLevel quietLevel;
 
-    // ── thermal ──
+    // ── thermal & target refresh ──
+    public final int targetRefreshHz;
+    public final String thermalGuardMode;
     public final boolean thermalShedAllowed;
     public final boolean thermalPolling;
 
@@ -98,11 +109,18 @@ public final class PerformancePolicy {
         playerVsync = b.playerVsync;
         vsyncOwner = b.vsyncOwner;
         gcPlan = b.gcPlan;
+        gcPauseMs = b.gcPauseMs;
         heapBiasPercent = b.heapBiasPercent;
         maxHeapMb = b.maxHeapMb;
+        codeCacheMb = b.codeCacheMb;
+        alwaysPreTouch = b.alwaysPreTouch;
+        stringDedup = b.stringDedup;
         experimentalJvmFlags = b.experimentalJvmFlags;
+        javaMajorHint = b.javaMajorHint;
         rendererEnv = Collections.unmodifiableMap(new LinkedHashMap<>(b.rendererEnv));
         quietLevel = b.quietLevel;
+        targetRefreshHz = b.targetRefreshHz;
+        thermalGuardMode = b.thermalGuardMode;
         thermalShedAllowed = b.thermalShedAllowed;
         thermalPolling = b.thermalPolling;
         unavailable = Collections.unmodifiableList(new ArrayList<>(b.unavailable));
@@ -166,30 +184,67 @@ public final class PerformancePolicy {
         b.heapBiasPercent = bias;
         b.maxHeapMb = Math.max(256, Math.min(Math.min(wanted, ceiling), avail));
         if (device.partial) b.unavailable.add("Device profile still building — JVM sizing stays conservative");
-        b.gcPlan = pickGcPlan(mode, device, game, b.experimentalJvmFlags);
+
+        b.javaMajorHint = parseJavaMajor(game == null ? null : game.runtimeName);
+        b.gcPauseMs = prefs != null ? Math.max(20, Math.min(200, prefs.getInt("perfGcPauseMs", 50))) : 50;
+        b.alwaysPreTouch = prefs != null && prefs.getBoolean("perfAlwaysPreTouch", false);
+        b.stringDedup = prefs != null && prefs.getBoolean("perfStringDedup", false);
+        b.codeCacheMb = parsePrefInt(prefs, "perfCodeCacheMb", 0);
+        String gcChoice = prefs != null ? prefs.getString("perfGcStrategy", "auto") : "auto";
+        b.gcPlan = pickGcPlan(mode, device, game, b.experimentalJvmFlags, gcChoice, b.javaMajorHint, b.unavailable);
 
         // ── launcher UI
         b.quietLevel = mode == PerformanceMode.NORMAL ? QuietLevel.OFF
                 : (mode == PerformanceMode.MAXIMUM ? QuietLevel.MINIMAL : QuietLevel.REDUCED);
 
-        // ── thermal
-        b.thermalPolling = mode.requestsBoost();
-        // Both boost profiles back off when the device reports heat; Normal asks for nothing, so it
-        // has nothing to shed and does not even sample.
-        b.thermalShedAllowed = mode.requestsBoost();
+        // ── thermal & target Hz
+        b.targetRefreshHz = parsePrefInt(prefs, "perfTargetHz", 0);
+        b.thermalGuardMode = prefs != null ? prefs.getString("perfThermalGuard", "auto") : "auto";
+        boolean guardOff = "off".equals(b.thermalGuardMode);
+        b.thermalPolling = mode.requestsBoost() || !guardOff;
+        b.thermalShedAllowed = mode.requestsBoost() && !guardOff;
 
         // ── renderer env, capability-gated
-        b.rendererEnv.putAll(RendererPolicy.envFor(mode, device, game, b.experimentalJvmFlags, b.unavailable));
+        boolean userGlthread = prefs != null && prefs.getBoolean("perfMesaGlthread", false);
+        boolean userNoError = prefs != null && prefs.getBoolean("perfMesaNoError", false);
+        String userShaderCache = prefs != null ? prefs.getString("perfShaderCacheMb", "auto") : "auto";
+        b.rendererEnv.putAll(RendererPolicy.envFor(mode, device, game, b.experimentalJvmFlags,
+                userGlthread, userNoError, userShaderCache, b.unavailable));
         return b;
     }
 
+    private static int parsePrefInt(SharedPreferences prefs, String key, int def) {
+        if (prefs == null) return def;
+        try {
+            return Integer.parseInt(prefs.getString(key, String.valueOf(def)));
+        } catch (Throwable ignored) {
+            return def;
+        }
+    }
+
+    private static int parseJavaMajor(String runtimeName) {
+        if (runtimeName == null) return 17;
+        String lower = runtimeName.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("21")) return 21;
+        if (lower.contains("22")) return 22;
+        if (lower.contains("17")) return 17;
+        if (lower.contains("8") || lower.contains("1.8")) return 8;
+        return 17;
+    }
+
     private static GcPlan pickGcPlan(PerformanceMode mode, DeviceCapability device, McContext game,
-                                     boolean experimental) {
+                                     boolean experimental, String gcChoice, int javaMajor, List<String> unavailable) {
+        if ("zgc_gen".equals(gcChoice)) {
+            if (javaMajor >= 17) return GcPlan.ZGC_GEN;
+            if (unavailable != null) unavailable.add("ZGC needs Java 17+ — fell back to low-pause G1");
+            return GcPlan.G1_LOW_PAUSE;
+        }
+        if ("g1_low_pause".equals(gcChoice)) return GcPlan.G1_LOW_PAUSE;
+        if ("g1_throughput".equals(gcChoice)) return GcPlan.G1_THROUGHPUT;
+        if ("parallel".equals(gcChoice)) return GcPlan.PARALLEL;
         if (mode == PerformanceMode.NORMAL) return GcPlan.ERGONOMIC;
         boolean heavySession = game.allocationPressureClass() >= 2;
         boolean bigHeap = device.totalRamMb >= 6144 || game.isModern() && heavySession;
-        // Throughput tuning is a Maximum-Performance decision only: it trades pause time for total
-        // work, which is the wrong shape for a profile whose promise is smoothness.
         if (mode == PerformanceMode.MAXIMUM && bigHeap && (experimental || heavySession)) return GcPlan.G1_THROUGHPUT;
         return GcPlan.G1_LOW_PAUSE;
     }
@@ -208,11 +263,17 @@ public final class PerformancePolicy {
         on.add(playerVsync
                 ? "vsync held by the player (" + vsyncOwner + ")"
                 : "frame rate uncapped (neither the launcher nor Minecraft asked for vsync)");
-        if (gcPlan != GcPlan.ERGONOMIC) on.add(gcPlan == GcPlan.G1_LOW_PAUSE ? "low-pause G1" : "throughput G1");
+        if (gcPlan == GcPlan.ZGC_GEN) on.add(javaMajorHint >= 21 ? "Generational ZGC" : "ZGC");
+        else if (gcPlan == GcPlan.PARALLEL) on.add("ParallelGC");
+        else if (gcPlan == GcPlan.G1_LOW_PAUSE) on.add("low-pause G1 (" + gcPauseMs + "ms)");
+        else if (gcPlan == GcPlan.G1_THROUGHPUT) on.add("throughput G1");
+        if (alwaysPreTouch) on.add("AlwaysPreTouch");
+        if (stringDedup && (gcPlan == GcPlan.G1_LOW_PAUSE || gcPlan == GcPlan.G1_THROUGHPUT)) on.add("StringDedup");
+        if (targetRefreshHz > 0) on.add("target " + targetRefreshHz + "Hz");
         if (heapBiasPercent > 0) on.add("heap +" + heapBiasPercent + "% (" + maxHeapMb + " MB cap)");
         if (!rendererEnv.isEmpty()) on.add("renderer env: " + rendererEnv.keySet());
         if (quietLevel != QuietLevel.OFF) on.add("launcher UI " + quietLevel.name().toLowerCase(java.util.Locale.ROOT));
-        if (thermalShedAllowed) on.add("thermal shed on severe throttling");
+        if (thermalShedAllowed) on.add("thermal guard: " + thermalGuardMode);
         b.append(on.isEmpty() ? "Nothing requested — the platform decides" : join(on, " · "));
         if (!unavailable.isEmpty()) b.append("\nNot available here: ").append(join(unavailable, ", "));
         return b.toString();
@@ -259,10 +320,17 @@ public final class PerformancePolicy {
         private boolean playerVsync;
         private String vsyncOwner = "none";
         private GcPlan gcPlan = GcPlan.ERGONOMIC;
+        private int gcPauseMs = 50;
         private int heapBiasPercent;
         private int maxHeapMb;
+        private int codeCacheMb;
+        private boolean alwaysPreTouch;
+        private boolean stringDedup;
         private boolean experimentalJvmFlags;
+        private int javaMajorHint = 17;
         private QuietLevel quietLevel = QuietLevel.OFF;
+        private int targetRefreshHz;
+        private String thermalGuardMode = "auto";
         private boolean thermalShedAllowed;
         private boolean thermalPolling;
 

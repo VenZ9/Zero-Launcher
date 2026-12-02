@@ -169,6 +169,11 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             uri -> handleImport(uri, "shaderpacks")
     );
 
+    private final ActivityResultLauncher<String> mExportBackupLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/zip"),
+            uri -> exportInstanceBackup(uri)
+    );
+
     /** GIF-aware background picker: GIFs stay animated, everything else is cropped. */
     private final ActivityResultLauncher<String[]> mBackgroundImagePicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
@@ -640,6 +645,155 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         });
         net.kdt.pojavlaunch.UiMotion.pressFeedback(viewLog, shareLog);
         refreshProfileLogSummary();
+
+        View cloneBtn = root.findViewById(R.id.vprof_btn_clone_profile);
+        View exportBtn = root.findViewById(R.id.vprof_btn_export_backup);
+        View jvmPresetBtn = root.findViewById(R.id.vprof_btn_jvm_presets);
+        View cleanBtn = root.findViewById(R.id.vprof_btn_clean_instance);
+        if (cloneBtn != null) cloneBtn.setOnClickListener(v -> cloneCurrentInstance());
+        if (exportBtn != null) exportBtn.setOnClickListener(v -> {
+            String safeName = (mTempProfile != null && mTempProfile.name != null ? mTempProfile.name : "instance")
+                    .replaceAll("[^a-zA-Z0-9._-]", "_");
+            mExportBackupLauncher.launch(safeName + "-backup.zip");
+        });
+        if (jvmPresetBtn != null) jvmPresetBtn.setOnClickListener(v -> showJvmPresetsDialog());
+        if (cleanBtn != null) cleanBtn.setOnClickListener(v -> cleanInstanceCaches());
+        net.kdt.pojavlaunch.UiMotion.pressFeedback(cloneBtn, exportBtn, jvmPresetBtn, cleanBtn);
+    }
+
+    private void cloneCurrentInstance() {
+        if (mTempProfile == null) return;
+        save();
+        mBgExecutor.execute(() -> {
+            try {
+                LauncherProfiles.load();
+                MinecraftProfile copy = Tools.GLOBAL_GSON.fromJson(
+                        Tools.GLOBAL_GSON.toJson(mTempProfile), MinecraftProfile.class);
+                String baseName = (mTempProfile.name == null || mTempProfile.name.trim().isEmpty())
+                        ? "Instance" : mTempProfile.name.trim();
+                copy.name = baseName + " (Copy)";
+                String newKey = java.util.UUID.randomUUID().toString();
+                LauncherProfiles.mainProfileJson.profiles.put(newKey, copy);
+                LauncherProfiles.write();
+                mMainHandler.post(() -> {
+                    if (!isAdded()) return;
+                    Toast.makeText(requireContext(), "Cloned instance: " + copy.name, Toast.LENGTH_SHORT).show();
+                });
+            } catch (Throwable t) {
+                mMainHandler.post(() -> {
+                    if (isAdded()) Toast.makeText(requireContext(), "Clone failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
+    }
+
+    private void showJvmPresetsDialog() {
+        final String[] labels = {
+                "Zero Balanced (Clean Default)",
+                "Aikar's Modded Flags (G1GC)",
+                "Generational ZGC (Java 21+ Low Latency)",
+                "Clear Custom Flags"
+        };
+        final String[] args = {
+                "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M",
+                "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1RSetUpdatingPauseTimePercent=5",
+                "-XX:+UseZGC -XX:+ZGenerational",
+                ""
+        };
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("JVM Flag Presets")
+                .setItems(labels, (d, which) -> {
+                    if (mDefaultJvmArgument != null) {
+                        mDefaultJvmArgument.setText(args[which]);
+                    }
+                    if (mTempProfile != null) {
+                        mTempProfile.javaArgs = args[which];
+                    }
+                    Toast.makeText(requireContext(), "Applied: " + labels[which], Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void cleanInstanceCaches() {
+        if (mTempProfile == null) return;
+        File gameDir = Tools.getGameDirPath(mTempProfile);
+        mBgExecutor.execute(() -> {
+            long freed = 0L;
+            String[] dirs = {"logs", "crash-reports", ".shader_cache", "cache"};
+            for (String d : dirs) {
+                freed += deleteDirContents(new File(gameDir, d));
+            }
+            final long mbOrKb = freed;
+            mMainHandler.post(() -> {
+                if (!isAdded()) return;
+                String readable = mbOrKb >= 1048576L
+                        ? String.format(java.util.Locale.US, "%.2f MB", mbOrKb / 1048576f)
+                        : (mbOrKb / 1024L) + " KB";
+                Toast.makeText(requireContext(), "Cleaned logs & cache (" + readable + " freed)", Toast.LENGTH_SHORT).show();
+                refreshProfileLogSummary();
+            });
+        });
+    }
+
+    private static long deleteDirContents(File dir) {
+        if (dir == null || !dir.exists()) return 0L;
+        long bytes = 0L;
+        File[] children = dir.listFiles();
+        if (children == null) return 0L;
+        for (File f : children) {
+            if (f.isDirectory()) {
+                bytes += deleteDirContents(f);
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            } else {
+                long len = f.length();
+                if (f.delete()) bytes += len;
+            }
+        }
+        return bytes;
+    }
+
+    private void exportInstanceBackup(@Nullable Uri destUri) {
+        if (destUri == null || mTempProfile == null) return;
+        File gameDir = Tools.getGameDirPath(mTempProfile);
+        Toast.makeText(requireContext(), "Exporting backup...", Toast.LENGTH_SHORT).show();
+        mBgExecutor.execute(() -> {
+            Context ctx = getContext();
+            if (ctx == null) return;
+            try (java.io.OutputStream raw = ctx.getContentResolver().openOutputStream(destUri);
+                 java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(raw)) {
+                String[] include = {"mods", "config", "resourcepacks", "shaderpacks", "options.txt", "servers.dat"};
+                byte[] buf = new byte[8192];
+                for (String name : include) {
+                    File target = new File(gameDir, name);
+                    if (target.exists()) zipRecursive(target, name, zos, buf);
+                }
+                mMainHandler.post(() -> {
+                    if (isAdded()) Toast.makeText(requireContext(), "Backup exported successfully!", Toast.LENGTH_SHORT).show();
+                });
+            } catch (Throwable t) {
+                mMainHandler.post(() -> {
+                    if (isAdded()) Toast.makeText(requireContext(), "Backup failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
+    }
+
+    private static void zipRecursive(File file, String entryName, java.util.zip.ZipOutputStream zos, byte[] buf) throws IOException {
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children == null) return;
+            for (File child : children) {
+                zipRecursive(child, entryName + "/" + child.getName(), zos, buf);
+            }
+            return;
+        }
+        zos.putNextEntry(new java.util.zip.ZipEntry(entryName));
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(file)) {
+            int n;
+            while ((n = fis.read(buf)) > 0) zos.write(buf, 0, n);
+        }
+        zos.closeEntry();
     }
 
     private void openProfileLog() {

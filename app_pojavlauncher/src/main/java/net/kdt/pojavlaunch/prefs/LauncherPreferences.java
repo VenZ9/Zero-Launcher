@@ -92,6 +92,20 @@ public class LauncherPreferences {
     public static float PREF_CUSTOM_CURSOR_SCALE = 100f; // stored as percentage (25 to 300)
     public static float PREF_CUSTOM_CURSOR_OPACITY = 1f; // stored as float (0.0 to 1.0)
 
+    // Zero Performance Engine & HUD controls
+    public static String PREF_GC_STRATEGY = "auto";
+    public static int PREF_GC_PAUSE_MS = 50;
+    public static boolean PREF_ALWAYS_PRETOUCH = false;
+    public static boolean PREF_STRING_DEDUP = false;
+    public static int PREF_CODE_CACHE_MB = 0;
+    public static boolean PREF_MESA_GLTHREAD = false;
+    public static boolean PREF_MESA_NO_ERROR = false;
+    public static String PREF_SHADER_CACHE_MB = "auto";
+    public static int PREF_TARGET_REFRESH_HZ = 0;
+    public static String PREF_THERMAL_GUARD = "auto";
+    public static boolean PREF_SHOW_KEYSTROKES = false;
+    public static boolean PREF_SHOW_THERMAL_HUD = false;
+
     public static void loadPreferences(Context ctx) {
         //Required for CTRLDEF_FILE and MultiRT
         Tools.initStorageConstants(ctx);
@@ -192,6 +206,27 @@ public class LauncherPreferences {
         PREF_CUSTOM_CURSOR_GLOW_COLOR = DEFAULT_PREF.getInt("custom_cursor_glow_color", Color.parseColor("#A6FF3D"));
         PREF_CUSTOM_CURSOR_SCALE = DEFAULT_PREF.getFloat("custom_cursor_scale", 100f);
         PREF_CUSTOM_CURSOR_OPACITY = DEFAULT_PREF.getInt("custom_cursor_opacity", 100) / 100f;
+
+        PREF_GC_STRATEGY = DEFAULT_PREF.getString("perfGcStrategy", "auto");
+        PREF_GC_PAUSE_MS = DEFAULT_PREF.getInt("perfGcPauseMs", 50);
+        PREF_ALWAYS_PRETOUCH = DEFAULT_PREF.getBoolean("perfAlwaysPreTouch", false);
+        PREF_STRING_DEDUP = DEFAULT_PREF.getBoolean("perfStringDedup", false);
+        try {
+            PREF_CODE_CACHE_MB = Integer.parseInt(DEFAULT_PREF.getString("perfCodeCacheMb", "0"));
+        } catch (Throwable ignored) {
+            PREF_CODE_CACHE_MB = 0;
+        }
+        PREF_MESA_GLTHREAD = DEFAULT_PREF.getBoolean("perfMesaGlthread", false);
+        PREF_MESA_NO_ERROR = DEFAULT_PREF.getBoolean("perfMesaNoError", false);
+        PREF_SHADER_CACHE_MB = DEFAULT_PREF.getString("perfShaderCacheMb", "auto");
+        try {
+            PREF_TARGET_REFRESH_HZ = Integer.parseInt(DEFAULT_PREF.getString("perfTargetHz", "0"));
+        } catch (Throwable ignored) {
+            PREF_TARGET_REFRESH_HZ = 0;
+        }
+        PREF_THERMAL_GUARD = DEFAULT_PREF.getString("perfThermalGuard", "auto");
+        PREF_SHOW_KEYSTROKES = DEFAULT_PREF.getBoolean("hud_keystrokes_enabled", false);
+        PREF_SHOW_THERMAL_HUD = DEFAULT_PREF.getBoolean("hud_thermal_enabled", false);
         try {
             writeMGRendererSettings();
         } catch (Throwable ignored) {}

@@ -61,6 +61,13 @@ public final class RendererPolicy {
     public static Map<String, String> envFor(PerformanceMode mode, DeviceCapability device,
                                              McContext game, boolean experimental,
                                              List<String> unavailableOut) {
+        return envFor(mode, device, game, experimental, false, false, "auto", unavailableOut);
+    }
+
+    public static Map<String, String> envFor(PerformanceMode mode, DeviceCapability device,
+                                             McContext game, boolean experimental,
+                                             boolean userGlthread, boolean userNoError,
+                                             String userShaderCache, List<String> unavailableOut) {
         Map<String, String> env = new LinkedHashMap<>();
         String renderer = game == null ? "" : game.rendererId.toLowerCase(Locale.ROOT);
         boolean mesaBacked = renderer.contains("zink") || renderer.contains("gallium");
@@ -90,20 +97,28 @@ public final class RendererPolicy {
                 env.put("POJAV_VSYNC_IN_ZINK", "1");
                 // Not a card lever (nothing was withheld), but it must not be invisible either: it is a
                 // reversal of a stored setting, so it is logged and it shows up in the launch chain.
-                android.util.Log.i("CSPerf", "Zink swap-interval gate reopened for the " + mode.key
+                android.util.Log.i("ZeroPerf", "Zink swap-interval gate reopened for the " + mode.key
                         + " profile (the launcher's VSync-in-Zink switch was off; the switch's own"
                         + " warning still applies — turn it back on if a driver update makes Zink crash)");
             }
         }
 
         if (mode == null || mode == PerformanceMode.NORMAL) {
-            // Balanced profile: no driver retuning beyond the pacing above.
+            // Apply explicit user Mesa toggles even in balanced mode
+            if (mesaBacked) {
+                if (userGlthread) env.put("mesa_glthread", "true");
+                if (userNoError) env.put("MESA_NO_ERROR", "1");
+                if ("off".equals(userShaderCache)) {
+                    env.put("MESA_SHADER_CACHE_DISABLE", "true");
+                } else if (userShaderCache != null && !"auto".equals(userShaderCache)) {
+                    env.put("MESA_SHADER_CACHE_DISABLE", "false");
+                    env.put("MESA_SHADER_CACHE_MAX_SIZE", userShaderCache);
+                }
+            }
             return env;
         }
 
         if (!mesaBacked) {
-            // GL4ES, Angle, MobileGlues and the Vulkan-native paths are not Mesa: writing MESA_* or
-            // TU_* variables there is a no-op at best. Say so instead of pretending a lever was pulled.
             if (unavailableOut != null) {
                 unavailableOut.add("no driver tuning for the selected renderer ("
                         + (renderer.isEmpty() ? "not chosen yet" : renderer) + ")");
@@ -111,24 +126,29 @@ public final class RendererPolicy {
             return env;
         }
 
-        // Shader cache: real win (fewer recompiles while moving), sized to the device instead of the
-        // fixed 512 MB the old engine asked for on phones with 3 GB of RAM.
-        int totalRamMb = device == null ? 0 : device.totalRamMb;
-        String cacheSize = totalRamMb >= 6144 ? "256M" : (totalRamMb >= 3584 ? "128M" : "64M");
-        env.put("MESA_SHADER_CACHE_DISABLE", "false");
-        env.put("MESA_SHADER_CACHE_MAX_SIZE", cacheSize);
+        if ("off".equals(userShaderCache)) {
+            env.put("MESA_SHADER_CACHE_DISABLE", "true");
+        } else {
+            int totalRamMb = device == null ? 0 : device.totalRamMb;
+            String autoSize = totalRamMb >= 6144 ? "256M" : (totalRamMb >= 3584 ? "128M" : "64M");
+            String cacheSize = (userShaderCache != null && !"auto".equals(userShaderCache)) ? userShaderCache : autoSize;
+            env.put("MESA_SHADER_CACHE_DISABLE", "false");
+            env.put("MESA_SHADER_CACHE_MAX_SIZE", cacheSize);
+        }
 
         if (renderer.contains("zink")) {
-            // Deferred descriptor updates: the documented Zink fast path.
             env.put("ZINK_DESCRIPTORS", "lazy");
             if (device != null && device.isAdreno()) env.put("TU_DEBUG", "noconform");
         }
 
-        if (experimental) {
-            // Documented but driver-sensitive: threaded command submission has been implicated in
-            // crashes on some builds, so it stays opt-in until there is a number for it.
+        if (experimental || userGlthread) {
             env.put("mesa_glthread", "true");
+        }
+        if (experimental) {
             env.put("ZINK_DEBUG", "compact");
+        }
+        if (userNoError) {
+            env.put("MESA_NO_ERROR", "1");
         }
 
         return env;

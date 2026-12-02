@@ -5,19 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Turns a resolved {@link PerformancePolicy} into the small set of JVM arguments it earned.
- *
- * <p>Deliberately short. The old engine pushed {@code -XX:SoftRefLRUPolicyMSPerMB=16} (which evicts
- * Minecraft's soft-referenced caches about sixty times sooner than the JVM default of 1000 ms/MB — the
- * comment in that file had it backwards), {@code -XX:+DisableExplicitGC} (which removes the only
- * mechanism the launcher has for returning native memory, risking an OOM the JVM cannot help with) and
- * a launch-time {@code System.gc()}. None of those had a measurement behind them, so none of them are
- * here; {@code ExplicitGCInvokesConcurrent} is the safe form of "don't stop the world for an explicit
- * GC" and is the only behavioural change shipped by default.
- *
- * <p>Everything that is plausible but needs a device number first (code-cache sizing, tiered-compilation
- * caps, G1 region and survivor tuning, {@code AlwaysPreTouch}) sits behind
- * {@code perfExperimentalFlags}, which is off.
+ * Turns a resolved {@link PerformancePolicy} into JVM arguments cleanly and deterministically.
  */
 public final class JvmPolicy {
 
@@ -27,49 +15,76 @@ public final class JvmPolicy {
         if (policy == null) return Collections.emptyList();
         List<String> out = new ArrayList<>();
 
-        // ---- always (safe by construction, documented, and independent of any one SoC) ----
-        // The JVM's perf-data file normally lives in /tmp, which on Android is a slow
-        // tmpfs/fuse-backed write made on every GC and deoptimization.
+        // Prevent tmpfs/fuse writes on every GC event on Android
         out.add("-XX:+PerfDisableSharedMem");
 
         switch (policy.gcPlan) {
-            case G1_LOW_PAUSE:
-                // Only pause-target and worker counts: no region sizes, no survivor ratios.
-                out.add("-XX:+UseG1GC");
-                out.add("-XX:MaxGCPauseMillis=50");
+            case ZGC_GEN:
+                if (policy.javaMajorHint >= 17) {
+                    out.add("-XX:+UseZGC");
+                    if (policy.javaMajorHint >= 21) {
+                        out.add("-XX:+ZGenerational");
+                    }
+                    out.add("-XX:ConcGCThreads=" + concThreads(policy));
+                } else {
+                    addG1LowPause(out, policy);
+                }
+                break;
+            case PARALLEL:
+                out.add("-XX:+UseParallelGC");
                 out.add("-XX:ParallelGCThreads=" + gcThreads(policy, 4));
-                out.add("-XX:ConcGCThreads=" + concThreads(policy));
-                out.add("-XX:+ExplicitGCInvokesConcurrent");
+                out.add("-XX:MaxGCPauseMillis=" + Math.max(20, Math.min(200, policy.gcPauseMs)));
+                break;
+            case G1_LOW_PAUSE:
+                addG1LowPause(out, policy);
                 break;
             case G1_THROUGHPUT:
                 out.add("-XX:+UseG1GC");
-                out.add("-XX:MaxGCPauseMillis=120");
+                out.add("-XX:MaxGCPauseMillis=" + Math.max(80, Math.min(200, Math.max(policy.gcPauseMs, 100))));
                 out.add("-XX:ParallelGCThreads=" + gcThreads(policy, 4));
                 out.add("-XX:ConcGCThreads=" + concThreads(policy));
                 out.add("-XX:+ExplicitGCInvokesConcurrent");
                 out.add("-XX:+ParallelRefProcEnabled");
+                if (policy.stringDedup) out.add("-XX:+UseStringDeduplication");
                 break;
             case ERGONOMIC:
             default:
                 break;
         }
 
-        // ---- experimental: needs the benchmark before it is allowed to be a default ----
-        if (policy.experimentalJvmFlags) {
-            int codeCacheMb = codeCacheMb(policy);
-            if (codeCacheMb > 0) {
-                out.add("-XX:ReservedCodeCacheSize=" + codeCacheMb + "m");
+        if (policy.alwaysPreTouch) {
+            out.add("-XX:+AlwaysPreTouch");
+        }
+
+        int requestedCodeCache = policy.codeCacheMb;
+        if (requestedCodeCache > 0) {
+            out.add("-XX:ReservedCodeCacheSize=" + requestedCodeCache + "m");
+            out.add("-XX:+UseCodeCacheFlushing");
+        } else if (policy.experimentalJvmFlags) {
+            int autoCodeCache = codeCacheMb(policy);
+            if (autoCodeCache > 0) {
+                out.add("-XX:ReservedCodeCacheSize=" + autoCodeCache + "m");
                 out.add("-XX:+UseCodeCacheFlushing");
-            }
-            if (policy.mode == PerformanceMode.MAXIMUM && policy.game.isModern()) {
-                // Larger young generation for allocation-heavy modern clients, expressed as a
-                // percentage so it scales with whatever heap the user picked.
-                out.add("-XX:G1NewSizePercent=40");
-                out.add("-XX:G1MaxNewSizePercent=60");
             }
         }
 
+        if (policy.experimentalJvmFlags && policy.mode == PerformanceMode.MAXIMUM && policy.game.isModern()
+                && (policy.gcPlan == PerformancePolicy.GcPlan.G1_LOW_PAUSE
+                || policy.gcPlan == PerformancePolicy.GcPlan.G1_THROUGHPUT)) {
+            out.add("-XX:G1NewSizePercent=40");
+            out.add("-XX:G1MaxNewSizePercent=60");
+        }
+
         return Collections.unmodifiableList(out);
+    }
+
+    private static void addG1LowPause(List<String> out, PerformancePolicy policy) {
+        out.add("-XX:+UseG1GC");
+        out.add("-XX:MaxGCPauseMillis=" + Math.max(20, Math.min(200, policy.gcPauseMs)));
+        out.add("-XX:ParallelGCThreads=" + gcThreads(policy, 4));
+        out.add("-XX:ConcGCThreads=" + concThreads(policy));
+        out.add("-XX:+ExplicitGCInvokesConcurrent");
+        if (policy.stringDedup) out.add("-XX:+UseStringDeduplication");
     }
 
     private static int gcThreads(PerformancePolicy policy, int cap) {
@@ -79,14 +94,12 @@ public final class JvmPolicy {
     }
 
     private static int concThreads(PerformancePolicy policy) {
-        // Concurrent marking must not compete with the render thread on a phone.
         return policy.device.cores >= 8 ? 2 : 1;
     }
 
-    /** Bounded code cache: never more than 8% of device RAM, clamped to a sane window. */
     private static int codeCacheMb(PerformancePolicy policy) {
         int total = policy.device.totalRamMb;
-        if (total <= 0) return 0; // unknown device — leave the JVM default alone
+        if (total <= 0) return 0;
         int budget = (int) (total * 0.08f);
         if (policy.mode == PerformanceMode.MAXIMUM) budget = Math.max(budget, 192);
         else budget = Math.max(budget, 128);

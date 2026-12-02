@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     CS LAUNCHER PLUS — Premium Design System (Phase-2 LOCK, final)
+     Zero Launcher — Premium Design System (Phase-2 LOCK, final)
      Master reference = Controller Customisation page:
-       • Base obsidian           #0B0B0E
+       • Base obsidian           #09090B
        • Graphite gradients      #F21B1B22 → #F2131318
        • Accent platinum/silver  #FFFFFF / #D0D0D0 (metallic — NO violet)
        • Card radius             20dp (unified across every card family)
@@ -14,10 +14,10 @@
      ═══════════════════════════════════════════════════════════════════ -->
 <resources>
     <!-- Base layers (exact brand values) -->
-    <color name="cs_bg_base">#0B0B0E</color>
-    <color name="cs_bg_surface">#121212</color>
-    <color name="cs_bg_elevated">#1C1C1C</color>
-    <color name="cs_bg_overlay">#242424</color>
+    <color name="cs_bg_base">#09090B</color>
+    <color name="cs_bg_surface">#18181B</color>
+    <color name="cs_bg_elevated">#202026</color>
+    <color name="cs_bg_overlay">#27272A</color>
 
     <!-- Glass -->
     <color name="cs_glass_fill">#0FFFFFFF</color>
@@ -25,20 +25,20 @@
     <color name="cs_glass_stroke">#26FFFFFF</color>
     <color name="cs_glass_stroke_soft">#1AFFFFFF</color>
 
-    <!-- Primary accent — platinum silver (the CS Launcher identity) -->
-    <color name="cs_accent">#FFFFFF</color>
-    <color name="cs_accent_deep">#D0D0D0</color>
-    <color name="cs_accent_light">#F4F4F8</color>
-    <color name="cs_accent_soft">#33FFFFFF</color>
-    <color name="cs_accent_glow">#40FFFFFF</color>
+    <!-- Primary accent — platinum silver (the Zero Launcher identity) -->
+    <color name="cs_accent">#7C3AED</color>
+    <color name="cs_accent_deep">#6D28D9</color>
+    <color name="cs_accent_light">#A78BFA</color>
+    <color name="cs_accent_soft">#337C3AED</color>
+    <color name="cs_accent_glow">#4D7C3AED</color>
 
     <!-- Glow accent — metallic silver (legacy name kept; brand has no violet) -->
-    <color name="cs_violet">#D0D0D0</color>
-    <color name="cs_violet_deep">#888888</color>
-    <color name="cs_violet_soft">#33D0D0D0</color>
+    <color name="cs_violet">#7C3AED</color>
+    <color name="cs_violet_deep">#6D28D9</color>
+    <color name="cs_violet_soft">#337C3AED</color>
 
     <!-- Legacy alias kept so Phase-1 references stay valid -->
-    <color name="cs_cyan">#D0D0D0</color>
+    <color name="cs_cyan">#A78BFA</color>
 
     <!-- Semantic -->
     <color name="cs_success">#22C55E</color>
@@ -53,6 +53,6 @@
     <color name="cs_text_primary">#FFFFFF</color>
     <color name="cs_text_secondary">#9CA3AF</color>
     <color name="cs_text_dim">#6B7280</color>
-    <color name="cs_text_on_accent">#0D0D0D</color>
-    <color name="cs_text_accent">#FFFFFF</color>
+    <color name="cs_text_on_accent">#FFFFFF</color>
+    <color name="cs_text_accent">#A78BFA</color>
 </resources>

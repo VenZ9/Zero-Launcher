@@ -472,8 +472,7 @@ public class LauncherActivity extends BaseActivity {
                 || fragment instanceof MicrosoftLoginFragment
                 || fragment instanceof net.kdt.pojavlaunch.fragments.LocalLoginFragment
                 || fragment instanceof net.kdt.pojavlaunch.fragments.ElybyLoginFragment
-                || fragment instanceof net.kdt.pojavlaunch.fragments.ElybyBrowserFragment
-                || fragment instanceof net.kdt.pojavlaunch.fragments.FastClientLoadingFragment);
+                || fragment instanceof net.kdt.pojavlaunch.fragments.ElybyBrowserFragment);
     }
 
     /**

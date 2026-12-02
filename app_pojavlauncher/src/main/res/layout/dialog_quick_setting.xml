@@ -558,6 +558,42 @@
             android:thumb="@drawable/qs_switch_thumb"
             android:track="@drawable/qs_switch_track" />
 
+        <Switch
+            android:id="@+id/osd_show_thermal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/qs_row"
+            android:fontFamily="sans-serif-medium"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="Show Thermal &amp; Battery Chip"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="13sp"
+            android:thumb="@drawable/qs_switch_thumb"
+            android:track="@drawable/qs_switch_track" />
+
+        <Switch
+            android:id="@+id/osd_show_keystrokes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/qs_row"
+            android:fontFamily="sans-serif-medium"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="Show Keystrokes Overlay (WASD / CPS)"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="13sp"
+            android:thumb="@drawable/qs_switch_thumb"
+            android:track="@drawable/qs_switch_track" />
+
         <TextView
             android:id="@+id/osd_hint"
             android:layout_width="match_parent"

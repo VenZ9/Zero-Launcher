@@ -32,9 +32,9 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_optix_logo"
+                android:src="@drawable/ic_zero_launcher_symbol"
                 android:scaleType="fitCenter"
-                android:contentDescription="Client Logo" />
+                android:contentDescription="Version Logo" />
         </FrameLayout>
 
         <!-- Version Info -->
@@ -65,7 +65,7 @@
                     android:id="@+id/tv_badge_version"
                     android:layout_width="wrap_content"
                     android:layout_height="20dp"
-                    android:textColor="#00C8E0"
+                    android:textColor="@color/zero_accent_light"
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
@@ -131,7 +131,7 @@
             android:layout_height="36dp"
             android:minWidth="80dp"
             android:background="@drawable/bg_neo_btn_primary"
-            android:textColor="#090B10"
+            android:textColor="@color/zero_text_primary"
             android:text="INSTALL"
             android:textSize="10sp"
             android:textStyle="bold"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Aurora settings row — glass outline, teal glow on press. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#2E62D99B">
+    android:color="#337C3AED">
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFF" />

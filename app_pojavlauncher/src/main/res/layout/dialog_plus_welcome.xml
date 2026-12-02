@@ -28,7 +28,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginEnd="14dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_glass_dialog"
+        android:background="@drawable/bg_zero_card_1px"
         android:baselineAligned="false"
         android:elevation="18dp"
         android:orientation="horizontal">
@@ -54,15 +54,15 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_deck_icon_tile"
+                    android:background="@drawable/pe_zero_icon_well"
                     android:elevation="4dp">
 
                     <ImageView
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:layout_gravity="center"
                         android:contentDescription="@string/plus_welcome_title"
-                        android:src="@mipmap/ic_launcher" />
+                        android:src="@drawable/ic_zero_launcher_symbol" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -84,30 +84,16 @@
                         android:textSize="19sp"
                         android:textStyle="bold" />
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="11dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_flag_india" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="0.12"
-                            android:text="@string/plus_welcome_subtitle"
-                            android:textColor="#9AA0AC"
-                            android:textSize="9.5sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                        android:includeFontPadding="false"
+                        android:letterSpacing="0.12"
+                        android:text="@string/plus_welcome_subtitle"
+                        android:textColor="@color/zero_accent_light"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -260,13 +246,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_infrawire_button_primary"
+                android:background="@drawable/bg_zero_btn_purple_grad"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:letterSpacing="0.05"
                 android:text="@string/plus_welcome_continue"
-                android:textColor="#0E0E11"
+                android:textColor="@color/zero_text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 

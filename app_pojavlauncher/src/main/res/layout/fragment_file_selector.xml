@@ -1,62 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_app"
-    android:paddingHorizontal="@dimen/fragment_padding_medium">
-
-    <com.kdt.pickafile.FileListView
-        android:id="@+id/file_selector"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-
-        android:layout_marginTop="8dp"
-        app:layout_constraintBottom_toTopOf="@id/file_selector_create_folder"
-        app:layout_constraintTop_toBottomOf="@+id/file_selector_current_path" />
-
-    <com.kdt.mcgui.MineButton
-        android:id="@+id/file_selector_select_folder"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/_16sdp"
-        android:layout_marginStart="@dimen/padding_medium"
-        android:text="@string/folder_fragment_select"
-
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/file_selector_create_folder"
-         />
-
-    <com.kdt.mcgui.MineButton
-        android:id="@+id/file_selector_create_folder"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/_16sdp"
-        android:layout_marginEnd="@dimen/padding_medium"
-
-        android:text="@string/folder_fragment_create"
-
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/file_selector_select_folder"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_chainStyle="spread_inside"
-
-        app:layout_constraintStart_toStartOf="parent"
-         />
+    android:background="@color/zero_bg"
+    android:paddingHorizontal="18dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
 
     <TextView
         android:id="@+id/file_selector_current_path"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_zero_card_1px"
+        android:ellipsize="middle"
+        android:fontFamily="monospace"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:singleLine="true"
         android:text="."
-        android:textColor="@color/primary_text"
+        android:textColor="@color/zero_accent_light"
+        android:textSize="12.5sp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <com.kdt.pickafile.FileListView
+        android:id="@+id/file_selector"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_zero_card_1px"
+        android:padding="6dp"
+        app:layout_constraintBottom_toTopOf="@id/file_selector_create_folder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/file_selector_current_path" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/file_selector_create_folder"
+        android:layout_width="0dp"
+        android:layout_height="46dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_zero_btn_ghost"
+        android:fontFamily="sans-serif-medium"
+        android:stateListAnimator="@null"
+        android:text="@string/folder_fragment_create"
+        android:textAllCaps="false"
+        android:textColor="@color/zero_text_primary"
+        android:textSize="13.5sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/file_selector_select_folder"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/file_selector_select_folder"
+        android:layout_width="0dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_zero_btn_purple_grad"
+        android:fontFamily="sans-serif-medium"
+        android:stateListAnimator="@null"
+        android:text="@string/folder_fragment_select"
+        android:textAllCaps="false"
+        android:textColor="@color/zero_text_primary"
+        android:textSize="13.5sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/file_selector_create_folder" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

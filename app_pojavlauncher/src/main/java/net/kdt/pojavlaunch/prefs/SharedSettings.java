@@ -41,8 +41,11 @@ public final class SharedSettings {
             // diagnostics HUD — the reported "FPS setting keeps resetting"
             "showFpsCounter",
             "showMemoryChip",
+            "hud_thermal_enabled",
+            "hud_keystrokes_enabled",
             "fpsChipTx", "fpsChipTy",
             "memChipTx", "memChipTy",
+            "thermalChipTx", "thermalChipTy",
             // in-game quick settings
             "enableGyro",
             "gyroInvertX",

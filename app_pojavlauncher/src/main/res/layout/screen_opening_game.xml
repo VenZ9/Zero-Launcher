@@ -11,7 +11,7 @@
     android:id="@+id/sg_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0B0E"
+    android:background="@color/zero_bg"
     android:clickable="true"
     android:focusable="true">
 
@@ -42,14 +42,14 @@
             android:id="@+id/sg_mark_tile"
             android:layout_width="78dp"
             android:layout_height="78dp"
-            android:background="@drawable/bg_deck_icon_tile">
+            android:background="@drawable/pe_zero_icon_well">
 
             <ImageView
                 android:id="@+id/sg_mark_icon"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:layout_gravity="center"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/ic_zero_launcher_symbol" />
         </FrameLayout>
 
         <TextView

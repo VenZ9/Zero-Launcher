@@ -24,7 +24,7 @@ import net.kdt.pojavlaunch.UiMotion;
  * Creation-type chooser — the single popup behind the floating "+" button.
  *
  *   Normal Version → {@link VersionCreateFragment} (full-screen guided creation)
- *   Client         → {@link CsClientVersionsFragment} (existing CS Client flow)
+ *   Zero Optimized → {@link FabricInstallFragment} (Fabric + FPS optimization ready)
  *   Mod Pack       → {@link ModpackCreateFragment} (existing browse/import flow)
  *
  * Presentation: a centred graphite card, 460dp wide max and ≈300dp tall, so all
@@ -120,7 +120,7 @@ public class CreationTypeDialog extends DialogFragment {
                 navigate(VersionCreateFragment.class, VersionCreateFragment.TAG)));
 
         if (optClient != null) optClient.setOnClickListener(v -> pickAndGo(v, rows, () ->
-                navigate(CsClientVersionsFragment.class, CsClientVersionsFragment.TAG)));
+                navigate(FabricInstallFragment.class, FabricInstallFragment.TAG)));
 
         if (optModpack != null) optModpack.setOnClickListener(v -> pickAndGo(v, rows, () -> {
             if (!Tools.hasOnlineProfile()) {
@@ -181,8 +181,7 @@ public class CreationTypeDialog extends DialogFragment {
         }
     }
 
-    /** Route exactly like the rest of the launcher: right-pane inside MainMenuFragment,
-     *  full-screen swap everywhere else (e.g. the FastClient home). */
+    /** Route across MainMenuFragment (classic split pane) or full-screen Zero Home. */
     private void navigate(Class<? extends Fragment> cls, String tag) {
         FragmentActivity activity = getActivity();
         if (activity == null) return;

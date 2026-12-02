@@ -93,9 +93,23 @@ public class CallbackBridge {
      *                  We don't have GLFW_REPEAT working.
      * @param isDown If its being pressed down or not. 1 is true.
      */
+    public interface InputHudListener {
+        void onKeyEvent(int keycode, boolean isDown);
+        void onMouseEvent(int button, boolean isDown);
+    }
+
+    private static volatile InputHudListener sInputHudListener;
+
+    public static void setInputHudListener(@Nullable InputHudListener listener) {
+        sInputHudListener = listener;
+    }
+
     public static void sendKeycode(int keycode, char keychar, int scancode, int modifiers, boolean isDown) {
-        // TODO CHECK: This may cause input issue, not receive input!
-        if(keycode != 0)  nativeSendKey(keycode,scancode,isDown ? 1 : 0, modifiers);
+        if (keycode != 0) {
+            InputHudListener hud = sInputHudListener;
+            if (hud != null) hud.onKeyEvent(keycode, isDown);
+            nativeSendKey(keycode, scancode, isDown ? 1 : 0, modifiers);
+        }
         // Only controlmaps goes through here, that means we need to block ISOControl or else
         // Minecraft tries to type :TAB: as a character in chat, fails, and then ignores the key,
         // breaking the tab autofill function in old versions. (like 1.12.2, 1.8.9).
@@ -139,7 +153,8 @@ public class CallbackBridge {
     }
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
-        // if (isGrabbing()) DEBUG_STRING.append("MouseGrabStrace: " + android.util.Log.getStackTraceString(new Throwable()) + "\n");
+        InputHudListener hud = sInputHudListener;
+        if (hud != null) hud.onMouseEvent(button, isDown);
         nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
         if (MinecraftGLSurface.sdlEnabled)
             SDLActivity.onNativeMouse(button, isDown ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, mouseX, mouseY, false);
@@ -213,7 +228,7 @@ public class CallbackBridge {
                         // Notifies SDL of native surface res which is needed for proper input handling
                         SDLActivity.getSDLSurface().surfaceChanged();
                     }
-                    Logger.appendToLog("CS LAUNCHER PLUS: SDL support enabled!");
+                    Logger.appendToLog("Zero Launcher: SDL support enabled!");
                     return true;
                 }
         }

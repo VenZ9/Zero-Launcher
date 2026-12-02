@@ -1122,6 +1122,79 @@
                         android:textSize="10sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <!-- Zero Instance Power Tools -->
+                <TextView
+                    style="@style/Pe5Label"
+                    android:layout_marginTop="16dp"
+                    android:text="INSTANCE POWER TOOLS"
+                    android:textColor="@color/zero_accent_light" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/vprof_btn_clone_profile"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_zero_btn_ghost"
+                        android:text="Clone Instance"
+                        android:textAllCaps="false"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/vprof_btn_export_backup"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_zero_btn_ghost"
+                        android:text="Export .zip Backup"
+                        android:textAllCaps="false"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/vprof_btn_jvm_presets"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_zero_btn_ghost"
+                        android:text="JVM Flag Presets"
+                        android:textAllCaps="false"
+                        android:textColor="@color/zero_accent_light"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/vprof_btn_clean_instance"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_zero_btn_ghost"
+                        android:text="Clean Logs &amp; Cache"
+                        android:textAllCaps="false"
+                        android:textColor="@color/zero_text_primary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
         </LinearLayout>

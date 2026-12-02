@@ -54,9 +54,10 @@ public class JREUtils {
             "-XX:G1RSetUpdatingPauseTimePercent", "-XX:SurvivorRatio", "-XX:MaxTenuringThreshold",
             "-XX:ReservedCodeCacheSize", "-XX:+UseCodeCacheFlushing",
             "-XX:+ParallelRefProcEnabled", "-XX:+PerfDisableSharedMem",
-            "-XX:+UseStringDeduplication", "-XX:+ExplicitGCInvokesConcurrent",
+            "-XX:+UseStringDeduplication", "-XX:-UseStringDeduplication", "-XX:+ExplicitGCInvokesConcurrent",
             "-XX:-ExplicitGCInvokesConcurrent", "-XX:SoftRefLRUPolicyMSPerMB",
-            "-XX:+DisableExplicitGC", "-XX:-DisableExplicitGC", "-XX:ActiveProcessorCount"
+            "-XX:+DisableExplicitGC", "-XX:-DisableExplicitGC", "-XX:ActiveProcessorCount",
+            "-XX:+AlwaysPreTouch", "-XX:+ZGenerational", "-XX:+UnlockExperimentalVMOptions"
     };
 
     private JREUtils() {}

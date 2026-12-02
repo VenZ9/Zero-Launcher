@@ -10,7 +10,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="5dp" />
-                <solid android:color="#00C8E0" />
+                <solid android:color="#7C3AED" />
             </shape>
         </clip>
     </item>

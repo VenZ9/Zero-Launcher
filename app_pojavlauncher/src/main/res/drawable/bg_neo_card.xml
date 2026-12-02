@@ -13,7 +13,7 @@
         android:left="1dp"
         android:right="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="#0D161C28" />
+            <solid android:color="#E618181B" />
             <corners android:radius="23dp" />
         </shape>
     </item>

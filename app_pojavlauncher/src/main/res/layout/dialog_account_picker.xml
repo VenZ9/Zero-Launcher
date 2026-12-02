@@ -25,7 +25,7 @@
         <View
             android:layout_width="3dp"
             android:layout_height="26dp"
-            android:background="@drawable/csc_accent_bar" />
+            android:background="@drawable/bg_zero_accent_bar" />
 
         <LinearLayout
             android:layout_width="0dp"

@@ -9,7 +9,7 @@
     </item>
     <item android:width="8dp" android:height="8dp" android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="#0B0B0E" />
+            <solid android:color="#09090B" />
         </shape>
     </item>
 </layer-list>

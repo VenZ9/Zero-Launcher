@@ -286,6 +286,44 @@ public class ModsSearchFragment extends Fragment {
         chip.setLayoutParams(lp);
         chip.setOnClickListener(v -> showSortSheet());
         mSortBar.addView(chip);
+
+        addQuickQueryChip("⚡ FPS Boost", "optimization sodium lithium", padH, padV, d);
+        addQuickQueryChip("Sodium", "sodium", padH, padV, d);
+        addQuickQueryChip("Lithium", "lithium", padH, padV, d);
+        addQuickQueryChip("Iris", "iris", padH, padV, d);
+        addQuickQueryChip("FerriteCore", "ferritecore", padH, padV, d);
+    }
+
+    private void addQuickQueryChip(String label, String query, int padH, int padV, float d) {
+        TextView qc = new TextView(requireContext());
+        qc.setText(label);
+        qc.setTextSize(10f);
+        qc.setSingleLine(true);
+        qc.setGravity(android.view.Gravity.CENTER);
+        qc.setIncludeFontPadding(false);
+        qc.setTypeface(null, Typeface.BOLD);
+        qc.setTextColor(ContextCompat.getColor(requireContext(), R.color.zero_text_secondary));
+        qc.setBackgroundResource(R.drawable.mr_sort_chip);
+        qc.setPadding(padH, padV, padH, padV);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart((int) (6 * d));
+        qc.setLayoutParams(lp);
+        qc.setOnClickListener(v -> {
+            if (mViewPager != null && mCurrentTab != 0) {
+                mViewPager.setCurrentItem(0, true);
+            }
+            if (mSearchEditText != null) {
+                mSearchEditText.setText(query);
+                mSearchEditText.setSelection(query.length());
+            }
+            mSearchHandler.removeCallbacksAndMessages(null);
+            DownloadListFragment dlf = getListFragment(TAB_TYPES[0]);
+            if (dlf != null) {
+                dlf.filter(query, mSearchFilters.mcVersion, mSearchFilters.modLoader);
+            }
+        });
+        mSortBar.addView(qc);
     }
 
     private void styleSortChip(@NonNull TextView chip) {
