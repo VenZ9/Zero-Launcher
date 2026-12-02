@@ -33,7 +33,7 @@
             android:id="@+id/skin_top_bar"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:background="@drawable/pe5_topbar"
+            android:background="@drawable/bg_zero_card_1px"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="8dp"
@@ -106,7 +106,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="10dp"
-            android:background="#1AFFFFFF" />
+            android:background="@color/zero_border" />
 
         <!-- ══════════ BODY: preview on top, tools below (portrait) ══════════ -->
         <LinearLayout
@@ -117,13 +117,26 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- ── HERO PREVIEW ── -->
+            <!-- ── HERO PREVIEW (matches Phase 4.5 Auth 3D card) ── -->
             <FrameLayout
                 android:id="@+id/skin_preview_card"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="0.46"
-                android:background="@drawable/bg_skinv2_preview">
+                android:background="@drawable/bg_zero_auth_preview_card"
+                android:clipToOutline="true">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_radial_glow" />
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/bg_isometric_grid" />
 
                 <FrameLayout
                     android:id="@+id/skin_preview_inline_host"
@@ -437,11 +450,11 @@
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:background="@drawable/pe4_btn_save"
+                                android:background="@drawable/bg_zero_btn_purple_grad"
                                 android:gravity="center"
                                 android:letterSpacing="0.1"
                                 android:text="IMPORT SKIN"
-                                android:textColor="#14151A"
+                                android:textColor="@color/zero_text_primary"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
 
@@ -526,7 +539,7 @@
                                 android:gravity="center"
                                 android:letterSpacing="0.08"
                                 android:text="BROWSE CAPES"
-                                android:textColor="#14151A"
+                                android:textColor="@color/zero_text_primary"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
 
@@ -608,12 +621,12 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="match_parent"
                                 android:layout_marginStart="8dp"
-                                android:background="@drawable/pe4_btn_save"
+                                android:background="@drawable/bg_zero_btn_purple_grad"
                                 android:gravity="center"
                                 android:letterSpacing="0.1"
                                 android:paddingHorizontal="16dp"
                                 android:text="FETCH"
-                                android:textColor="#14151A"
+                                android:textColor="@color/zero_text_primary"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -631,11 +644,11 @@
                             android:id="@+id/btn_save_skin_changes"
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
-                            android:background="@drawable/pe4_btn_save"
+                            android:background="@drawable/bg_zero_btn_purple_grad"
                             android:gravity="center"
                             android:letterSpacing="0.12"
                             android:text="SET AS ACTIVE SKIN"
-                            android:textColor="#14151A"
+                            android:textColor="@color/zero_text_primary"
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
 

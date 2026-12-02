@@ -24,7 +24,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginBottom="7dp"
-        android:background="@drawable/bg_cursorx_style"
+        android:background="@drawable/igm_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp"
@@ -34,7 +34,7 @@
             android:id="@+id/menu_item_icon_well"
             android:layout_width="34dp"
             android:layout_height="34dp"
-            android:background="@drawable/pe4_icon_well">
+            android:background="@drawable/igm_icon_well">
             <ImageView
                 android:id="@+id/menu_item_icon"
                 android:layout_width="18dp"
@@ -51,16 +51,17 @@
             android:layout_marginStart="13dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="sans-serif-black"
             android:maxLines="1"
-            android:textColor="#F2F2F2"
-            android:textSize="12.5sp" />
+            android:textColor="@color/zero_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/menu_item_arrow"
             android:layout_width="13dp"
             android:layout_height="13dp"
             android:src="@drawable/ic_chevron_right"
-            android:tint="#7C828E" />
+            android:tint="@color/zero_text_secondary" />
     </LinearLayout>
 </LinearLayout>

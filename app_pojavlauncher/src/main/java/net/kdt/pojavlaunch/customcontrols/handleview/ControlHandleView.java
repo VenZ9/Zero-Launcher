@@ -49,7 +49,10 @@ public class ControlHandleView extends View {
 
     private void init(){
         int size = getResources().getDimensionPixelOffset(R.dimen._22sdp);
-        mDrawable.setBounds(0,0,size,size);
+        if (mDrawable != null) {
+            mDrawable.setBounds(0,0,size,size);
+            androidx.core.graphics.drawable.DrawableCompat.setTint(mDrawable.mutate(), 0xFFA78BFA);
+        }
         ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(size, size);
         setLayoutParams(params);
         setBackground(mDrawable);

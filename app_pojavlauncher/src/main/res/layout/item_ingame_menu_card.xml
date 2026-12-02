@@ -43,10 +43,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="sans-serif-black"
             android:maxLines="1"
-            android:textColor="#F4F6F9"
-            android:textSize="13.5sp" />
+            android:textColor="@color/zero_text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/igm_subtitle"
@@ -55,7 +56,7 @@
             android:layout_marginTop="1dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#8A909C"
+            android:textColor="@color/zero_text_secondary"
             android:textSize="10.5sp" />
     </LinearLayout>
 
@@ -67,6 +68,6 @@
         android:background="@drawable/igm_key_pill"
         android:fontFamily="monospace"
         android:gravity="center"
-        android:textColor="#8A909C"
+        android:textColor="@color/zero_accent_light"
         android:textSize="9.5sp" />
 </LinearLayout>

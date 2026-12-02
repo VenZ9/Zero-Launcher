@@ -9,7 +9,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/pe4_page_bg"
+    android:background="@color/zero_bg"
     android:orientation="vertical">
 
     <!-- ── COMMAND BAR ──────────────────────────────────────────────── -->
@@ -17,7 +17,7 @@
         android:id="@+id/cursor_top_bar"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:background="@drawable/pe5_topbar"
+        android:background="@drawable/bg_zero_card_1px"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp">
@@ -90,11 +90,11 @@
             android:layout_height="34dp"
             android:layout_marginStart="8dp"
             android:paddingHorizontal="16dp"
-            android:background="@drawable/pe4_btn_save"
+            android:background="@drawable/bg_zero_btn_purple_grad"
             android:gravity="center"
             android:letterSpacing="0.06"
             android:text="SAVE &amp; APPLY"
-            android:textColor="#14151A"
+            android:textColor="@color/zero_text_primary"
             android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -426,8 +426,8 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
                         <ImageView android:id="@+id/color_green" style="@style/CsColorSwatch" android:backgroundTint="#A6FF3D" android:contentDescription="@null" />
-                        <ImageView android:id="@+id/color_cyan" style="@style/CsColorSwatch" android:backgroundTint="#22C9CB" android:contentDescription="@null" />
-                        <ImageView android:id="@+id/color_purple" style="@style/CsColorSwatch" android:backgroundTint="#8B5CF6" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/color_cyan" style="@style/CsColorSwatch" android:backgroundTint="#D0D0D0" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/color_purple" style="@style/CsColorSwatch" android:backgroundTint="#7C3AED" android:contentDescription="@null" />
                         <ImageView android:id="@+id/color_red" style="@style/CsColorSwatch" android:backgroundTint="#FF3D00" android:contentDescription="@null" />
                         <ImageView android:id="@+id/color_yellow" style="@style/CsColorSwatch" android:backgroundTint="#FFEA00" android:contentDescription="@null" />
                         <ImageView android:id="@+id/color_white" style="@style/CsColorSwatch" android:backgroundTint="#FFFFFF" android:contentDescription="@null" />

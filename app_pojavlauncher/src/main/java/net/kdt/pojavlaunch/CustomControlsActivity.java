@@ -114,6 +114,16 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
     /** id → action table. The switch below is the ORIGINAL action code, moved
      *  verbatim out of the ListView adapter so nothing about behaviour changed. */
     private void bindDrawerActions() {
+        View toolbarBack = findViewById(R.id.editor_toolbar_back);
+        if (toolbarBack != null) toolbarBack.setOnClickListener(v -> mControlLayout.askToExit(this));
+        View toolbarMenu = findViewById(R.id.editor_toolbar_menu);
+        if (toolbarMenu != null) toolbarMenu.setOnClickListener(v -> {
+            refreshDrawerContext();
+            mDrawerLayout.openDrawer(GravityCompat.END);
+        });
+        bindDrawerAction(R.id.editor_toolbar_undo, 10);
+        bindDrawerAction(R.id.editor_toolbar_redo, 11);
+        bindDrawerAction(R.id.editor_toolbar_save, 7);
         bindDrawerAction(R.id.editor_tile_add_button, 0);
         bindDrawerAction(R.id.editor_tile_add_joystick, 2);
         bindDrawerAction(R.id.editor_tile_add_command, 3);
@@ -268,10 +278,10 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
                 // store dp internally, exactly like the size field in the sheet.
                 fpsData.setWidth(net.kdt.pojavlaunch.Tools.dpToPx(96));
                 fpsData.setHeight(net.kdt.pojavlaunch.Tools.dpToPx(32));
-                // Graphite defaults — all of these stay editable in the inspector.
-                fpsData.opacity = 0.9f;
-                fpsData.bgColor = 0xB30B0D10;
-                fpsData.strokeColor = 0x3DFFFFFF;
+                // Zero obsidian pill defaults — all of these stay editable in the inspector.
+                fpsData.opacity = 0.92f;
+                fpsData.bgColor = 0xCC09090B;
+                fpsData.strokeColor = 0x667C3AED;
                 fpsData.strokeWidth = 1f;
                 fpsData.cornerRadius = 60f;
                 // Both true on purpose: inside the game the counter has to stay on

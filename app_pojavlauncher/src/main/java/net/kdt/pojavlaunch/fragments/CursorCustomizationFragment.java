@@ -235,7 +235,7 @@ public class CursorCustomizationFragment extends Fragment {
         // Color circle preset click listeners
         imgGreen.setOnClickListener(v -> selectGlowColor(0xFFA6FF3D, imgGreen));
         imgCyan.setOnClickListener(v -> selectGlowColor(0xFFD0D0D0, imgCyan));
-        imgPurple.setOnClickListener(v -> selectGlowColor(0xFF22C9CB, imgPurple));
+        imgPurple.setOnClickListener(v -> selectGlowColor(0xFF7C3AED, imgPurple));
         imgRed.setOnClickListener(v -> selectGlowColor(0xFFFF3D00, imgRed));
         imgYellow.setOnClickListener(v -> selectGlowColor(0xFFFFEA00, imgYellow));
         imgWhite.setOnClickListener(v -> selectGlowColor(0xFFFFFFFF, imgWhite));
@@ -376,7 +376,7 @@ public class CursorCustomizationFragment extends Fragment {
     private void initColorSelection(int color, ImageView... views) {
         ImageView selectView = views[0]; // Default green
         if (color == 0xFFD0D0D0) selectView = views[1];
-        else if (color == 0xFF22C9CB) selectView = views[2];
+        else if (color == 0xFF7C3AED || color == 0xFF22C9CB) selectView = views[2];
         else if (color == 0xFFFF3D00) selectView = views[3];
         else if (color == 0xFFFFEA00) selectView = views[4];
         else if (color == 0xFFFFFFFF) selectView = views[5];
@@ -995,7 +995,7 @@ public class CursorCustomizationFragment extends Fragment {
             View c = mCatChipsBar.getChildAt(i);
             boolean active = mCurrentCategory.equals(c.getTag());
             c.setBackgroundResource(active ? R.drawable.bg_cursorx_chip_active : R.drawable.bg_cursorx_chip_idle);
-            ((TextView) c).setTextColor(android.graphics.Color.parseColor(active ? "#14151A" : "#9AA0AE"));
+            ((TextView) c).setTextColor(android.graphics.Color.parseColor(active ? "#FFFFFF" : "#A0A5B0"));
         }
     }
 

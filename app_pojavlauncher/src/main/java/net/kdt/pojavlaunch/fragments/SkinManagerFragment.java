@@ -320,13 +320,13 @@ public class SkinManagerFragment extends Fragment {
 
             TextView number = card.findViewById(R.id.skin_slot_number);
             number.setText("SLOT " + (i + 1));
-            number.setTextColor(active || selected ? 0xFFD7D9E0 : 0xFF8D93A1);
+            number.setTextColor(active || selected ? 0xFFA78BFA : 0xFFA0A5B0);
 
             TextView status = card.findViewById(R.id.skin_slot_status);
             status.setText(active ? "ACTIVE" : filled ? "SAVED" : "EMPTY");
             status.setBackgroundResource(active ? R.drawable.bg_skinv2_pill_on
                     : R.drawable.bg_skinv2_pill);
-            status.setTextColor(active ? 0xFF14151A : 0xFF9AA0AE);
+            status.setTextColor(active ? 0xFFFFFFFF : 0xFFA0A5B0);
 
             TextView check = card.findViewById(R.id.skin_slot_check);
             if (check != null) {
@@ -352,7 +352,7 @@ public class SkinManagerFragment extends Fragment {
             action.setText(!filled ? "ADD" : active ? "ACTIVE" : "USE");
             action.setBackgroundResource(!filled || active
                     ? R.drawable.bg_skinv2_action_ghost : R.drawable.bg_skinv2_action);
-            action.setTextColor(!filled || active ? 0xFFC9CDD8 : 0xFF14151A);
+            action.setTextColor(!filled || active ? 0xFFA0A5B0 : 0xFFFFFFFF);
 
             card.setOnClickListener(v -> selectSkinSlot(slotIndex));
             action.setOnClickListener(v -> {

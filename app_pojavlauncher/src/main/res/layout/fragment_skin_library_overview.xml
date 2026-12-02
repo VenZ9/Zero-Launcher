@@ -130,8 +130,13 @@
                         android:id="@+id/skin_overview_hero_stage"
                         android:layout_width="124dp"
                         android:layout_height="164dp"
-                        android:background="@drawable/bg_au_plate"
+                        android:background="@drawable/bg_zero_auth_preview_card"
                         android:clipToOutline="true">
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_radial_glow" />
 
                         <net.kdt.pojavlaunch.skins.SkinSlotPreviewView
                             android:id="@+id/skin_overview_hero_preview"

@@ -154,8 +154,12 @@ public class GamepadMapperAdapter extends RecyclerView.Adapter<GamepadMapperAdap
     }
     
     public class ViewHolder extends RecyclerView.ViewHolder implements AdapterView.OnItemSelectedListener, View.OnClickListener, CompoundButton.OnCheckedChangeListener {
-        private static final int COLOR_ACTIVE_BUTTON = 0x2000FF00;
+        private static final int COLOR_ACTIVE_BUTTON = 0xFF2E1E4A;
+        private static final int COLOR_IDLE_BUTTON = 0xFF18181B;
+        private static final int COLOR_ACTIVE_STROKE = 0xFF7C3AED;
+        private static final int COLOR_IDLE_STROKE = 0xFF27272A;
         private final Context mContext;
+        private final com.google.android.material.card.MaterialCardView mCard;
         private final ImageView mButtonIcon;
         private final ImageView mExpansionIndicator;
         private final Spinner[] mKeySpinners;
@@ -169,6 +173,7 @@ public class GamepadMapperAdapter extends RecyclerView.Adapter<GamepadMapperAdap
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             mContext = itemView.getContext();
+            mCard = itemView.findViewById(R.id.controller_mapper_card);
             mButtonIcon = itemView.findViewById(R.id.controller_mapper_button);
             mExpandedView = itemView.findViewById(R.id.controller_mapper_expanded_view);
             mExpansionIndicator = itemView.findViewById(R.id.controller_mapper_expand_button);
@@ -234,7 +239,13 @@ public class GamepadMapperAdapter extends RecyclerView.Adapter<GamepadMapperAdap
             mAttachedButton = null;
         }
         private void setPressed(boolean pressed) {
-            itemView.setBackgroundColor(pressed ? COLOR_ACTIVE_BUTTON : Color.TRANSPARENT);
+            if (mCard != null) {
+                mCard.setCardBackgroundColor(pressed ? COLOR_ACTIVE_BUTTON : COLOR_IDLE_BUTTON);
+                mCard.setStrokeColor(pressed ? COLOR_ACTIVE_STROKE : COLOR_IDLE_STROKE);
+                mCard.setStrokeWidth((int) ((pressed ? 2f : 1f) * mContext.getResources().getDisplayMetrics().density));
+            } else {
+                itemView.setBackgroundColor(pressed ? COLOR_ACTIVE_BUTTON : COLOR_IDLE_BUTTON);
+            }
         }
 
         private void updateKeycodeLabel() {

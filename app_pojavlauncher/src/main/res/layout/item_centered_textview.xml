@@ -6,4 +6,5 @@
     android:layout_height="wrap_content"
     android:ellipsize="marquee"
     android:textAlignment="inherit"
+    android:textColor="@color/zero_text_primary"
     android:gravity="center"/>

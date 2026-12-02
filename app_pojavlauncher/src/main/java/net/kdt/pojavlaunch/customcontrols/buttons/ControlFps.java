@@ -78,11 +78,11 @@ public class ControlFps extends ControlButton {
         setGravity(Gravity.CENTER);
         setSingleLine(true);
         setIncludeFontPadding(false);
-        setTextColor(0xFFF2F3F5);
+        setTextColor(0xFFFFFFFF);
         // A counter changes width every tick; monospace digits keep the chip from
         // breathing left and right.
         setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
-        mPulsePaint.setColor(0xFFFFFFFF);
+        mPulsePaint.setColor(0xFF7C3AED);
         render();
     }
 
@@ -181,7 +181,7 @@ public class ControlFps extends ControlButton {
         int unitStart = number.length();
         out.setSpan(new RelativeSizeSpan(0.66f), unitStart, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        out.setSpan(new ForegroundColorSpan(0x9AF2F3F5), unitStart, text.length(),
+        out.setSpan(new ForegroundColorSpan(0xFFA78BFA), unitStart, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         out.setSpan(new StyleSpan(Typeface.NORMAL), unitStart, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

@@ -58,6 +58,8 @@ public class ControlLayout extends FrameLayout {
 	private final java.util.ArrayList<Object[]> mGuideLabels = new java.util.ArrayList<>();  // {x,y,text}
 	private android.graphics.Paint mGuideCorePaint, mGuideGlowPaint, mGuideCapPaint;
 	private android.graphics.Paint mGuideLabelBgPaint, mGuideLabelTextPaint;
+	private android.graphics.Paint mEditIdleFillPaint, mEditIdleStrokePaint, mEditSelGlowPaint, mEditSelStrokePaint;
+	private net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface mSelectedControl;
 	private boolean mGuidesActive;
 	private float mGuideAlpha = 0f;
 	private android.animation.ValueAnimator mGuideAlphaAnimator;
@@ -68,25 +70,49 @@ public class ControlLayout extends FrameLayout {
 		if (mGuideCorePaint != null) return;
 		float d = getResources().getDisplayMetrics().density;
 		mGuideCorePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-		mGuideCorePaint.setColor(0xF2E9EBF2);            // platinum core — razor thin
-		mGuideCorePaint.setStrokeWidth(Math.max(1f, 0.8f * d));
+		mGuideCorePaint.setColor(0xF2A78BFA);            // bright violet core — razor thin
+		mGuideCorePaint.setStrokeWidth(Math.max(1f, 0.9f * d));
 
 		mGuideGlowPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-		mGuideGlowPaint.setColor(0x22B9BEC9);            // whisper glow
-		mGuideGlowPaint.setStrokeWidth(3f * d);
+		mGuideGlowPaint.setColor(0x3D7C3AED);            // purple glow
+		mGuideGlowPaint.setStrokeWidth(3.5f * d);
 
 		mGuideCapPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-		mGuideCapPaint.setColor(0xCCE9EBF2);
+		mGuideCapPaint.setColor(0xCCA78BFA);
 		mGuideCapPaint.setStrokeWidth(Math.max(1f, 1f * d));
 		mGuideCapPaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
 
 		mGuideLabelBgPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-		mGuideLabelBgPaint.setColor(0xE8141519);
+		mGuideLabelBgPaint.setColor(0xE818181B);
 		mGuideLabelTextPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-		mGuideLabelTextPaint.setColor(0xFFD8DCE4);
+		mGuideLabelTextPaint.setColor(0xFFFFFFFF);
 		mGuideLabelTextPaint.setTextSize(9f * d);
 		mGuideLabelTextPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
 		mGuideLabelTextPaint.setFakeBoldText(true);
+		setWillNotDraw(false);
+	}
+
+	private void ensureEditorOverlayPaints() {
+		if (mEditIdleStrokePaint != null) return;
+		float d = getResources().getDisplayMetrics().density;
+		mEditIdleFillPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+		mEditIdleFillPaint.setStyle(android.graphics.Paint.Style.FILL);
+		mEditIdleFillPaint.setColor(0x147C3AED);
+
+		mEditIdleStrokePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+		mEditIdleStrokePaint.setStyle(android.graphics.Paint.Style.STROKE);
+		mEditIdleStrokePaint.setColor(0x667C3AED);
+		mEditIdleStrokePaint.setStrokeWidth(Math.max(1f, 1.1f * d));
+
+		mEditSelGlowPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+		mEditSelGlowPaint.setStyle(android.graphics.Paint.Style.STROKE);
+		mEditSelGlowPaint.setColor(0x4D7C3AED);
+		mEditSelGlowPaint.setStrokeWidth(Math.max(4f, 6f * d));
+
+		mEditSelStrokePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+		mEditSelStrokePaint.setStyle(android.graphics.Paint.Style.STROKE);
+		mEditSelStrokePaint.setColor(0xFF7C3AED);
+		mEditSelStrokePaint.setStrokeWidth(Math.max(2f, 2f * d));
 		setWillNotDraw(false);
 	}
 
@@ -341,6 +367,33 @@ public class ControlLayout extends FrameLayout {
 	@Override
 	protected void dispatchDraw(android.graphics.Canvas canvas) {
 		super.dispatchDraw(canvas);
+		if (mModifiable) {
+			ensureEditorOverlayPaints();
+			android.graphics.RectF r = mTmpRect;
+			for (int i = 0; i < getChildCount(); i++) {
+				View child = getChildAt(i);
+				if (!(child instanceof net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface)) continue;
+				if (!child.isShown()) continue;
+				net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface ci =
+						(net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface) child;
+				visualRect(child, r);
+				float radius;
+				if (ci instanceof net.kdt.pojavlaunch.customcontrols.buttons.ControlJoystick) {
+					radius = Math.min(r.width(), r.height()) / 2f;
+				} else {
+					ControlData props = ci.getProperties();
+					float maxR = Math.min(r.width(), r.height()) / 2f;
+					radius = props != null ? (maxR * Math.max(0f, Math.min(100f, props.cornerRadius)) / 100f) : 0f;
+				}
+				if (ci == mSelectedControl) {
+					canvas.drawRoundRect(r, radius, radius, mEditSelGlowPaint);
+					canvas.drawRoundRect(r, radius, radius, mEditSelStrokePaint);
+				} else {
+					canvas.drawRoundRect(r, radius, radius, mEditIdleFillPaint);
+					canvas.drawRoundRect(r, radius, radius, mEditIdleStrokePaint);
+				}
+			}
+		}
 		if (mGuideCorePaint == null || mGuideSegments.isEmpty() || mGuideAlpha <= 0.01f) return;
 		float d = getResources().getDisplayMetrics().density;
 		int coreAlpha = (int) (mGuideCorePaint.getAlpha() * mGuideAlpha);
@@ -672,11 +725,13 @@ public class ControlLayout extends FrameLayout {
 		}
 		mModifiable = isModifiable;
 		if(isModifiable){
+			setWillNotDraw(false);
 			// In edit mode, all controls have to be shown
 			for(ControlInterface button : getButtonChildren()){
 				button.setVisible(true);
 			}
 		}
+		invalidate();
 	}
 
 	public boolean getModifiable(){
@@ -710,6 +765,10 @@ public class ControlLayout extends FrameLayout {
     @Override
     public void onViewRemoved(View child) {
         super.onViewRemoved(child);
+        if (child == mSelectedControl) {
+            mSelectedControl = null;
+            invalidate();
+        }
         if(child instanceof ControlInterface && mControlDialog != null){
 			mControlDialog.disappearColor();
             mControlDialog.disappear(false);
@@ -734,6 +793,8 @@ public class ControlLayout extends FrameLayout {
 		}
 
 		mControlDialog.internalChanges = true;
+		mSelectedControl = button;
+		invalidate();
 		mControlDialog.setCurrentlyEditedButton(button);
 		mEditOpenedAt = android.os.SystemClock.uptimeMillis();
 
@@ -844,6 +905,8 @@ public class ControlLayout extends FrameLayout {
 			mControlDialog.disappear(true);
 		}
 
+		mSelectedControl = null;
+		invalidate();
 		if(mActionRow != null) mActionRow.setFollowedButton(null);
 		if(mHandleView != null) mHandleView.hideImmediately();
 	}

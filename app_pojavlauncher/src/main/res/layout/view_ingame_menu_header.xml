@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Drawer header (Phase 9): profile name + version + GAME MENU kicker. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -28,10 +27,11 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.18"
+            android:letterSpacing="0.16"
             android:text="GAME MENU"
-            android:textColor="#8A909C"
-            android:textSize="9.5sp" />
+            android:textColor="@color/zero_accent_light"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/igm_hdr_esc"
@@ -42,7 +42,7 @@
             android:gravity="center"
             android:paddingHorizontal="8dp"
             android:text="SWIPE ›"
-            android:textColor="#5C6068"
+            android:textColor="@color/zero_text_secondary"
             android:textSize="9sp" />
     </LinearLayout>
 
@@ -52,11 +52,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:ellipsize="end"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="sans-serif-black"
         android:maxLines="1"
         android:text="Profile"
-        android:textColor="#F4F6F9"
-        android:textSize="17sp" />
+        android:textColor="@color/zero_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/igm_hdr_sub"
@@ -67,12 +68,12 @@
         android:fontFamily="monospace"
         android:maxLines="1"
         android:text="1.21"
-        android:textColor="#8A909C"
-        android:textSize="10.5sp" />
+        android:textColor="@color/zero_text_secondary"
+        android:textSize="11sp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="12dp"
-        android:background="#2B2F38" />
+        android:background="@color/zero_border" />
 </LinearLayout>

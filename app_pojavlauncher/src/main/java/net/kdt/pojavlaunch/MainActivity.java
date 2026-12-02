@@ -205,6 +205,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 ImageView icon = view.findViewById(R.id.menu_item_icon);
                 if (icon != null && position < inGameIcons.length) {
                     icon.setImageResource(inGameIcons[position]);
+                    icon.setColorFilter(0xFFA78BFA);
                 }
                 return view;
             }
@@ -573,7 +574,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 0, numLen, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new android.text.style.ForegroundColorSpan(color),
                 0, numLen, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.setSpan(new android.text.style.ForegroundColorSpan(0xFF9AA0AE),
+        text.setSpan(new android.text.style.ForegroundColorSpan(0xFFA78BFA),
                 numLen, text.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                 0, numLen, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -640,7 +641,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 0, num.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new android.text.style.ForegroundColorSpan(numColor),
                 0, num.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.setSpan(new android.text.style.ForegroundColorSpan(0xFF9AA0AE),
+        text.setSpan(new android.text.style.ForegroundColorSpan(0xFFA78BFA),
                 num.length(), text.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                 0, num.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);

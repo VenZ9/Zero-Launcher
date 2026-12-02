@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Side sheet frame — hosts Quick Settings, the control editor and the colour
-     picker. Phase 11: back to the plain original shape (title · divider · body ·
-     two borderless buttons). Contract ids for SideDialogView:
-       side_dialog_title_textview · side_dialog_title_divider ·
-       side_dialog_scrollview · side_dialog_start_button · side_dialog_end_button -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="@dimen/_280sdp"
@@ -15,18 +10,22 @@
 
     <TextView
         android:id="@+id/side_dialog_title_textview"
-        style="@style/TextAppearance.AppCompat.Large"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-black"
         android:padding="@dimen/padding_moderate"
+        android:textColor="@color/zero_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold"
         android:visibility="gone"
         tools:text="Quick settings"
         tools:visibility="visible" />
 
     <View
         android:id="@+id/side_dialog_title_divider"
-        style="@style/ThickDivider"
         android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/zero_border"
         android:visibility="gone"
         tools:visibility="visible" />
 
@@ -40,7 +39,9 @@
 
     <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingBottom="4dp">
 
         <Button
             android:id="@+id/side_dialog_start_button"
@@ -48,6 +49,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
+            android:fontFamily="sans-serif-medium"
+            android:textAllCaps="false"
+            android:textColor="@color/zero_text_secondary"
             android:visibility="gone"
             tools:text="Cancel"
             tools:visibility="visible" />
@@ -58,6 +62,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
+            android:fontFamily="sans-serif-medium"
+            android:textAllCaps="false"
+            android:textColor="@color/zero_accent_light"
+            android:textStyle="bold"
             android:visibility="gone"
             tools:ignore="RelativeOverlap"
             tools:text="Confirm"
