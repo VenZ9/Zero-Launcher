@@ -663,7 +663,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
 
     private void cloneCurrentInstance() {
         if (mTempProfile == null) return;
-        save();
+        readInputsFromUi();
         mBgExecutor.execute(() -> {
             try {
                 LauncherProfiles.load();
