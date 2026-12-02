@@ -44,12 +44,15 @@ public class ModsSearchFragment extends Fragment {
 
     public static final String TAG = "ModsSearchFragment";
 
-    private static final String[] TAB_TITLES = {"Mods", "Resource Packs", "Shaders"};
-    private static final String[] TAB_TYPES  = {"mod", "resourcepack", "shader"};
+    private static final String[] TAB_TITLES = {"Mods", "Resource Packs", "Shaders", "Worlds"};
+    private static final String[] TAB_TYPES  = {"mod", "resourcepack", "shader", "world"};
 
     private EditText mSearchEditText;
     private ImageButton mFilterButton;
     private View mFilterDot;
+    private View mInstancePicker;
+    private TextView mInstanceName;
+    private android.widget.PopupWindow mInstancePopup;
     private ViewPager2 mViewPager;
     private DownloadTabAdapter mTabAdapter;
     private LinearLayout mTabBar;
@@ -107,12 +110,21 @@ public class ModsSearchFragment extends Fragment {
         mSearchEditText = view.findViewById(R.id.search_mod_edittext);
         mFilterButton = view.findViewById(R.id.search_mod_filter);
         mFilterDot = view.findViewById(R.id.search_mod_filter_dot);
+        mInstancePicker = view.findViewById(R.id.mod_store_instance_picker);
+        mInstanceName = view.findViewById(R.id.mod_store_instance_name);
         mViewPager = view.findViewById(R.id.download_view_pager);
         mTabBar = view.findViewById(R.id.tab_bar);
         mTabIndicator = view.findViewById(R.id.tab_indicator);
         mTabScroll = view.findViewById(R.id.tab_scroll);
         mSortBar = view.findViewById(R.id.sort_chip_bar);
         buildSortChips();
+
+        resolveInitialProfileKey();
+        refreshInstanceLabel();
+        if (mInstancePicker != null) {
+            UiMotion.pressFeedback(mInstancePicker);
+            mInstancePicker.setOnClickListener(v -> showInstanceSelectorPopup(v));
+        }
 
         ImageButton backButton = view.findViewById(R.id.mod_store_back);
         backButton.setOnClickListener(v -> {
@@ -131,7 +143,7 @@ public class ModsSearchFragment extends Fragment {
 
         mTabAdapter = new DownloadTabAdapter(this, TAB_TYPES);
         mViewPager.setAdapter(mTabAdapter);
-        mViewPager.setOffscreenPageLimit(2);
+        mViewPager.setOffscreenPageLimit(3);
         mViewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
@@ -621,12 +633,174 @@ public class ModsSearchFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (mInstancePopup != null) {
+            mInstancePopup.dismiss();
+            mInstancePopup = null;
+        }
         super.onDestroyView();
         mSearchHandler.removeCallbacks(mSearchRunnable);
         if (mFragmentLifecycleCallbacks != null) {
             getChildFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks);
             mFragmentLifecycleCallbacks = null;
         }
+    }
+
+    private void resolveInitialProfileKey() {
+        try {
+            LauncherProfiles.load();
+            if (mProfileKey != null && !mProfileKey.isEmpty()
+                    && LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles.containsKey(mProfileKey)) {
+                return;
+            }
+            String saved = net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF
+                    .getString(net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+            if (saved != null && !saved.isEmpty()
+                    && LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles.containsKey(saved)) {
+                mProfileKey = saved;
+                return;
+            }
+            for (java.util.Map.Entry<String, MinecraftProfile> e : LauncherProfiles.getOrderedEntries()) {
+                if (e.getKey() != null && !e.getKey().isEmpty() && e.getValue() != null) {
+                    mProfileKey = e.getKey();
+                    return;
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void refreshInstanceLabel() {
+        if (mInstanceName == null) return;
+        MinecraftProfile p = resolveActiveProfile();
+        if (p != null) {
+            String label = (p.name != null && !p.name.trim().isEmpty())
+                    ? p.name.trim()
+                    : (p.lastVersionId != null ? p.lastVersionId : "Instance");
+            mInstanceName.setText(label);
+        } else {
+            mInstanceName.setText(R.string.zero_home_select_profile);
+        }
+    }
+
+    private void selectInstance(@NonNull String key) {
+        mProfileKey = key;
+        net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF.edit()
+                .putString(net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_KEY_CURRENT_PROFILE, key)
+                .apply();
+        refreshInstanceLabel();
+        for (Fragment f : getChildFragmentManager().getFragments()) {
+            if (f instanceof DownloadListFragment) {
+                ((DownloadListFragment) f).setProfileKey(key);
+            }
+        }
+        applyInstanceRules();
+    }
+
+    private void showInstanceSelectorPopup(@NonNull View anchor) {
+        Context ctx = getContext();
+        if (ctx == null || !isAdded()) return;
+        if (mInstancePopup != null) {
+            mInstancePopup.dismiss();
+            mInstancePopup = null;
+        }
+        try {
+            LauncherProfiles.load();
+        } catch (Throwable ignored) {}
+
+        float dp = getResources().getDisplayMetrics().density;
+        LinearLayout panel = new LinearLayout(ctx);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundResource(R.drawable.bg_lh_menu);
+        int pad = Math.round(10 * dp);
+        panel.setPadding(pad, pad, pad, pad);
+
+        int count = 0;
+        for (java.util.Map.Entry<String, MinecraftProfile> e : LauncherProfiles.getOrderedEntries()) {
+            final String key = e.getKey();
+            final MinecraftProfile profile = e.getValue();
+            if (key == null || key.isEmpty() || profile == null) continue;
+            if (profile.name == null || profile.name.trim().isEmpty()) continue;
+
+            boolean active = key.equals(mProfileKey);
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setBackgroundResource(active ? R.drawable.acc_row_active : R.drawable.acc_row);
+            int padH = Math.round(12 * dp), padV = Math.round(9 * dp);
+            row.setPadding(padH, padV, padH, padV);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = Math.round(6 * dp);
+            row.setLayoutParams(lp);
+
+            LinearLayout textCol = new LinearLayout(ctx);
+            textCol.setOrientation(LinearLayout.VERTICAL);
+            textCol.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView title = new TextView(ctx);
+            title.setText(profile.name.trim());
+            title.setTextColor(0xFFFFFFFF);
+            title.setTextSize(13f);
+            title.setTypeface(null, Typeface.BOLD);
+            title.setSingleLine(true);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            textCol.addView(title);
+
+            if (profile.lastVersionId != null && !profile.lastVersionId.isEmpty()) {
+                TextView sub = new TextView(ctx);
+                sub.setText(profile.lastVersionId);
+                sub.setTextColor(0xFFA0A5B0);
+                sub.setTextSize(10.5f);
+                sub.setSingleLine(true);
+                textCol.addView(sub);
+            }
+            row.addView(textCol);
+
+            if (active) {
+                android.widget.ImageView check = new android.widget.ImageView(ctx);
+                check.setImageResource(R.drawable.ic_zero_check);
+                check.setColorFilter(ContextCompat.getColor(ctx, R.color.zero_accent));
+                int sz = Math.round(17 * dp);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(sz, sz);
+                clp.leftMargin = Math.round(8 * dp);
+                check.setLayoutParams(clp);
+                row.addView(check);
+            }
+
+            row.setOnClickListener(v -> {
+                if (mInstancePopup != null) mInstancePopup.dismiss();
+                selectInstance(key);
+            });
+            panel.addView(row);
+            count++;
+        }
+
+        if (count == 0) {
+            Toast.makeText(ctx, "No instances available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        panel.measure(
+                View.MeasureSpec.makeMeasureSpec(Math.round(270 * dp), View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int w = Math.max(panel.getMeasuredWidth(), Math.round(210 * dp));
+        android.widget.ScrollView scroller = new android.widget.ScrollView(ctx);
+        scroller.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        scroller.addView(panel);
+
+        final android.widget.PopupWindow popup = new android.widget.PopupWindow(
+                scroller, w, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setOutsideTouchable(true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        popup.setElevation(14 * dp);
+        popup.setClippingEnabled(true);
+        popup.setOnDismissListener(() -> {
+            if (mInstancePopup == popup) mInstancePopup = null;
+        });
+        mInstancePopup = popup;
+        popup.showAsDropDown(anchor, 0, Math.round(6 * dp));
     }
 
     /**

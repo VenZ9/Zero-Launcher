@@ -1741,10 +1741,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_add, getString(R.string.zero_home_new_profile),
                 () -> CreationTypeDialog.show(this)));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_search, getString(R.string.zero_home_browse_title),
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_search,
+                "Browse Mods/Shaders/Packs and Worlds",
                 this::openBrowseMods));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_database, "Resource & Shader Packs",
-                this::openResourceBrowser));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_folder, "Open Game Folder",
                 this::openGameFolder));
         presentAnchoredPopup(anchor, panel, Math.round(240 * dp));
@@ -1756,13 +1755,10 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         float dp = getResources().getDisplayMetrics().density;
 
         LinearLayout panel = createPopupPanel(ctx, dp);
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_mods, "Browse Mods (Modrinth / CF)",
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_mods,
+                "Browse Mods/Shaders/Packs and Worlds",
                 this::openBrowseMods));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_download_arrow, "Resource Packs & Shaders",
-                this::openResourceBrowser));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_grid, "Browse Worlds",
-                () -> navigateTo(CurseForgeWorldsFragment.class, "CurseForgeWorldsFragment", null)));
-        presentAnchoredPopup(anchor, panel, Math.round(248 * dp));
+        presentAnchoredPopup(anchor, panel, Math.round(290 * dp));
     }
 
     private void showManagerMenu(@NonNull View anchor) {
@@ -1773,8 +1769,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LinearLayout panel = createPopupPanel(ctx, dp);
         panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_mods, "Manage Mods",
                 this::openManageMods));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_download_arrow, "Resource & Shader Packs",
-                this::openResourceBrowser));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_layers, "Manage Instances",
                 () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_folder, "Open Game Folder",
@@ -1967,15 +1961,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         Bundle args = new Bundle(1);
         args.putString(ManageModsFragment.BUNDLE_PROFILE_KEY, mPrimaryKey);
         navigateTo(ModsSearchFragment.class, ModsSearchFragment.TAG, args);
-    }
-
-    private void openResourceBrowser() {
-        if (getActivity() == null) return;
-        if (mPrimaryKey != null) {
-            LauncherPreferences.DEFAULT_PREF.edit()
-                    .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, mPrimaryKey).apply();
-        }
-        ResourceBrowserDialog.show(requireActivity());
     }
 
     private String formatLastUsed(@Nullable String raw) {

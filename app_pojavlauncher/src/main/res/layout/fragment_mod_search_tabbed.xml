@@ -48,24 +48,55 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/zero_mods_browse_subtitle"
-                android:textColor="@color/zero_text_secondary"
-                android:textSize="10sp"
-                android:visibility="gone" />
+            <!-- Instance Selector Dropdown Pill -->
+            <LinearLayout
+                android:id="@+id/mod_store_instance_picker"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_zero_pill_1px"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_layers"
+                    app:tint="@color/zero_accent_light" />
+
+                <TextView
+                    android:id="@+id/mod_store_instance_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:maxWidth="136dp"
+                    android:singleLine="true"
+                    android:text="@string/zero_home_select_profile"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="11.5sp" />
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down"
+                    app:tint="@color/zero_accent" />
+            </LinearLayout>
 
             <!-- rounded search pill -->
             <LinearLayout
                 android:id="@+id/search_capsule_container"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_zero_search_pill"
                 android:gravity="center_vertical"

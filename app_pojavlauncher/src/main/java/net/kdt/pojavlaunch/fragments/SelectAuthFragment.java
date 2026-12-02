@@ -27,15 +27,23 @@ public class SelectAuthFragment extends Fragment {
         View mLocalButton = view.findViewById(R.id.button_local_authentication);
         View mBackButton = view.findViewById(R.id.auth_select_back);
 
-        // Load crisp Steve skin head for Local / Offline card
+        // Load crisp pixel-art Steve skin head for Local / Offline card
         android.widget.ImageView localHead = view.findViewById(R.id.auth_local_head_icon);
         if (localHead != null) {
+            android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+            opts.inScaled = false;
             android.graphics.Bitmap steveSkin = android.graphics.BitmapFactory.decodeResource(
-                    getResources(), R.drawable.cs_default_skin);
+                    getResources(), R.drawable.cs_default_skin, opts);
             if (steveSkin != null) {
                 android.graphics.Bitmap head = net.kdt.pojavlaunch.value.MinecraftAccount.extractSkinHead(steveSkin);
                 steveSkin.recycle();
-                if (head != null) localHead.setImageBitmap(head);
+                if (head != null) {
+                    android.graphics.Bitmap crisp = android.graphics.Bitmap.createScaledBitmap(head, 128, 128, false);
+                    head.recycle();
+                    android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), crisp);
+                    bd.setFilterBitmap(false);
+                    localHead.setImageDrawable(bd);
+                }
             }
         }
 
