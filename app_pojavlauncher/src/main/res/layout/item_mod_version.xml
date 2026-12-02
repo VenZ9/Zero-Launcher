@@ -50,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:letterSpacing="0.01" />
 
             <!-- Badges Row -->
@@ -67,7 +67,7 @@
                     android:layout_height="20dp"
                     android:textColor="@color/zero_accent_light"
                     android:textSize="9sp"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:gravity="center"
                     android:background="@drawable/bg_neo_badge_accent"
                     android:paddingHorizontal="8dp"
@@ -79,7 +79,7 @@
                     android:layout_height="20dp"
                     android:textColor="#8E9EB5"
                     android:textSize="9sp"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:gravity="center"
                     android:background="@drawable/bg_neo_badge"
                     android:paddingHorizontal="8dp"
@@ -91,7 +91,7 @@
                     android:layout_height="20dp"
                     android:textColor="#8E9EB5"
                     android:textSize="9sp"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:gravity="center"
                     android:background="@drawable/bg_neo_badge"
                     android:paddingHorizontal="8dp"
@@ -103,7 +103,7 @@
                     android:layout_height="20dp"
                     android:textColor="#10B981"
                     android:textSize="9sp"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:gravity="center"
                     android:background="@drawable/bg_neo_badge"
                     android:paddingHorizontal="8dp"
@@ -115,7 +115,7 @@
                     android:layout_height="20dp"
                     android:textColor="#627289"
                     android:textSize="9sp"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:gravity="center"
                     android:background="@drawable/bg_neo_badge"
                     android:paddingHorizontal="8dp" />

@@ -23,7 +23,7 @@
         android:fontFamily="monospace"
         android:gravity="center"
         android:text="17"
-        android:textColor="#E6E9EF"
+        android:textColor="#8B5CF6"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:maxLines="1"
             android:text="Java 17"
             android:textColor="#F4F6F9"
@@ -67,9 +67,9 @@
         android:gravity="center"
         android:paddingHorizontal="8dp"
         android:text="DEFAULT"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/zero_display"
         android:letterSpacing="0.08"
-        android:textColor="#C9CED8"
+        android:textColor="#7C3AED"
         android:textSize="8.5sp"
         android:visibility="gone" />
 

@@ -118,18 +118,7 @@ public final class HomeTutorial {
      * Start the tutorial sequence if it has not been completed.
      */
     public static boolean maybeStart(@Nullable Activity activity) {
-        if (activity == null) return false;
-        try {
-            if (activity.isFinishing()) return false;
-            if (TutorialEngine.isShowing()) return false;
-            if (!TutorialEngine.shouldAutoStart(activity, getSequence())) return false;
-            if (!isHomeVisible(activity)) return false;
-        } catch (Throwable ignored) { return false; }
-
-        try {
-            TutorialEngine.start(activity, getSequence());
-            return true;
-        } catch (Throwable ignored) { return false; }
+        return false;
     }
 
     private static boolean isHomeVisible(@NonNull Activity activity) {

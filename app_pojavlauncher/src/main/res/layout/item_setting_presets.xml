@@ -40,7 +40,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="Quick Device Optimizer"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="13sp" />
@@ -101,7 +101,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="4GB RAM Phone (Budget / Low-End)"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="12.5sp" />
@@ -121,7 +121,7 @@
             android:layout_width="wrap_content"
             android:layout_height="28dp"
             android:background="@drawable/ss_value_pill"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:gravity="center"
             android:letterSpacing="0.08"
             android:paddingHorizontal="16dp"
@@ -166,7 +166,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="6GB RAM Phone (Balanced / Mid-Range)"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="12.5sp" />
@@ -186,7 +186,7 @@
             android:layout_width="wrap_content"
             android:layout_height="28dp"
             android:background="@drawable/ss_value_pill"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:gravity="center"
             android:letterSpacing="0.08"
             android:paddingHorizontal="16dp"
@@ -231,7 +231,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="8GB+ RAM Phone (Flagship / Ultra)"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="12.5sp" />
@@ -251,7 +251,7 @@
             android:layout_width="wrap_content"
             android:layout_height="28dp"
             android:background="@drawable/ss_value_pill"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:gravity="center"
             android:letterSpacing="0.08"
             android:paddingHorizontal="16dp"

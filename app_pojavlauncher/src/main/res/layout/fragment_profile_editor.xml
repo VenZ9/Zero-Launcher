@@ -562,7 +562,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="@font/zero_display"
                                 android:maxLines="1"
                                 android:text="@string/zero_prof_default_renderer"
                                 android:textColor="@color/zero_text_primary"
@@ -586,7 +586,7 @@
                             android:layout_height="28dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/pe_zero_change_pill"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:gravity="center"
                             android:letterSpacing="0.08"
                             android:paddingHorizontal="11dp"
@@ -958,7 +958,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="@font/zero_display"
                                 android:maxLines="1"
                                 android:text="@string/zero_prof_default_runtime"
                                 android:textColor="@color/zero_text_primary"
@@ -982,7 +982,7 @@
                             android:layout_height="28dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/pe_zero_change_pill"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:gravity="center"
                             android:letterSpacing="0.08"
                             android:paddingHorizontal="11dp"
@@ -1195,6 +1195,18 @@
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/vprof_btn_mc_options"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_zero_card_featured"
+                    android:text="Edit Game Video Options (options.txt)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
         </LinearLayout>

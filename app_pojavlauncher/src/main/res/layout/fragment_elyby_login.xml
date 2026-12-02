@@ -64,7 +64,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:includeFontPadding="false"
                         android:letterSpacing="0.16"
                         android:text="@string/zero_auth_ely_eyebrow"
@@ -167,7 +167,7 @@
                 android:background="@drawable/bg_zero_btn_purple_grad"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:gravity="center"
                 android:letterSpacing="0.04"
                 android:text="Login   &gt;"

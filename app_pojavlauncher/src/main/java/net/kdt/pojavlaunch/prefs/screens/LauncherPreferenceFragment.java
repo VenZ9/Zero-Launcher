@@ -103,7 +103,7 @@ public class LauncherPreferenceFragment extends Fragment {
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
-            "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
+            "resolutionRatio", "renderer", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
             "buttonscale", "mousescale", "mousespeed", "enableGyro", "gyroSensitivity", "gyroSmoothing",
             "timeLongPressTrigger", "disableDoubleTap", "mouse_start", "always_grab_mouse",
             "gamepad_remap_action", "gamepad_deadzone_scale", "gamepadPassthru", "touchControllerVibrateLength"));
@@ -655,7 +655,7 @@ public class LauncherPreferenceFragment extends Fragment {
         try {
             net.kdt.pojavlaunch.prefs.SharedSettings.syncIntoPreferences(context);
         } catch (Throwable ignored) {}
-        SharedPreferences mainPrefs = context.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+        SharedPreferences mainPrefs = context.getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
         SharedPreferences draftPrefs = SettingsSaveManager.getDraftPrefs(context);
         SharedPreferences.Editor editor = draftPrefs.edit();
         editor.clear();
@@ -743,6 +743,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Display":
                 items.add(new SettingItem("perf_presets_display", SettingItem.TYPE_PRESET_PANEL,
                         "Quick Device Optimizer", "1-Click auto-tuning for your device", null));
+                items.add(buildRendererSettingItem());
                 items.add(new SettingItem("resolutionRatio", SettingItem.TYPE_SLIDER,
                         "Resolution", "Lower for more FPS. 100% is native sharpness.", 100)
                         .setSliderConfig(25, 100, 5, " %"));
@@ -922,6 +923,7 @@ public class LauncherPreferenceFragment extends Fragment {
                 case "Video & Graphics":
                     List<SettingItem> graphicsItems = new ArrayList<>();
                     graphicsItems.add(new SettingItem("perf_presets_graphics", SettingItem.TYPE_PRESET_PANEL, "Performance Presets", "", null));
+                    graphicsItems.add(buildRendererSettingItem());
                     graphicsItems.add(new SettingItem("mg_renderer_setting_angle", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_angle), "Select backend ANGLE configuration", "1").setDropdownOptions(new String[]{"Vulkan", "OpenGL (System)", "OpenGLES"}, new String[]{"1", "2", "3"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_multidraw", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_multidraw), "Select multidraw emulation style", "0").setDropdownOptions(new String[]{"Auto", "Prefer Indirect", "Prefer BaseVertex", "Prefer MultiDraw Indirect", "Force DrawElements"}, new String[]{"0", "1", "2", "3", "4"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_fsr", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_title_fsr), "Enable AMD FSR scaler", "0").setDropdownOptions(new String[]{"Disabled", "25%", "50%", "75%", "100%"}, new String[]{"0", "1", "2", "3", "4"}));
@@ -1078,7 +1080,7 @@ public class LauncherPreferenceFragment extends Fragment {
                                 .setMessage("Are you sure you want to reset all settings to defaults?")
                                 .setPositiveButton("Reset", (dialog, which) -> {
                                     mDraftPrefs.edit().clear().commit();
-                                    requireContext().getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE).edit().clear().commit();
+                                    requireContext().getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE).edit().clear().commit();
                                     LauncherPreferences.loadPreferences(requireContext());
                                     Toast.makeText(requireContext(), "Settings reset successfully", Toast.LENGTH_SHORT).show();
                                     requireActivity().recreate();
@@ -1342,6 +1344,51 @@ public class LauncherPreferenceFragment extends Fragment {
         }, 420);
     }
 
+    private SettingItem buildRendererSettingItem() {
+        List<String> labels = new ArrayList<>();
+        List<String> values = new ArrayList<>();
+        labels.add("Automatic (Smart Per-Version)");
+        values.add("auto");
+        Context ctx = getContext();
+        if (ctx != null) {
+            try {
+                Tools.RenderersList compat = Tools.getCompatibleRenderers(ctx);
+                if (compat != null && compat.rendererIds != null && compat.rendererDisplayNames != null) {
+                    int n = Math.min(compat.rendererIds.size(), compat.rendererDisplayNames.length);
+                    for (int i = 0; i < n; i++) {
+                        String id = compat.rendererIds.get(i);
+                        String name = compat.rendererDisplayNames[i];
+                        if (id != null && !values.contains(id)) {
+                            labels.add(name != null ? name : id);
+                            values.add(id);
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+        }
+        // Always include core Zero renderers cleanly even before native scan
+        String[][] core = {
+                {"opengles_mobileglues", "MobileGlues (OpenGL 4.x · Best for 1.17–1.21+)"},
+                {"opengles3_ltw", "LTW · ANGLE (OpenGL 3.x · Ultra Compatible)"},
+                {"opengles3_desktopgl_zink_kopper", "Vulkan Zink (Mesa Kopper · Desktop GL 4.6)"},
+                {"opengles2", "Holy GL4ES (OpenGL ES 2/3 · Legacy 1.7–1.16)"},
+                {"opengles3_KW", "Krypton Wrapper (OpenGL ES 2)"},
+                {"gallium_freedreno", "Turnip / Freedreno (Adreno GPU)"},
+                {"gallium_panfrost", "Panfrost (Mali GPU)"}
+        };
+        for (String[] pair : core) {
+            if (!values.contains(pair[0])) {
+                values.add(pair[0]);
+                labels.add(pair[1]);
+            }
+        }
+        return new SettingItem("renderer", SettingItem.TYPE_DROPDOWN,
+                "Video Renderer",
+                "Select global graphics translation backend (MobileGlues, LTW, Vulkan Zink, GL4ES, Freedreno, Panfrost)",
+                "auto")
+                .setDropdownOptions(labels.toArray(new String[0]), values.toArray(new String[0]));
+    }
+
     // ── Performance Mode cards ──────────────────────────────────────────────────────────────────
     // The mode labels live here and nowhere else: the dropdown, the summary line and the
     // confirmation sheet are all rendered from PerformanceMode, so adding a mode is a one-file change.
@@ -1525,7 +1572,7 @@ public class LauncherPreferenceFragment extends Fragment {
         boolean prevLandscape = mDraftPrefs.getBoolean("force_landscape", false);
         boolean prevNotch = LauncherPreferences.PREF_IGNORE_NOTCH;
 
-        SharedPreferences mainPrefs = context.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+        SharedPreferences mainPrefs = context.getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = mainPrefs.edit();
         for (Map.Entry<String, ?> entry : mDraftPrefs.getAll().entrySet()) {
             String key = entry.getKey();
@@ -1567,7 +1614,7 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private boolean verifySavedSettings(Context context) {
-        SharedPreferences mainPrefs = context.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+        SharedPreferences mainPrefs = context.getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
         SharedPreferences draftPrefs = SettingsSaveManager.getDraftPrefs(context);
         Map<String, ?> mainMap = mainPrefs.getAll();
         Map<String, ?> draftMap = draftPrefs.getAll();
@@ -2524,7 +2571,7 @@ public class LauncherPreferenceFragment extends Fragment {
             try {
                 android.content.SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                         ? LauncherPreferences.DEFAULT_PREF
-                        : ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                        : ctx.getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
                 android.content.SharedPreferences.Editor e = p.edit();
                 e.putInt("allocation", ram);
                 e.putInt("resolutionRatio", resolution);
@@ -2581,7 +2628,7 @@ public class LauncherPreferenceFragment extends Fragment {
             try {
                 android.content.SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                         ? LauncherPreferences.DEFAULT_PREF
-                        : panel.getContext().getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                        : panel.getContext().getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
                 cur = p.getString("perfPreset", null);
             } catch (Throwable ignored) {}
             if ("low".equals(cur)) { state.setText("4GB ACTIVE"); state.setVisibility(View.VISIBLE); }

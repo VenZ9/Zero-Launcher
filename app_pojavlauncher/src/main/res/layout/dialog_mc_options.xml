@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_zero_card_1px"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/pe_zero_icon_well">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_zero_nav_settings"
+                app:tint="@color/zero_accent_light" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/zero_display"
+                android:letterSpacing="0.14"
+                android:text="IN-GAME CONFIG EDITOR"
+                android:textColor="@color/zero_accent_light"
+                android:textSize="9.5sp" />
+
+            <TextView
+                android:id="@+id/mcopt_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/zero_display"
+                android:text="Minecraft options.txt"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/mcopt_close"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_zero_pill_1px"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="×"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <!-- 1-tap Presets -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/mcopt_preset_potato"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:fontFamily="@font/zero_display"
+            android:stateListAnimator="@null"
+            android:text="Max FPS Preset"
+            android:textAllCaps="false"
+            android:textColor="@color/zero_accent_light"
+            android:textSize="11sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/mcopt_preset_balanced"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:fontFamily="@font/zero_display"
+            android:stateListAnimator="@null"
+            android:text="Balanced Visuals"
+            android:textAllCaps="false"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Render Distance -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/zero_display"
+                    android:text="Render Distance"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/mcopt_render_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/zero_display"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/mcopt_render_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="30"
+                android:progress="6"
+                android:progressDrawable="@drawable/pe_zero_seek_progress"
+                android:thumb="@drawable/pe_zero_seek_thumb" />
+
+            <!-- Simulation Distance -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/zero_display"
+                    android:text="Simulation Distance"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/mcopt_sim_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/zero_display"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/mcopt_sim_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="27"
+                android:progress="1"
+                android:progressDrawable="@drawable/pe_zero_seek_progress"
+                android:thumb="@drawable/pe_zero_seek_thumb" />
+
+            <!-- Max FPS -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/zero_display"
+                    android:text="Max Framerate"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/mcopt_fps_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/zero_display"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/mcopt_fps_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="25"
+                android:progress="25"
+                android:progressDrawable="@drawable/pe_zero_seek_progress"
+                android:thumb="@drawable/pe_zero_seek_thumb" />
+
+            <!-- Gamma / Brightness -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/zero_display"
+                    android:text="Brightness / Fullbright Boost"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/mcopt_gamma_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/zero_display"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/mcopt_gamma_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="50"
+                android:progress="10"
+                android:progressDrawable="@drawable/pe_zero_seek_progress"
+                android:thumb="@drawable/pe_zero_seek_thumb" />
+
+            <!-- FOV -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/zero_display"
+                    android:text="Field of View (FOV)"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/mcopt_fov_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/zero_display"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/mcopt_fov_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="80"
+                android:progress="40"
+                android:progressDrawable="@drawable/pe_zero_seek_progress"
+                android:thumb="@drawable/pe_zero_seek_thumb" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/mcopt_vsync_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/zero_display"
+                android:text="Enable VSync in options.txt"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="13sp"
+                app:thumbTint="@color/switch_thumb_selector"
+                app:trackTint="@color/switch_track_selector" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/mcopt_clouds_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/zero_display"
+                android:text="Render Clouds"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="13sp"
+                app:thumbTint="@color/switch_thumb_selector"
+                app:trackTint="@color/switch_track_selector" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/mcopt_shadows_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/zero_display"
+                android:text="Entity Shadows"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="13sp"
+                app:thumbTint="@color/switch_thumb_selector"
+                app:trackTint="@color/switch_track_selector" />
+        </LinearLayout>
+    </ScrollView>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/mcopt_save_btn"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_zero_btn_purple_grad"
+        android:fontFamily="@font/zero_display"
+        android:stateListAnimator="@null"
+        android:text="Save options.txt"
+        android:textAllCaps="false"
+        android:textColor="@color/zero_text_primary"
+        android:textSize="13.5sp" />
+
+</LinearLayout>

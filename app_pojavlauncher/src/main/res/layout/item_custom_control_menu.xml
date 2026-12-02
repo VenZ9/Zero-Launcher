@@ -51,7 +51,7 @@
             android:layout_marginStart="13dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-black"
+            android:fontFamily="@font/zero_display"
             android:maxLines="1"
             android:textColor="@color/zero_text_primary"
             android:textSize="13sp"

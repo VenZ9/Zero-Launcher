@@ -41,7 +41,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:fontFamily="sans-serif-light"
+            android:fontFamily="@font/zero_display"
             android:text="@string/pt_title"
             android:textColor="@color/zero_text_primary"
             android:textSize="30sp" />
@@ -111,7 +111,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/pt_bta_name"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
@@ -173,7 +173,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/pt_jar_import_name"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
@@ -243,7 +243,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/pt_fabric_name"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
@@ -305,7 +305,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/pt_quilt_name"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
@@ -375,7 +375,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/pt_forge_name"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
@@ -437,7 +437,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/pt_neoforge_name"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="13sp" />
@@ -502,7 +502,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/pt_modpack_name"
                         android:textColor="#000000"
                         android:textSize="13sp"
@@ -566,7 +566,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
                         android:ellipsize="end"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:maxLines="2"
                         android:text="@string/pt_vanilla_name"
                         android:textColor="@color/zero_text_primary"

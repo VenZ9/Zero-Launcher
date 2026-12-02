@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ═══════════════════════════════════════════════════════════════════
-  CS LAUNCHER PLUS — RUNTIME CHOICE ROW (V4 REDESIGN)
+  ZERO LAUNCHER — RUNTIME CHOICE ROW (V4 REDESIGN)
   Card layout: [ Major Well ]  Java Name & Compatibility Chips   ( Check )
   While downloading, the progress track smoothly slides in.
   ═══════════════════════════════════════════════════════════════════
@@ -31,7 +31,7 @@
             android:id="@+id/runtime_major_text"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:gravity="center"
             android:text="21"
             android:textColor="#F8FAFC"
@@ -56,7 +56,7 @@
                 android:id="@+id/runtime_name_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="Java 21"
                 android:textColor="#F8FAFC"
                 android:textSize="16.5sp" />
@@ -67,7 +67,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/rt_chip"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:letterSpacing="0.06"
                 android:paddingStart="8dp"
                 android:paddingTop="2dp"
@@ -126,7 +126,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="0%"
                 android:textColor="#F8FAFC"
                 android:textSize="12sp" />

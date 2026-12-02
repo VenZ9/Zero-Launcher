@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ═══════════════════════════════════════════════════════════════════
-  CS LAUNCHER PLUS — MULTI-RT RUNTIME ROW (V4 REDESIGN)
+  ZERO LAUNCHER — MULTI-RT RUNTIME ROW (V4 REDESIGN)
   ═══════════════════════════════════════════════════════════════════
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -42,7 +42,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:maxLines="1"
             android:text="Java 17"
             android:textColor="#F8FAFC"

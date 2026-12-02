@@ -67,7 +67,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/ss_value_pill"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:gravity="center"
             android:minWidth="64dp"
             android:minHeight="32dp"

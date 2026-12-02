@@ -74,7 +74,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:includeFontPadding="false"
                     android:maxWidth="136dp"
                     android:singleLine="true"

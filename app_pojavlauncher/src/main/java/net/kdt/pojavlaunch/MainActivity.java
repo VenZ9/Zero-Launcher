@@ -522,7 +522,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         try {
             SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                     ? LauncherPreferences.DEFAULT_PREF
-                    : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                    : getSharedPreferences("zero_launcher_settings", MODE_PRIVATE);
             return p.getBoolean(key, false);
         } catch (Throwable ignored) { return false; }
     }
@@ -747,7 +747,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                         try {
                             SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                                     ? LauncherPreferences.DEFAULT_PREF
-                                    : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                                    : getSharedPreferences("zero_launcher_settings", MODE_PRIVATE);
                             p.edit()
                                     .putInt(keyX, (int) v.getTranslationX())
                                     .putInt(keyY, (int) v.getTranslationY())
@@ -772,7 +772,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             try {
                 SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                         ? LauncherPreferences.DEFAULT_PREF
-                        : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                        : getSharedPreferences("zero_launcher_settings", MODE_PRIVATE);
                 float tx = p.getInt(keyX, 0);
                 float ty = p.getInt(keyY, 0);
                 View parent = (View) chip.getParent();
@@ -797,7 +797,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         try {
             SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                     ? LauncherPreferences.DEFAULT_PREF
-                    : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                    : getSharedPreferences("zero_launcher_settings", MODE_PRIVATE);
             showFps = p.getBoolean("showFpsCounter", false);
             showMem = p.getBoolean("showMemoryChip", false);
             showThermal = p.getBoolean("hud_thermal_enabled", false);
@@ -949,7 +949,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
        } // If this fails.. oh well.
 
         // FIXME: Automatic detection should be based on provided hint GLFW_CONTEXT_VERSION_MAJOR and GLFW_CONTEXT_VERSION_MINOR
-        // Autoselect renderer
+        // Autoselect renderer: honor global Settings renderer if chosen, else smart-detect
+        if (Tools.LOCAL_RENDERER == null) {
+            String globalRenderer = net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_DEFAULT_RENDERER;
+            if (globalRenderer != null && !globalRenderer.isEmpty() && !"auto".equals(globalRenderer)) {
+                Tools.LOCAL_RENDERER = globalRenderer;
+            }
+        }
         if (Tools.LOCAL_RENDERER == null) {
             // Preferably we could detect when it is modded and swap to zink however that would also
             // cover optifine and vanilla+ configurations which are relatively common, degrading their

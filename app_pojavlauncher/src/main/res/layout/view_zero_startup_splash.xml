@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/welcome_back_overlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/zero_bg"
+    android:clickable="true"
+    android:elevation="28dp"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <!-- Radial violet glow -->
+    <View
+        android:id="@+id/zero_startup_aura"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_zero_startup_aura"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Center orbital logo + title + progress line -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:id="@+id/zero_startup_emblem"
+            android:layout_width="116dp"
+            android:layout_height="116dp">
+
+            <net.kdt.pojavlaunch.ui.ZeroStartupRingView
+                android:id="@+id/zero_startup_ring"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <FrameLayout
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_gravity="center"
+                android:background="@drawable/pe_zero_icon_well">
+
+                <ImageView
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_zero_launcher_symbol" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/zero_startup_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/zero_display"
+            android:letterSpacing="0.20"
+            android:text="ZERO LAUNCHER"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/zero_startup_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/zero_display"
+            android:letterSpacing="0.22"
+            android:text="OBSIDIAN ENGINE  ·  READY"
+            android:textColor="@color/zero_accent_light"
+            android:textSize="10.5sp" />
+
+        <FrameLayout
+            android:layout_width="180dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="20dp"
+            android:background="@color/zero_surface">
+
+            <View
+                android:id="@+id/zero_startup_bar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_zero_btn_purple_grad"
+                android:pivotX="0"
+                android:scaleX="0" />
+        </FrameLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

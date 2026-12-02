@@ -46,7 +46,7 @@
                 android:text="Browser Resources"
                 android:textColor="#F3F3F7"
                 android:textSize="15.5sp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:textStyle="bold" />
 
             <TextView

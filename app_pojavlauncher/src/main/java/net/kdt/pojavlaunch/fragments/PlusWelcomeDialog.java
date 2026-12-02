@@ -41,7 +41,7 @@ public final class PlusWelcomeDialog extends DialogFragment {
         try {
             return LauncherPreferences.DEFAULT_PREF != null
                     ? LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_SEEN, false)
-                    : context.getApplicationContext().getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE)
+                    : context.getApplicationContext().getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE)
                             .getBoolean(PREF_SEEN, false);
         } catch (Throwable ignored) {
             return false;
@@ -53,25 +53,15 @@ public final class PlusWelcomeDialog extends DialogFragment {
             if (LauncherPreferences.DEFAULT_PREF != null) {
                 LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PREF_SEEN, true).apply();
             } else {
-                context.getApplicationContext().getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE)
+                context.getApplicationContext().getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE)
                         .edit().putBoolean(PREF_SEEN, true).apply();
             }
         } catch (Throwable ignored) { }
     }
 
-    /** Show once, only on Home, only when no tutorial overlay is up. */
+    /** Welcome tour disabled per user request. */
     public static boolean maybeShow(@NonNull FragmentActivity activity) {
-        if (activity.isFinishing()) return false;
-        if (wasShown(activity)) return false;
-        try {
-            if (activity.getSupportFragmentManager().findFragmentByTag(TAG) != null) return false;
-        } catch (Throwable ignored) { return false; }
-        try {
-            new PlusWelcomeDialog().show(activity.getSupportFragmentManager(), TAG);
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
+        return false;
     }
 
     @NonNull

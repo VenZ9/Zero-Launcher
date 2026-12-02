@@ -56,6 +56,7 @@ public final class SharedSettings {
             "mousespeed",
             "timeLongPressTrigger",
             "resolutionRatio",
+            "renderer",
             // written by the game process during launch
             "allocation",
     };
@@ -197,6 +198,6 @@ public final class SharedSettings {
     private static SharedPreferences prefs(@NonNull Context ctx) {
         if (LauncherPreferences.DEFAULT_PREF != null) return LauncherPreferences.DEFAULT_PREF;
         return ctx.getApplicationContext()
-                .getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                .getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
     }
 }

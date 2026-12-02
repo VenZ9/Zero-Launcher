@@ -36,7 +36,7 @@ public class FastClientHelper {
 
         SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF != null
                 ? LauncherPreferences.DEFAULT_PREF
-                : ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                : ctx.getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
         PerformanceMode current = PerformanceMode.fromPrefs(prefs);
         boolean boosted = current.requestsBoost();
 

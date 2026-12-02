@@ -112,7 +112,7 @@
             android:letterSpacing="0.06"
             android:text="@string/global_save"
             android:textAllCaps="true"
-            android:textColor="#14151A"
+            android:textColor="#FFFFFF"
             android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -129,7 +129,7 @@
         android:letterSpacing="0.08"
         android:text="@string/global_save_and_exit"
         android:textAllCaps="true"
-        android:textColor="#14151A"
+        android:textColor="#FFFFFF"
         android:textSize="10.5sp"
         android:textStyle="bold" />
 </LinearLayout>

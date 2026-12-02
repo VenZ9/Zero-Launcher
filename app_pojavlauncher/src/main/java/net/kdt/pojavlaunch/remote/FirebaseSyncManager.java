@@ -123,7 +123,7 @@ public final class FirebaseSyncManager {
     private static SharedPreferences prefs(Context ctx) {
         return LauncherPreferences.DEFAULT_PREF != null
                 ? LauncherPreferences.DEFAULT_PREF
-                : ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                : ctx.getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
     }
 
     private static String dbUrlFromPrefs(Context ctx) {

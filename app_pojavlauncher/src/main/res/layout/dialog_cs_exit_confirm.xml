@@ -96,7 +96,7 @@
             android:letterSpacing="0.08"
             android:text="@string/global_yes"
             android:textAllCaps="true"
-            android:textColor="#14151A"
+            android:textColor="#FFFFFF"
             android:textSize="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>

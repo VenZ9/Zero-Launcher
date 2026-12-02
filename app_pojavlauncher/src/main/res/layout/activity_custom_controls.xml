@@ -32,136 +32,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Sleek Zero Launcher top toolbar -->
-        <LinearLayout
-            android:id="@+id/editor_top_bar"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:background="#E618181B"
-            android:elevation="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <FrameLayout
-                android:id="@+id/editor_toolbar_back"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/bg_zero_btn_ghost"
-                android:clickable="true"
-                android:contentDescription="@string/global_back"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_arrow_back"
-                    app:tint="@color/zero_text_primary" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:fontFamily="sans-serif-black"
-                android:includeFontPadding="false"
-                android:text="Controls Editor"
-                android:textColor="@color/zero_text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <FrameLayout
-                android:id="@+id/editor_toolbar_undo"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_zero_btn_ghost"
-                android:clickable="true"
-                android:contentDescription="Undo"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_undo"
-                    app:tint="@color/zero_text_primary" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/editor_toolbar_redo"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_zero_btn_ghost"
-                android:clickable="true"
-                android:contentDescription="Redo"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_redo"
-                    app:tint="@color/zero_text_primary" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/editor_toolbar_menu"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_zero_btn_ghost"
-                android:clickable="true"
-                android:contentDescription="Editor Menu"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_menu_custom_controls"
-                    app:tint="@color/zero_text_primary" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/editor_toolbar_save"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:background="@drawable/bg_zero_btn_purple_grad"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:letterSpacing="0.06"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:text="Save"
-                android:textColor="@color/zero_text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:background="@color/zero_border"
-            android:elevation="10dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/editor_top_bar" />
-
         <!-- Depth at the bottom edge: the canvas is a working surface, and a
              plain flat rectangle reads as unfinished on a phone screen. It is a
              View, so it never eats a touch meant for a control. -->
@@ -198,7 +68,7 @@
             android:id="@+id/drawer_button"
             android:layout_width="62dp"
             android:layout_height="34dp"
-            android:layout_marginTop="64dp"
+            android:layout_marginTop="12dp"
             android:elevation="12dp"
             android:padding="7dp"
             app:layout_constraintEnd_toEndOf="parent"

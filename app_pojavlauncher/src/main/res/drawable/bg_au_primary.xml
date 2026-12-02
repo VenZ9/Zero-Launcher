@@ -3,7 +3,7 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="18dp" />
-            <gradient android:angle="0" android:startColor="@color/au_accent" android:endColor="#FFF2F3F5" />
+            <gradient android:angle="0" android:startColor="@color/zero_accent" android:endColor="@color/zero_accent_dark" />
         </shape>
     </item>
 </ripple>

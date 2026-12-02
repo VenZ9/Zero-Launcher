@@ -980,30 +980,81 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
-    /** Lightweight greeting replacing the false startup-download flash. */
+    /** Cinematic Zero Launcher startup reveal animation (skippable on tap). */
     private void showWelcomeBack() {
         if (mWelcomeShown || isFinishing() || isDestroyed()) return;
         if (!hasWindowFocus()) {
             View pending = findViewById(R.id.welcome_back_overlay);
-            if (pending != null) pending.postDelayed(this::showWelcomeBack, 240);
+            if (pending != null) pending.postDelayed(this::showWelcomeBack, 120);
             return;
         }
-        View welcome = findViewById(R.id.welcome_back_overlay);
-        if (welcome == null) return;
+        final View splash = findViewById(R.id.welcome_back_overlay);
+        if (splash == null) return;
         mWelcomeShown = true;
-        welcome.animate().cancel();
-        welcome.setVisibility(View.VISIBLE);
-        welcome.setAlpha(0f);
-        welcome.setScaleX(0.97f);
-        welcome.setScaleY(0.97f);
-        welcome.setTranslationY(10f * getResources().getDisplayMetrics().density);
-        welcome.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
-                .setDuration(260)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator())
-                .withEndAction(() -> welcome.postDelayed(() -> welcome.animate()
-                        .alpha(0f).translationY(-8f * getResources().getDisplayMetrics().density).setDuration(280)
-                        .withEndAction(() -> welcome.setVisibility(View.GONE)).start(), 950))
-                .start();
+
+        final View emblem = splash.findViewById(R.id.zero_startup_emblem);
+        final View title = splash.findViewById(R.id.zero_startup_title);
+        final View sub = splash.findViewById(R.id.zero_startup_subtitle);
+        final View bar = splash.findViewById(R.id.zero_startup_bar);
+        final View aura = splash.findViewById(R.id.zero_startup_aura);
+        final net.kdt.pojavlaunch.ui.ZeroStartupRingView ring = splash.findViewById(R.id.zero_startup_ring);
+
+        splash.animate().cancel();
+        splash.setVisibility(View.VISIBLE);
+        splash.setAlpha(1f);
+        splash.setScaleX(1f);
+        splash.setScaleY(1f);
+
+        if (ring != null) ring.startSpin();
+        if (aura != null) {
+            aura.setAlpha(0f);
+            aura.animate().alpha(1f).setDuration(420).start();
+        }
+        if (emblem != null) {
+            emblem.setAlpha(0f);
+            emblem.setScaleX(0.62f);
+            emblem.setScaleY(0.62f);
+            emblem.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                    .setDuration(460)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f))
+                    .start();
+        }
+        float d = getResources().getDisplayMetrics().density;
+        if (title != null) {
+            title.setAlpha(0f);
+            title.setTranslationY(14f * d);
+            title.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(140).setDuration(360)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .start();
+        }
+        if (sub != null) {
+            sub.setAlpha(0f);
+            sub.setTranslationY(10f * d);
+            sub.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(240).setDuration(340)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .start();
+        }
+        if (bar != null) {
+            bar.setScaleX(0f);
+            bar.animate().scaleX(1f).setStartDelay(160).setDuration(720)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f))
+                    .start();
+        }
+
+        final Runnable dismissSplash = () -> {
+            if (splash.getVisibility() != View.VISIBLE) return;
+            if (ring != null) ring.stopSpin();
+            splash.animate().cancel();
+            splash.animate().alpha(0f).scaleX(1.04f).scaleY(1.04f)
+                    .setDuration(260)
+                    .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                    .withEndAction(() -> splash.setVisibility(View.GONE))
+                    .start();
+        };
+        splash.setOnClickListener(v -> dismissSplash.run());
+        splash.postDelayed(dismissSplash, 960L);
     }
 
     /**

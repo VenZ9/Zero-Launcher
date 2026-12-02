@@ -3,6 +3,6 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
     <size android:width="20dp" android:height="20dp" />
-    <solid android:color="#D4D8E0" />
+    <solid android:color="#7C3AED" />
     <stroke android:width="2dp" android:color="#09090B" />
 </shape>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ════════════════════════════════════════════════════════════════
-     CS LAUNCHER PLUS — first-launch thank-you popup (Phase 10 rebuild).
+     ZERO LAUNCHER — first-launch thank-you popup (Phase 10 rebuild).
      Shown exactly once, between the runtime installer and the Home
      tutorial. The old 400dp card crammed a 700-character paragraph
      into 13sp — unreadable. Now: a wide two-pane sheet that fills the
@@ -75,7 +75,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:includeFontPadding="false"
                         android:letterSpacing="0.03"
                         android:maxLines="1"
@@ -103,7 +103,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:lineSpacingExtra="4dp"
                 android:text="@string/plus_welcome_hero"
                 android:textColor="#F4F6F9"

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     CS LAUNCHER PLUS • HOME SHORTCUT CREATOR — NEXT-GEN REDESIGN
+     ZERO LAUNCHER • HOME SHORTCUT CREATOR — NEXT-GEN REDESIGN
      IDs and widget contracts 100% preserved.
      ═══════════════════════════════════════════════════════════════════ -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -46,7 +46,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:text="1-Tap Shortcut Creator"
                     android:textColor="#FFFFFF"
                     android:textSize="17sp"
@@ -81,7 +81,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_shortcut_warning"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:padding="12dp"
             android:text="@string/shortcut_pin_unsupported"
             android:textColor="#D8C79A"
@@ -121,7 +121,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:gravity="center"
                     android:maxLines="1"
                     android:text="Vanilla 1.21"
@@ -198,7 +198,7 @@
                 android:id="@+id/shortcut_name_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:inputType="text"
                 android:maxLines="1"
                 android:textColor="#FFFFFF"
@@ -356,7 +356,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="@string/shortcut_option_adaptive"
                 android:textColor="#FFFFFF"
                 android:textSize="12.5sp" />
@@ -377,7 +377,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="@string/shortcut_option_badge"
                 android:textColor="#FFFFFF"
                 android:textSize="12.5sp" />
@@ -398,7 +398,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/zero_display"
                 android:text="@string/shortcut_option_dynamic"
                 android:textColor="#FFFFFF"
                 android:textSize="12.5sp" />

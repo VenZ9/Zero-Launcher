@@ -105,6 +105,35 @@ public class LauncherPreferences {
     public static String PREF_THERMAL_GUARD = "auto";
     public static boolean PREF_SHOW_KEYSTROKES = false;
     public static boolean PREF_SHOW_THERMAL_HUD = false;
+    public static String PREF_DEFAULT_RENDERER = "auto";
+
+    public static final String PREFS_NAME = "zero_launcher_settings";
+
+    @SuppressWarnings("unchecked")
+    public static synchronized android.content.SharedPreferences getPrefs(Context ctx) {
+        if (DEFAULT_PREF != null) return DEFAULT_PREF;
+        Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        android.content.SharedPreferences next = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (next.getAll().isEmpty()) {
+            android.content.SharedPreferences legacy = appCtx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+            java.util.Map<String, ?> all = legacy.getAll();
+            if (all != null && !all.isEmpty()) {
+                android.content.SharedPreferences.Editor ed = next.edit();
+                for (java.util.Map.Entry<String, ?> e : all.entrySet()) {
+                    Object val = e.getValue();
+                    if (val instanceof Boolean) ed.putBoolean(e.getKey(), (Boolean) val);
+                    else if (val instanceof Integer) ed.putInt(e.getKey(), (Integer) val);
+                    else if (val instanceof Float) ed.putFloat(e.getKey(), (Float) val);
+                    else if (val instanceof Long) ed.putLong(e.getKey(), (Long) val);
+                    else if (val instanceof String) ed.putString(e.getKey(), (String) val);
+                    else if (val instanceof java.util.Set) ed.putStringSet(e.getKey(), (java.util.Set<String>) val);
+                }
+                ed.apply();
+            }
+        }
+        DEFAULT_PREF = next;
+        return DEFAULT_PREF;
+    }
 
     public static void loadPreferences(Context ctx) {
         //Required for CTRLDEF_FILE and MultiRT
@@ -112,12 +141,7 @@ public class LauncherPreferences {
         boolean isDevicePowerful = isDevicePowerful(ctx);
 
         if (DEFAULT_PREF == null) {
-            // NOTE (Migration Safety — Phase 2): Keep the runtime SharedPreferences name as
-            // "cslauncher_settings" for now so existing user installs retain their settings.
-            // A future migration phase must copy/migrate "cslauncher_settings" to
-            // "zero_launcher_settings" atomically across all callers (SharedSettings,
-            // SettingsSaveManager, LauncherPreferenceFragment, MainActivity, etc.).
-            DEFAULT_PREF = ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+            DEFAULT_PREF = getPrefs(ctx);
         }
 
         // The launcher and the game are two processes with two independent copies of this file.
@@ -227,6 +251,7 @@ public class LauncherPreferences {
         PREF_THERMAL_GUARD = DEFAULT_PREF.getString("perfThermalGuard", "auto");
         PREF_SHOW_KEYSTROKES = DEFAULT_PREF.getBoolean("hud_keystrokes_enabled", false);
         PREF_SHOW_THERMAL_HUD = DEFAULT_PREF.getBoolean("hud_thermal_enabled", false);
+        PREF_DEFAULT_RENDERER = DEFAULT_PREF.getString("renderer", "auto");
         try {
             writeMGRendererSettings();
         } catch (Throwable ignored) {}

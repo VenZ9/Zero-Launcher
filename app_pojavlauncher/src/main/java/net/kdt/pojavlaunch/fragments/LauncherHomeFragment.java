@@ -297,6 +297,20 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         mAccountChip.setOnClickListener(v -> switchAccount());
 
+        View qRenderer = view.findViewById(R.id.lh_quick_renderer);
+        View qPerf = view.findViewById(R.id.lh_quick_perf);
+        View qOptions = view.findViewById(R.id.lh_quick_options);
+        View qServers = view.findViewById(R.id.lh_quick_servers);
+        if (qRenderer != null) qRenderer.setOnClickListener(v -> showQuickRendererPicker());
+        if (qPerf != null) qPerf.setOnClickListener(v -> cyclePerformanceModeQuick());
+        if (qOptions != null) qOptions.setOnClickListener(v -> openQuickMcOptions());
+        if (qServers != null) qServers.setOnClickListener(v -> {
+            if (getActivity() != null) {
+                startActivity(new Intent(getActivity(), net.kdt.pojavlaunch.servers.ServerHubActivity.class));
+            }
+        });
+        UiMotion.pressFeedback(qRenderer, qPerf, qOptions, qServers);
+
         // One pass of elastic press feedback for everything on the stage.
         UiMotion.attachTouchFeedback(view.findViewById(R.id.lh_content));
 
@@ -327,15 +341,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // Expose the drag-tutorial host before the tutorial may start.
         DragTutorialHost.Registry.register(this);
 
-        // First-launch chain: runtime installer → PLUS thank-you popup → Home
-        // tutorial. The popup gates the tour (shown exactly once); once it has
-        // been seen the tutorial auto-starts here as before.
-        // Deferred one frame so every target view is measured first.
-        view.post(() -> {
-            if (!isAdded() || getActivity() == null) return;
-            if (PlusWelcomeDialog.maybeShow(getActivity())) return;
-            HomeTutorial.maybeStart(getActivity());
-        });
+        // Tutorial & welcome popup removed per user request.
     }
 
     /**
@@ -937,17 +943,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         }
         startPoseDriver();
         registerDlListeners();
-        // Covers returning to Home later + activity recreation: the manager
-        // itself dedupes (completed flag + already-showing guard). The Plus
-        // popup also re-checks itself — once seen it never returns here.
-        final View root = getView();
-        if (root != null) {
-            root.post(() -> {
-                if (!isAdded() || getActivity() == null) return;
-                if (PlusWelcomeDialog.maybeShow(getActivity())) return;
-                HomeTutorial.maybeStart(getActivity());
-            });
-        }
+        // Tutorial disabled per user request.
     }
 
     @Override
@@ -1040,6 +1036,49 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         if (mHeroVersionText != null) {
             mHeroVersionText.setText(displayVersion(p.lastVersionId) + " · " + loaderLabel);
         }
+        refreshQuickCommandLabels(p);
+    }
+
+    private void refreshQuickCommandLabels(@Nullable MinecraftProfile p) {
+        View root = getView();
+        if (root == null) return;
+        TextView tvRdr = root.findViewById(R.id.tv_quick_renderer);
+        if (tvRdr != null) {
+            String rdr = resolveRendererName(p);
+            tvRdr.setText("Renderer: " + rdr);
+        }
+        TextView tvPerf = root.findViewById(R.id.tv_quick_perf);
+        if (tvPerf != null) {
+            net.kdt.pojavlaunch.performance.PerformanceMode mode =
+                    net.kdt.pojavlaunch.performance.PerformanceMode.fromPrefs(LauncherPreferences.DEFAULT_PREF);
+            String mLabel = mode == net.kdt.pojavlaunch.performance.PerformanceMode.MAXIMUM
+                    ? "Max FPS"
+                    : (mode == net.kdt.pojavlaunch.performance.PerformanceMode.PERFORMANCE ? "Performance" : "Balanced");
+            tvPerf.setText("Engine: " + mLabel);
+        }
+    }
+
+    private void cyclePerformanceModeQuick() {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        net.kdt.pojavlaunch.performance.PerformanceMode cur =
+                net.kdt.pojavlaunch.performance.PerformanceMode.fromPrefs(LauncherPreferences.DEFAULT_PREF);
+        net.kdt.pojavlaunch.performance.PerformanceMode next =
+                cur == net.kdt.pojavlaunch.performance.PerformanceMode.NORMAL
+                        ? net.kdt.pojavlaunch.performance.PerformanceMode.PERFORMANCE
+                        : (cur == net.kdt.pojavlaunch.performance.PerformanceMode.PERFORMANCE
+                            ? net.kdt.pojavlaunch.performance.PerformanceMode.MAXIMUM
+                            : net.kdt.pojavlaunch.performance.PerformanceMode.NORMAL);
+        LauncherPreferences.DEFAULT_PREF.edit()
+                .putString(net.kdt.pojavlaunch.performance.PerformanceMode.PREF_KEY, next.key).apply();
+        try {
+            net.kdt.pojavlaunch.prefs.SettingsSaveManager.getDraftPrefs(ctx).edit()
+                    .putString(net.kdt.pojavlaunch.performance.PerformanceMode.PREF_KEY, next.key).apply();
+        } catch (Throwable ignored) {}
+        net.kdt.pojavlaunch.prefs.SharedSettings.mirror(ctx,
+                net.kdt.pojavlaunch.performance.PerformanceMode.PREF_KEY, next.key);
+        refreshQuickCommandLabels(!mProfiles.isEmpty() ? mProfiles.get(0) : null);
+        Toast.makeText(ctx, "Zero Engine: " + next.headline, Toast.LENGTH_SHORT).show();
     }
 
     // ── Library model sync (carousel stays hidden unless drag tutorial is active) ──
@@ -1615,8 +1654,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         TextView text = new TextView(ctx);
         text.setText(label);
-        text.setTextColor(0xFFEDEAF6);
+        text.setTextColor(0xFFFFFFFF);
         text.setTextSize(13.5f);
+        try {
+            android.graphics.Typeface tf = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.zero_display);
+            if (tf != null) text.setTypeface(tf);
+        } catch (Throwable ignored) {}
         l.addView(text);
 
         l.setOnClickListener(v -> {
@@ -1771,11 +1814,76 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 this::openManageMods));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_layers, "Manage Instances",
                 () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_nav_settings, "Switch Video Renderer",
+                this::showQuickRendererPicker));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_edit_profile, "Game Video Options (options.txt)",
+                this::openQuickMcOptions));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_folder, "Open Game Folder",
                 this::openGameFolder));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_logs, "View Launch Logs",
                 this::openProfileLogs));
-        presentAnchoredPopup(anchor, panel, Math.round(240 * dp));
+        presentAnchoredPopup(anchor, panel, Math.round(256 * dp));
+    }
+
+    private void openQuickMcOptions() {
+        MinecraftProfile p = !mProfiles.isEmpty() ? mProfiles.get(0) : null;
+        if (p == null) {
+            Toast.makeText(requireContext(), "Create an instance first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        MinecraftOptionsDialog.show(this, p);
+    }
+
+    private void showQuickRendererPicker() {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        MinecraftProfile active = !mProfiles.isEmpty() ? mProfiles.get(0) : null;
+        Tools.RenderersList compat = Tools.getCompatibleRenderers(ctx);
+        List<String> labels = new ArrayList<>();
+        List<String> ids = new ArrayList<>();
+        labels.add("Global Setting / Automatic");
+        ids.add("");
+        if (compat != null && compat.rendererIds != null && compat.rendererDisplayNames != null) {
+            int n = Math.min(compat.rendererIds.size(), compat.rendererDisplayNames.length);
+            for (int i = 0; i < n; i++) {
+                ids.add(compat.rendererIds.get(i));
+                labels.add(compat.rendererDisplayNames[i]);
+            }
+        }
+        String[][] fallback = {
+                {"opengles_mobileglues", "MobileGlues (OpenGL 4.x)"},
+                {"opengles3_ltw", "LTW · ANGLE (OpenGL 3.x)"},
+                {"opengles3_desktopgl_zink_kopper", "Vulkan Zink (Mesa Kopper)"},
+                {"opengles2", "Holy GL4ES (OpenGL ES 2/3)"}
+        };
+        for (String[] pair : fallback) {
+            if (!ids.contains(pair[0])) {
+                ids.add(pair[0]);
+                labels.add(pair[1]);
+            }
+        }
+        String currentId = active != null && active.pojavRendererName != null
+                ? active.pojavRendererName : "";
+        int checked = Math.max(0, ids.indexOf(currentId));
+        new androidx.appcompat.app.AlertDialog.Builder(ctx)
+                .setTitle("Select Video Renderer")
+                .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, which) -> {
+                    String chosenId = ids.get(which);
+                    if (active != null && mPrimaryKey != null) {
+                        active.pojavRendererName = chosenId.isEmpty() ? null : chosenId;
+                        LauncherProfiles.write();
+                    }
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .putString("renderer", chosenId.isEmpty() ? "auto" : chosenId).apply();
+                    LauncherPreferences.PREF_DEFAULT_RENDERER = chosenId.isEmpty() ? "auto" : chosenId;
+                    net.kdt.pojavlaunch.prefs.SharedSettings.mirror(ctx, "renderer",
+                            LauncherPreferences.PREF_DEFAULT_RENDERER);
+                    d.dismiss();
+                    reload();
+                    Toast.makeText(ctx, "Renderer: " + labels.get(which), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private LinearLayout createPopupPanel(@NonNull Context ctx, float dp) {
@@ -2049,10 +2157,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     // ── Helpers ─────────────────────────────────────────────────────────────
 
     private String resolveRendererName(@Nullable MinecraftProfile p) {
-        if (p == null || p.pojavRendererName == null || p.pojavRendererName.trim().isEmpty()) {
+        String raw = (p != null && p.pojavRendererName != null && !p.pojavRendererName.trim().isEmpty())
+                ? p.pojavRendererName.trim()
+                : LauncherPreferences.PREF_DEFAULT_RENDERER;
+        if (raw == null || raw.isEmpty() || "auto".equals(raw)) {
             return getString(R.string.global_default);
         }
-        String id = p.pojavRendererName.trim();
+        String id = raw;
         if ("vulkan_zink".equals(id) || "opengles3_desktopgl_zink".equals(id)) {
             id = "opengles3_desktopgl_zink_kopper";
         }

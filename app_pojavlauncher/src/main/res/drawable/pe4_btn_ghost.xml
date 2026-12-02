@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Aurora ghost button — glass, teal hover -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33D4D8E0">
+    android:color="#337C3AED">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="18dp" />

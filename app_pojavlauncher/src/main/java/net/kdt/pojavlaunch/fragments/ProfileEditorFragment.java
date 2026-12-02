@@ -650,6 +650,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         View exportBtn = root.findViewById(R.id.vprof_btn_export_backup);
         View jvmPresetBtn = root.findViewById(R.id.vprof_btn_jvm_presets);
         View cleanBtn = root.findViewById(R.id.vprof_btn_clean_instance);
+        View mcOptBtn = root.findViewById(R.id.vprof_btn_mc_options);
         if (cloneBtn != null) cloneBtn.setOnClickListener(v -> cloneCurrentInstance());
         if (exportBtn != null) exportBtn.setOnClickListener(v -> {
             String safeName = (mTempProfile != null && mTempProfile.name != null ? mTempProfile.name : "instance")
@@ -658,7 +659,10 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         });
         if (jvmPresetBtn != null) jvmPresetBtn.setOnClickListener(v -> showJvmPresetsDialog());
         if (cleanBtn != null) cleanBtn.setOnClickListener(v -> cleanInstanceCaches());
-        net.kdt.pojavlaunch.UiMotion.pressFeedback(cloneBtn, exportBtn, jvmPresetBtn, cleanBtn);
+        if (mcOptBtn != null) mcOptBtn.setOnClickListener(v -> {
+            if (mTempProfile != null) MinecraftOptionsDialog.show(this, mTempProfile);
+        });
+        net.kdt.pojavlaunch.UiMotion.pressFeedback(cloneBtn, exportBtn, jvmPresetBtn, cleanBtn, mcOptBtn);
     }
 
     private void cloneCurrentInstance() {

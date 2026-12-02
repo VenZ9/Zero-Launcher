@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/zero_display"
             android:letterSpacing="0.12"
             android:text="@string/cs_about_title"
             android:textAllCaps="true"
@@ -126,7 +126,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:layout_marginBottom="4dp"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/zero_display"
                     android:letterSpacing="0.14"
                     android:text="@string/cs_about_links_heading"
                     android:textAllCaps="true"
@@ -163,7 +163,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_discord_title"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="12sp" />
@@ -218,7 +218,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_website_title"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="12sp" />
@@ -273,7 +273,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_github_title"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="12sp" />
@@ -352,7 +352,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/cs_about_owner_heading"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="15sp" />
@@ -408,7 +408,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_owner_name"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="17sp" />
@@ -474,7 +474,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/cs_about_credits_heading"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="15sp" />
@@ -529,7 +529,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_pojav_name"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="14sp" />
@@ -589,7 +589,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_cslauncher_name"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="14sp" />
@@ -648,7 +648,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_amethyst_name"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="14sp" />
@@ -708,7 +708,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:text="@string/cs_about_libs_name"
                             android:textColor="@color/zero_text_primary"
                             android:textSize="14sp" />
@@ -759,7 +759,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:text="@string/cs_about_legal_heading"
                         android:textColor="@color/zero_text_primary"
                         android:textSize="15sp" />

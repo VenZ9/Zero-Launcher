@@ -62,14 +62,7 @@ public final class FeaturedServers {
     private static final List<Item> ALL = build();
 
     private static List<Item> build() {
-        List<Item> l = new ArrayList<>();
-        // Phase 8: PlantMC removed from the built-in list (user request).
-        l.add(new Item("play.indianpvp.fun", 19015, "Indian PvP & Lifesteal",
-                "PvP \u2022 Grind \u2022 Steal \u2022 Dominate",
-                null,
-                R.drawable.featured_indianpvp_logo,
-                R.drawable.featured_indianpvp_banner));
-        return Collections.unmodifiableList(l);
+        return Collections.emptyList();
     }
 
     private FeaturedServers() {}

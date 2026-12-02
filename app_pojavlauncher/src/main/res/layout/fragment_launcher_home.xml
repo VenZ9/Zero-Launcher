@@ -74,7 +74,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:ellipsize="end"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/zero_display"
                         android:includeFontPadding="false"
                         android:maxWidth="160dp"
                         android:singleLine="true"
@@ -196,7 +196,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:includeFontPadding="false"
                             android:maxWidth="170dp"
                             android:singleLine="true"
@@ -234,7 +234,7 @@
                             android:id="@+id/lh_hero_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-black"
+                            android:fontFamily="@font/zero_display"
                             android:includeFontPadding="false"
                             android:letterSpacing="-0.03"
                             android:text="@string/zero_home_hero_title"
@@ -247,7 +247,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:includeFontPadding="false"
                             android:letterSpacing="0.16"
                             android:text="@string/zero_home_hero_subtitle"
@@ -265,7 +265,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/bg_zero_chip_dark"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="@font/zero_display"
                                 android:includeFontPadding="false"
                                 android:paddingHorizontal="12dp"
                                 android:paddingVertical="6dp"
@@ -278,7 +278,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
                                 android:background="@drawable/bg_zero_chip_dark"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="@font/zero_display"
                                 android:includeFontPadding="false"
                                 android:paddingHorizontal="12dp"
                                 android:paddingVertical="6dp"
@@ -291,7 +291,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
                                 android:background="@drawable/bg_zero_chip_dark"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="@font/zero_display"
                                 android:includeFontPadding="false"
                                 android:paddingHorizontal="12dp"
                                 android:paddingVertical="6dp"
@@ -385,7 +385,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:ellipsize="end"
-                                android:fontFamily="sans-serif"
+                                android:fontFamily="@font/zero_display"
                                 android:includeFontPadding="false"
                                 android:singleLine="true"
                                 android:text="@string/zero_home_not_played"
@@ -440,7 +440,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="7dp"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/zero_display"
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="@string/zero_home_edit"
@@ -490,7 +490,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="9dp"
-                                    android:fontFamily="sans-serif-black"
+                                    android:fontFamily="@font/zero_display"
                                     android:includeFontPadding="false"
                                     android:letterSpacing="0.06"
                                     android:text="@string/zero_home_play"
@@ -549,7 +549,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/minecraftia"
+                                android:fontFamily="@font/zero_display"
                                 android:includeFontPadding="false"
                                 android:letterSpacing="0.12"
                                 android:text="LAUNCHING"
@@ -577,7 +577,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:fontFamily="@font/minecraftia"
+                            android:fontFamily="@font/zero_display"
                             android:gravity="end"
                             android:includeFontPadding="false"
                             android:text="0%"
@@ -663,7 +663,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="@font/zero_display"
                                 android:includeFontPadding="false"
                                 android:singleLine="true"
                                 android:text="@string/zero_home_browse_title"
@@ -733,7 +733,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="@font/zero_display"
                                 android:includeFontPadding="false"
                                 android:singleLine="true"
                                 android:text="@string/zero_home_manager_title"
@@ -762,6 +762,145 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <!-- ═══ 5. ZERO COMMAND DECK: Quick Engine & Tools Strip ═══ -->
+                <HorizontalScrollView
+                    android:id="@+id/lh_quick_strip"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:overScrollMode="never"
+                    android:scrollbars="none"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/lh_bottom_row">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <!-- Quick Renderer Selector -->
+                        <LinearLayout
+                            android:id="@+id/lh_quick_renderer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_zero_pill_1px"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_zero_nav_settings"
+                                app:tint="@color/zero_accent_light" />
+
+                            <TextView
+                                android:id="@+id/tv_quick_renderer"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:fontFamily="@font/zero_display"
+                                android:text="Renderer: Auto"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Quick Performance Mode Switch -->
+                        <LinearLayout
+                            android:id="@+id/lh_quick_perf"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_zero_pill_1px"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp">
+
+                            <View
+                                android:layout_width="7dp"
+                                android:layout_height="7dp"
+                                android:background="@drawable/dot_separator"
+                                android:backgroundTint="@color/zero_accent_light" />
+
+                            <TextView
+                                android:id="@+id/tv_quick_perf"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:fontFamily="@font/zero_display"
+                                android:text="Engine: Balanced"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Visual options.txt Editor -->
+                        <LinearLayout
+                            android:id="@+id/lh_quick_options"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_zero_pill_1px"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_edit_profile"
+                                app:tint="@color/zero_accent_light" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:fontFamily="@font/zero_display"
+                                android:text="options.txt Config"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Server Hub Shortcut -->
+                        <LinearLayout
+                            android:id="@+id/lh_quick_servers"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_zero_pill_1px"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_nav_servers"
+                                app:tint="@color/zero_accent_light" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:fontFamily="@font/zero_display"
+                                android:text="Server Hub"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </HorizontalScrollView>
+
                 <!-- Compatibility library views (hidden by default; shown during drag tutorial if active) -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/lh_library"
@@ -774,7 +913,7 @@
                     android:visibility="gone"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/lh_bottom_row" />
+                    app:layout_constraintTop_toBottomOf="@id/lh_quick_strip" />
 
                 <TextView
                     android:id="@+id/lh_empty"
