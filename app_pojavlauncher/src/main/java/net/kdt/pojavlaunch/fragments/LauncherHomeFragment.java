@@ -1879,7 +1879,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                     net.kdt.pojavlaunch.prefs.SharedSettings.mirror(ctx, "renderer",
                             LauncherPreferences.PREF_DEFAULT_RENDERER);
                     d.dismiss();
-                    reload();
+                    loadData();
                     Toast.makeText(ctx, "Renderer: " + labels.get(which), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)

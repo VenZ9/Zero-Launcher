@@ -71,7 +71,7 @@ public class MinecraftOptionsDialog extends DialogFragment {
             dialog.getWindow().setDimAmount(0.68f);
         }
 
-        String dirPath = getArguments() != null ? getArguments().getString(ARG_DIR) : Tools.DIR_GAME_DEFAULT;
+        String dirPath = getArguments() != null ? getArguments().getString(ARG_DIR) : Tools.DIR_GAME_NEW;
         String profileName = getArguments() != null ? getArguments().getString(ARG_NAME) : "Instance";
         mFile = new File(dirPath, "options.txt");
         loadOptions();
