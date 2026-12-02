@@ -31,16 +31,27 @@ import java.util.regex.Pattern;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.google.android.material.textfield.TextInputLayout;
+
+import net.kdt.pojavlaunch.ui.AuthSkinPreviewHelper;
+
 public class LocalLoginFragment extends Fragment {
     public static final String TAG = "LOCAL_LOGIN_FRAGMENT";
 
+    private static final String[] SAMPLE_NAMES = {
+            "Steve_07", "ZeroCraft", "VioletFox", "PixelKnight", "Alex_Nova", "EnderByte", "SkyMiner_9", "VoidWalker"
+    };
+
     private final Pattern mUsernameValidationPattern;
     private EditText mUsernameEditText;
+    @Nullable private TextInputLayout mUsernameLayout;
     private ImageView mHeadPreview;
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private Runnable mFetchRunnable;
     private View mStatusDot, mRuleLenDot, mRuleCharsDot, mRuleFreeDot, mCreateButton;
-    private android.widget.TextView mPreviewName, mCounter, mRuleLen, mRuleChars, mRuleFree;
+    private android.widget.TextView mCounter, mRuleLen, mRuleChars, mRuleFree;
+    @Nullable private AuthSkinPreviewHelper mSkinPreview;
+    private int mRandomIndex = 0;
 
     public LocalLoginFragment(){
         super(R.layout.fragment_local_login);
@@ -54,9 +65,9 @@ public class LocalLoginFragment extends Fragment {
             Tools.swapFragment(requireActivity(), net.kdt.pojavlaunch.fragments.LauncherHomeFragment.class, "ROOT_HOME", null);
         }
         mUsernameEditText = view.findViewById(R.id.login_edit_email);
+        mUsernameLayout = view.findViewById(R.id.ll_til_username);
         mHeadPreview = view.findViewById(R.id.live_head_preview);
         mStatusDot = view.findViewById(R.id.auth_status_dot);
-        mPreviewName = view.findViewById(R.id.ll_preview_name);
         mCounter = view.findViewById(R.id.ll_counter);
         mRuleLenDot = view.findViewById(R.id.ll_rule_len_dot);
         mRuleCharsDot = view.findViewById(R.id.ll_rule_chars_dot);
@@ -66,6 +77,26 @@ public class LocalLoginFragment extends Fragment {
         mRuleFree = view.findViewById(R.id.ll_rule_free);
         mCreateButton = view.findViewById(R.id.login_button);
 
+        mSkinPreview = new AuthSkinPreviewHelper(requireContext());
+        mSkinPreview.attach(view, getString(R.string.zero_auth_player_default));
+
+        View backBtn = view.findViewById(R.id.auth_back_button);
+        if (backBtn != null) {
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(backBtn);
+            backBtn.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        }
+
+        View randomizeBtn = view.findViewById(R.id.ll_randomize_btn);
+        if (randomizeBtn != null) {
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(randomizeBtn);
+            randomizeBtn.setOnClickListener(v -> {
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                String candidate = pickUnusedSampleName();
+                mUsernameEditText.setText(candidate);
+                mUsernameEditText.setSelection(candidate.length());
+            });
+        }
+
         loadSteveHead();
         applyRules("");
 
@@ -74,19 +105,22 @@ public class LocalLoginFragment extends Fragment {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override
             public void afterTextChanged(Editable s) {
-                String username = s.toString().trim();
-                applyRules(username);
-                if (mPreviewName != null) {
-                    net.kdt.pojavlaunch.Anime.swapText(mPreviewName, username.isEmpty() ? "Player" : username);
+                String raw = s.toString();
+                String username = raw.trim();
+                applyRules(raw);
+                if (mSkinPreview != null) {
+                    mSkinPreview.setNameLabel(username.isEmpty()
+                            ? getString(R.string.zero_auth_player_default) : username);
                 }
                 mMainHandler.removeCallbacks(mFetchRunnable);
-                if (username.length() >= 3) {
+                if (username.length() >= 3 && !raw.contains(" ")) {
                     setFetching(true);
                     mFetchRunnable = () -> fetchPreviewHead(username);
                     mMainHandler.postDelayed(mFetchRunnable, 700);
                 } else {
                     setFetching(false);
                     loadSteveHead();
+                    if (mSkinPreview != null) mSkinPreview.loadDefaultSkin();
                 }
             }
         });
@@ -109,7 +143,7 @@ public class LocalLoginFragment extends Fragment {
             }
             net.kdt.pojavlaunch.Anime.pulse(v);
 
-            String username = mUsernameEditText.getText().toString();
+            String username = mUsernameEditText.getText().toString().trim();
 
             // Auto-fetch skin for local account
             PojavApplication.sExecutorService.execute(() -> {
@@ -118,9 +152,6 @@ public class LocalLoginFragment extends Fragment {
                 File destSkinFile = new File(skinsDir, username + "_skin.png");
                 SkinFetchUtils.fetchAndSaveSkin(username, destSkinFile);
                 if (!net.kdt.pojavlaunch.skins.SkinResolver.isUsableSkin(destSkinFile)) {
-                    // Phase 8: local accounts resolve like every other kind
-                    // (Mojang by name → ely.by → mc-heads) so the home 3D
-                    // character shows the real skin, not Steve.
                     net.kdt.pojavlaunch.value.MinecraftAccount probe = new net.kdt.pojavlaunch.value.MinecraftAccount();
                     probe.username = username;
                     probe.accessToken = "0";
@@ -137,44 +168,53 @@ public class LocalLoginFragment extends Fragment {
             Tools.swapFragment(requireActivity(), net.kdt.pojavlaunch.fragments.LauncherHomeFragment.class, "ROOT_HOME", null);
         });
 
-        // ── entrance timeline: identity pane slides from the left, form from the
-        //    right, head pops, rules stagger, button springs last ──
+        // ── entrance timeline ──
         View identity = view.findViewById(R.id.header_container);
         View form = view.findViewById(R.id.card_account_input);
-        net.kdt.pojavlaunch.Anime.in(identity, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 40, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-        net.kdt.pojavlaunch.Anime.in(form, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 120, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-        net.kdt.pojavlaunch.Anime.in(view.findViewById(R.id.ll_identity_well), net.kdt.pojavlaunch.Anime.Fx.POP, 260, 560, net.kdt.pojavlaunch.Anime.OUT_BACK);
-        net.kdt.pojavlaunch.Anime.in(view.findViewById(R.id.ll_title), net.kdt.pojavlaunch.Anime.Fx.FADE_UP, 300, 480, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-        net.kdt.pojavlaunch.Anime.in(mUsernameEditText, net.kdt.pojavlaunch.Anime.Fx.FLIP_UP, 380, 560, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-        View rules = view.findViewById(R.id.ll_rules);
-        if (rules instanceof android.view.ViewGroup) net.kdt.pojavlaunch.Anime.stagger((android.view.ViewGroup) rules, 460, 60, net.kdt.pojavlaunch.Anime.Fx.FADE_UP);
-        net.kdt.pojavlaunch.Anime.in(mCreateButton, net.kdt.pojavlaunch.Anime.Fx.FADE_UP, 640, 560, net.kdt.pojavlaunch.Anime.SPRING);
+        net.kdt.pojavlaunch.Anime.in(identity, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 40, 520, net.kdt.pojavlaunch.Anime.OUT_EXPO);
+        net.kdt.pojavlaunch.Anime.in(form, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 100, 520, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         mUsernameEditText.postDelayed(() -> {
             if (!isAdded()) return;
             mUsernameEditText.requestFocus();
-        }, 700);
+        }, 420);
+    }
+
+    private String pickUnusedSampleName() {
+        for (int i = 0; i < SAMPLE_NAMES.length; i++) {
+            String name = SAMPLE_NAMES[(mRandomIndex + i) % SAMPLE_NAMES.length];
+            if (!new File(Tools.DIR_ACCOUNT_NEW + "/" + name + ".json").exists()) {
+                mRandomIndex = (mRandomIndex + i + 1) % SAMPLE_NAMES.length;
+                return name;
+            }
+        }
+        return "Player_" + ((int) (Math.random() * 89 + 10));
     }
 
     // ── live validation ───────────────────────────────────────────────────
 
-    /** Lights the rule dots as the name grows; the button follows the verdict. */
-    private void applyRules(String name) {
-        int len = name.length();
+    /** Lights the rule chips as the name grows; the button follows the verdict. */
+    private void applyRules(String rawName) {
+        String trimmed = rawName.trim();
+        int len = rawName.length();
         boolean lenOk = len >= 3 && len <= 16;
-        boolean charsOk = len > 0 && mUsernameValidationPattern.matcher(name).find();
-        boolean freeOk = len > 0 && !new File(Tools.DIR_ACCOUNT_NEW + "/" + name + ".json").exists();
+        boolean charsOk = len > 0 && mUsernameValidationPattern.matcher(rawName).find();
+        boolean noSpacesOk = len > 0 && !rawName.contains(" ");
+        boolean duplicate = len > 0 && new File(Tools.DIR_ACCOUNT_NEW + "/" + trimmed + ".json").exists();
+        if (mUsernameLayout != null) {
+            mUsernameLayout.setError(duplicate ? getString(R.string.zero_auth_local_exists) : null);
+        }
         if (mCounter != null) {
-            mCounter.setText(len + " / 16");
-            mCounter.setTextColor(len > 16 ? 0xFFE8C989 : lenOk ? 0xFFD2D6DE : 0xFF5C6068);
+            mCounter.setText(len + "/16");
+            mCounter.setTextColor(len > 16 ? 0xFFE8C989 : lenOk ? 0xFFD4D4D8 : 0xFFA1A1AA);
         }
         rule(mRuleLenDot, mRuleLen, lenOk);
         rule(mRuleCharsDot, mRuleChars, charsOk);
-        rule(mRuleFreeDot, mRuleFree, freeOk);
-        boolean all = lenOk && charsOk && freeOk;
+        rule(mRuleFreeDot, mRuleFree, noSpacesOk);
+        boolean all = lenOk && charsOk && noSpacesOk && !duplicate;
         if (mCreateButton != null) {
             boolean was = mCreateButton.isEnabled();
             mCreateButton.setEnabled(all);
-            mCreateButton.animate().alpha(all ? 1f : 0.5f).setDuration(180).start();
+            mCreateButton.animate().alpha(all ? 1f : 0.55f).setDuration(180).start();
             if (all && !was) net.kdt.pojavlaunch.Anime.pop(mCreateButton);
         }
     }
@@ -185,7 +225,7 @@ public class LocalLoginFragment extends Fragment {
         if (was == ok && dot.getTag() != null) return;
         dot.setTag(ok);
         dot.setBackgroundResource(ok ? R.drawable.ll_rule_dot_on : R.drawable.ll_rule_dot_off);
-        label.setTextColor(ok ? 0xFFF4F6F9 : 0xFF8A909C);
+        label.setTextColor(ok ? 0xFFF4F4F5 : 0xFFA1A1AA);
         if (ok) net.kdt.pojavlaunch.Anime.pop(dot);
     }
 
@@ -214,6 +254,18 @@ public class LocalLoginFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (mSkinPreview != null) mSkinPreview.onResume();
+    }
+
+    @Override
+    public void onPause() {
+        if (mSkinPreview != null) mSkinPreview.onPause();
+        super.onPause();
+    }
+
+    @Override
     public void onDestroyView() {
         if (mDotPulse != null) { mDotPulse.cancel(); mDotPulse = null; }
         mMainHandler.removeCallbacksAndMessages(null);
@@ -239,14 +291,33 @@ public class LocalLoginFragment extends Fragment {
                 java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
                 connection.setDoInput(true);
                 connection.connect();
-                java.io.InputStream input = connection.getInputStream();
-                Bitmap bitmap = BitmapFactory.decodeStream(input);
-                if (bitmap != null) {
-                    Bitmap rounded = net.kdt.pojavlaunch.value.MinecraftAccount.roundBitmap(bitmap, 128, 16f);
+                Bitmap headBitmap = BitmapFactory.decodeStream(connection.getInputStream());
+
+                Bitmap fullSkin = null;
+                try {
+                    URL skinUrl = new URL("https://mc-heads.net/skin/" + username);
+                    java.net.HttpURLConnection sc = (java.net.HttpURLConnection) skinUrl.openConnection();
+                    sc.setDoInput(true);
+                    sc.setConnectTimeout(4000);
+                    sc.setReadTimeout(5000);
+                    sc.connect();
+                    Bitmap decoded = BitmapFactory.decodeStream(sc.getInputStream());
+                    if (decoded != null && decoded.getWidth() >= 64) {
+                        fullSkin = decoded;
+                    }
+                } catch (Throwable ignored) {}
+
+                final Bitmap finalSkin = fullSkin;
+                if (headBitmap != null) {
+                    Bitmap rounded = net.kdt.pojavlaunch.value.MinecraftAccount.roundBitmap(headBitmap, 128, 16f);
                     mMainHandler.post(() -> {
+                        if (!isAdded()) return;
                         if (mHeadPreview != null) {
                             mHeadPreview.setImageBitmap(rounded);
                             net.kdt.pojavlaunch.Anime.pop(mHeadPreview);
+                        }
+                        if (mSkinPreview != null && finalSkin != null) {
+                            mSkinPreview.setSkinBitmap(finalSkin, true);
                         }
                         setFetching(false);
                     });

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Select Auth Screen -->
+    <string name="zero_auth_kicker">ADD ACCOUNT</string>
+    <string name="zero_auth_choose_title">Choose your login method</string>
+    <string name="zero_auth_ms_title">Microsoft</string>
+    <string name="zero_auth_ms_sub">Official online account</string>
+    <string name="zero_auth_local_title">Local / Offline</string>
+    <string name="zero_auth_local_sub">Play without internet</string>
+    <string name="zero_auth_elyby_title">Ely.by</string>
+    <string name="zero_auth_elyby_sub">Custom Yggdrasil auth</string>
+    <string name="auth_select_footnote">You can add multiple accounts anytime from the Home switcher.</string>
+
+    <!-- Shared 3D Auth Preview -->
+    <string name="zero_auth_default_skin">DEFAULT SKIN</string>
+    <string name="zero_auth_custom_skin">CUSTOM SKIN</string>
+    <string name="zero_auth_drag_hint">drag to rotate</string>
+    <string name="zero_auth_player_default">PLAYER</string>
+
+    <!-- Local Login -->
+    <string name="zero_auth_local_eyebrow">OFFLINE ACCOUNT</string>
+    <string name="zero_auth_local_heading">CREATE YOUR PLAYER</string>
+    <string name="zero_auth_local_desc">Pick a player name. No login, no internet needed — great for singleplayer and LAN.</string>
+    <string name="zero_auth_local_field_label">PLAYER NAME</string>
+    <string name="zero_auth_local_hint">e.g. Steve_07</string>
+    <string name="zero_auth_local_randomize_cd">Randomize player name</string>
+    <string name="zero_auth_rule_length">3-16 characters</string>
+    <string name="zero_auth_rule_chars">A-Z, 0-9, _</string>
+    <string name="zero_auth_rule_nospaces">No spaces</string>
+    <string name="zero_auth_local_cta">Create &amp; play</string>
+    <string name="zero_auth_local_footer">Offline names can\'t join online-mode servers. You can add a Microsoft account later and keep this one too.</string>
+    <string name="zero_auth_local_exists">Account with this name already exists</string>
+
+    <!-- Microsoft Login -->
+    <string name="zero_auth_ms_eyebrow">MICROSOFT ACCOUNT</string>
+    <string name="zero_auth_ms_heading">LOGIN TO MICROSOFT</string>
+    <string name="zero_auth_ms_desc">Sign in with your official Xbox/Microsoft account.</string>
+    <string name="zero_auth_ms_cta">Login with Microsoft</string>
+    <string name="zero_auth_ms_footer">Opens official Microsoft login in a secure embedded browser. Zero Launcher only receives your final session token.</string>
+
+    <!-- Ely.by Login -->
+    <string name="zero_auth_ely_eyebrow">ELY.BY ACCOUNT</string>
+    <string name="zero_auth_ely_heading">LOGIN TO ELY.BY</string>
+    <string name="zero_auth_ely_desc">Sign in with your Ely.by credentials to unlock skins, capes, and Yggdrasil servers.</string>
+    <string name="zero_auth_ely_email_hint">Email or Username</string>
+    <string name="zero_auth_ely_pass_hint">Password</string>
+    <string name="zero_auth_ely_cta">Login</string>
+    <string name="zero_auth_ely_register">Don\'t have an account? Register at ely.by</string>
+
+    <!-- Download completion feedback -->
+    <string name="zero_download_complete_short">Ready</string>
+</resources>

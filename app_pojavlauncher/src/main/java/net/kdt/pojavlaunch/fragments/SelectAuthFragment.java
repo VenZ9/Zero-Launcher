@@ -25,7 +25,26 @@ public class SelectAuthFragment extends Fragment {
         View mMicrosoftButton = view.findViewById(R.id.button_microsoft_authentication);
         View mElybyButton = view.findViewById(R.id.button_elyby_authentication);
         View mLocalButton = view.findViewById(R.id.button_local_authentication);
+        View mBackButton = view.findViewById(R.id.auth_select_back);
 
+        // Load crisp Steve skin head for Local / Offline card
+        android.widget.ImageView localHead = view.findViewById(R.id.auth_local_head_icon);
+        if (localHead != null) {
+            android.graphics.Bitmap steveSkin = android.graphics.BitmapFactory.decodeResource(
+                    getResources(), R.drawable.cs_default_skin);
+            if (steveSkin != null) {
+                android.graphics.Bitmap head = net.kdt.pojavlaunch.value.MinecraftAccount.extractSkinHead(steveSkin);
+                steveSkin.recycle();
+                if (head != null) localHead.setImageBitmap(head);
+            }
+        }
+
+        if (mBackButton != null) {
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(mBackButton);
+            mBackButton.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        }
+
+        net.kdt.pojavlaunch.UiMotion.pressFeedback(mMicrosoftButton, mLocalButton, mElybyButton);
         mMicrosoftButton.setOnClickListener(v -> navigateTo(MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG, null));
 
         mElybyButton.setOnClickListener(v -> navigateTo(ElybyLoginFragment.class, ElybyLoginFragment.TAG, null));
@@ -37,8 +56,8 @@ public class SelectAuthFragment extends Fragment {
         float rise = 18f * getResources().getDisplayMetrics().density;
         animateIn(view.findViewById(R.id.auth_header), 0, rise);
         animateIn(mMicrosoftButton, 90, rise);
-        animateIn(mElybyButton, 180, rise);
-        animateIn(mLocalButton, 270, rise);
+        animateIn(mLocalButton, 180, rise);
+        animateIn(mElybyButton, 270, rise);
         animateIn(view.findViewById(R.id.auth_footnote), 360, rise);
     }
 

@@ -46,6 +46,8 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
     private ProgressBar mPageProgress;
     private View mSkeletonGrid;
     private View mLoadingCapsule;
+    private View mCompleteBadge;
+    private boolean mAnimateNextLoad = false;
     private TextView mStatusText;
     private ModItemAdapter mAdapter;
     private ModpackApi mApi;
@@ -150,6 +152,7 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         setupNotificationBanner(view);
         mSkeletonGrid = view.findViewById(R.id.download_skeleton_grid);
         mLoadingCapsule = view.findViewById(R.id.download_loading_capsule);
+        mCompleteBadge = view.findViewById(R.id.download_complete_badge);
         mPageProgress = findPageProgress();
 
         // Two-column discovery grid; every card has a fixed height so the
@@ -403,7 +406,12 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
     private void beginLoading() {
         if (mPageProgress != null) mPageProgress.setVisibility(View.VISIBLE);
         if (mStatusText != null) mStatusText.setVisibility(View.GONE);
+        if (mCompleteBadge != null) {
+            mCompleteBadge.animate().cancel();
+            mCompleteBadge.setVisibility(View.GONE);
+        }
         boolean empty = mAdapter == null || mAdapter.getItemCount() == 0;
+        mAnimateNextLoad = empty;
         if (empty) showSkeleton();
         showCapsule(getString(empty ? R.string.zero_mods_searching : R.string.zero_mods_loading_more));
     }
@@ -412,6 +420,34 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         if (mPageProgress != null) mPageProgress.setVisibility(View.GONE);
         hideSkeleton();
         hideCapsule();
+    }
+
+    private void showCompleteCheckmark() {
+        if (mCompleteBadge == null || !isUiReady()) return;
+        final View badge = mCompleteBadge;
+        badge.animate().cancel();
+        badge.setVisibility(View.VISIBLE);
+        badge.setAlpha(0f);
+        badge.setScaleX(0.86f);
+        badge.setScaleY(0.86f);
+        View icon = badge.findViewById(R.id.download_complete_icon);
+        if (icon != null) {
+            icon.setScaleX(0.5f);
+            icon.setScaleY(0.5f);
+            icon.animate().scaleX(1f).scaleY(1f).setDuration(260)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.8f))
+                    .start();
+        }
+        badge.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200)
+                .withEndAction(() -> {
+                    if (!isUiReady()) return;
+                    badge.animate().alpha(0f).translationY(-8f * getResources().getDisplayMetrics().density)
+                            .setStartDelay(650L).setDuration(260)
+                            .withEndAction(() -> {
+                                badge.setVisibility(View.GONE);
+                                badge.setTranslationY(0f);
+                            }).start();
+                }).start();
     }
 
     /** Floating "SEARCHING ···" pill: drops in with a spring, three dots bounce in a stagger. */
@@ -527,6 +563,16 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         if (!isUiReady()) return;
         endLoading();
         if (mStatusText != null) mStatusText.setVisibility(View.GONE);
+        showCompleteCheckmark();
+        if (mAnimateNextLoad && mRecyclerView != null && getContext() != null) {
+            mAnimateNextLoad = false;
+            mRecyclerView.post(() -> {
+                if (!isUiReady() || mRecyclerView == null || getContext() == null) return;
+                mRecyclerView.setLayoutAnimation(android.view.animation.AnimationUtils.loadLayoutAnimation(
+                        requireContext(), R.anim.zero_list_layout_anim));
+                mRecyclerView.scheduleLayoutAnimation();
+            });
+        }
     }
 
     @Override

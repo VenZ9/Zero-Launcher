@@ -97,6 +97,41 @@
             android:textSize="9sp" />
     </LinearLayout>
 
+    <!-- COMPLETION CHECKMARK PILL -->
+    <LinearLayout
+        android:id="@+id/download_complete_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_zero_pill_subtle"
+        android:elevation="5dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="14dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/download_complete_icon"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_zero_check"
+            app:tint="@color/zero_accent_light" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.06"
+            android:text="@string/zero_download_complete_short"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="10sp" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/download_list_status"
         android:layout_width="wrap_content"

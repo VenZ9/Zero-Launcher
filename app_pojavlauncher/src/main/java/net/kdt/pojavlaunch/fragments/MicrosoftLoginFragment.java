@@ -15,40 +15,103 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
+import net.kdt.pojavlaunch.ui.AuthSkinPreviewHelper;
 
 public class MicrosoftLoginFragment extends Fragment {
     public static final String TAG = "MICROSOFT_LOGIN_FRAGMENT";
+    private static final String STATE_WEB_ACTIVE = "ms_web_active";
+
     private WebView mWebview;
-    // Technically the client is blank (or there is none) when the fragment is initialized
+    private View mRoot;
+    private View mIntroPane;
+    private View mWebFrame;
     private boolean mBlankClient = true;
+    private boolean mWebActive = false;
+    @Nullable private AuthSkinPreviewHelper mSkinPreview;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_microsoft_login, container, false);
-        mWebview = root.findViewById(R.id.microsoft_login_webview);
         mRoot = root;
-        // Phase 9 entrance: brand column slides from the left, web sheet scales up.
-        View brand = root.findViewById(R.id.ms_brand_column);
-        View frame = root.findViewById(R.id.ms_web_frame);
-        if (brand != null) net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 0, 480, net.kdt.pojavlaunch.Anime.OUT_EXPO);
-        if (frame != null) net.kdt.pojavlaunch.Anime.in(frame, net.kdt.pojavlaunch.Anime.Fx.SCALE_IN, 120, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
-        setStatus("// opening login.live.com", 0);
+        mWebview = root.findViewById(R.id.microsoft_login_webview);
+        mIntroPane = root.findViewById(R.id.ms_intro_pane);
+        mWebFrame = root.findViewById(R.id.ms_web_frame);
+
+        mSkinPreview = new AuthSkinPreviewHelper(requireContext());
+        mSkinPreview.attach(root, getString(R.string.zero_auth_ms_title));
+
+        View backBtn = root.findViewById(R.id.auth_back_button);
+        if (backBtn != null) {
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(backBtn);
+            backBtn.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        }
+
+        View webBack = root.findViewById(R.id.ms_web_back);
+        if (webBack != null) {
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(webBack);
+            webBack.setOnClickListener(v -> showIntroPane());
+        }
+
+        View startBtn = root.findViewById(R.id.ms_start_login_btn);
+        if (startBtn != null) {
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(startBtn);
+            startBtn.setOnClickListener(v -> beginMicrosoftWebFlow());
+        }
+
         setWebViewSettings();
-        if(savedInstanceState == null) startNewSession();
-        else restoreWebViewState(savedInstanceState);
+        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_WEB_ACTIVE, false)) {
+            showWebPane(false);
+            restoreWebViewState(savedInstanceState);
+        } else {
+            showIntroPane();
+        }
+
+        View brand = root.findViewById(R.id.ms_brand_column);
+        if (brand != null) {
+            net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 40, 500, net.kdt.pojavlaunch.Anime.OUT_EXPO);
+        }
+        if (mIntroPane != null) {
+            net.kdt.pojavlaunch.Anime.in(mIntroPane, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 90, 500, net.kdt.pojavlaunch.Anime.OUT_EXPO);
+        }
         return root;
     }
 
-    // WebView.restoreState() does not restore the WebSettings or the client, so set them there
-    // separately. Note that general state should not be altered here (aka no loading pages, no manipulating back/front lists),
-    // to avoid "undesirable side-effects"
+    private void beginMicrosoftWebFlow() {
+        showWebPane(true);
+        setStatus("// opening login.live.com");
+        startNewSession();
+    }
+
+    private void showIntroPane() {
+        mWebActive = false;
+        if (mWebview != null) mWebview.stopLoading();
+        if (mWebFrame != null) mWebFrame.setVisibility(View.GONE);
+        if (mIntroPane != null) {
+            mIntroPane.setVisibility(View.VISIBLE);
+            mIntroPane.setAlpha(0f);
+            mIntroPane.animate().alpha(1f).setDuration(200).start();
+        }
+    }
+
+    private void showWebPane(boolean animate) {
+        mWebActive = true;
+        if (mIntroPane != null) mIntroPane.setVisibility(View.GONE);
+        if (mWebFrame != null) {
+            mWebFrame.setVisibility(View.VISIBLE);
+            if (animate) {
+                mWebFrame.setAlpha(0f);
+                mWebFrame.animate().alpha(1f).setDuration(220).start();
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private void setWebViewSettings() {
         WebSettings settings = mWebview.getSettings();
@@ -58,7 +121,8 @@ public class MicrosoftLoginFragment extends Fragment {
     }
 
     private void startNewSession() {
-        CookieManager.getInstance().removeAllCookies((b)->{
+        CookieManager.getInstance().removeAllCookies((b) -> {
+            if (mWebview == null) return;
             mWebview.clearHistory();
             mWebview.clearCache(true);
             mWebview.clearFormData();
@@ -72,11 +136,9 @@ public class MicrosoftLoginFragment extends Fragment {
     }
 
     private void restoreWebViewState(Bundle savedInstanceState) {
-        Log.i("MSAuthFragment","Restoring state...");
-        if(mWebview.restoreState(savedInstanceState) == null) {
+        Log.i("MSAuthFragment", "Restoring state...");
+        if (mWebview.restoreState(savedInstanceState) == null) {
             Log.w("MSAuthFragment", "Failed to restore state, starting afresh");
-            // if, for some reason, we failed to restore our session,
-            // just start afresh
             startNewSession();
         }
     }
@@ -84,66 +146,77 @@ public class MicrosoftLoginFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
-        // If we have switched to a blank client and haven't fully gone though the lifecycle callbacks to restore it,
-        // restore it here.
-        if(mBlankClient) mWebview.setWebViewClient(new WebViewTrackClient());
+        if (mBlankClient && mWebview != null) {
+            mWebview.setWebViewClient(new WebViewTrackClient());
+        }
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        // Since the value cannot be null, just create a "blank" client. This is done to not let Android
-        // kill us if something happens after the state gets saved, when we can't do fragment transitions
-        mWebview.setWebViewClient(new WebViewClient());
-        // For some dumb reason state is saved even when Android won't actually destroy the activity.
-        // Let the fragment know that the client is blank so that we can restore it in onStart()
-        // (it was the earliest lifecycle call actually invoked in this case)
-        mBlankClient = true;
+        outState.putBoolean(STATE_WEB_ACTIVE, mWebActive);
+        if (mWebview != null) {
+            mWebview.setWebViewClient(new WebViewClient());
+            mBlankClient = true;
+            mWebview.saveState(outState);
+        }
         super.onSaveInstanceState(outState);
-        mWebview.saveState(outState);
     }
 
-    @Override public void onResume(){super.onResume();if(mWebview!=null)mWebview.onResume();}
-    @Override public void onPause(){if(mWebview!=null){mWebview.onPause();mWebview.stopLoading();}super.onPause();}
-    @Override public void onDestroyView(){
-        if(mWebview!=null){android.view.ViewParent parent=mWebview.getParent();if(parent instanceof ViewGroup)((ViewGroup)parent).removeView(mWebview);mWebview.stopLoading();mWebview.setWebViewClient(null);mWebview.destroy();mWebview=null;}
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (mWebview != null) mWebview.onResume();
+        if (mSkinPreview != null) mSkinPreview.onResume();
+    }
+
+    @Override
+    public void onPause() {
+        if (mWebview != null) {
+            mWebview.onPause();
+            mWebview.stopLoading();
+        }
+        if (mSkinPreview != null) mSkinPreview.onPause();
+        super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mWebview != null) {
+            android.view.ViewParent parent = mWebview.getParent();
+            if (parent instanceof ViewGroup) ((ViewGroup) parent).removeView(mWebview);
+            mWebview.stopLoading();
+            mWebview.setWebViewClient(null);
+            mWebview.destroy();
+            mWebview = null;
+        }
         super.onDestroyView();
     }
 
-    private View mRoot;
-
-    /** Phase 9: step tracker + status line in the brand column (all optional views). */
-    private void setStatus(String text, int stepReached) {
+    private void setStatus(String text) {
         if (mRoot == null) return;
         android.widget.TextView status = mRoot.findViewById(R.id.ms_status);
-        if (status != null) { status.setText(text); net.kdt.pojavlaunch.Anime.pulse(status); }
-        int[] dots = {R.id.ms_step_1_dot, R.id.ms_step_2_dot, R.id.ms_step_3_dot};
-        int[] labels = {R.id.ms_step_1, R.id.ms_step_2, R.id.ms_step_3};
-        for (int i = 0; i < dots.length; i++) {
-            View dot = mRoot.findViewById(dots[i]);
-            android.widget.TextView label = mRoot.findViewById(labels[i]);
-            boolean on = i <= stepReached;
-            if (dot != null) dot.setBackgroundResource(on ? R.drawable.mvs_state_ok : R.drawable.pk_check_dot);
-            if (label != null) label.setTextColor(on ? 0xFFF4F6F9 : 0xFF8A909C);
-        }
-        View progress = mRoot.findViewById(R.id.ms_progress);
-        if (progress != null) progress.setVisibility(stepReached >= 1 ? View.GONE : View.VISIBLE);
+        if (status != null) status.setText(text);
     }
 
-    /* Expose webview actions to others */
-    public boolean canGoBack(){ return mWebview.canGoBack();}
-    public void goBack(){ mWebview.goBack();}
+    public boolean canGoBack() {
+        return mWebActive && mWebview != null && (mWebview.canGoBack() || mWebActive);
+    }
 
-    /** Client to track when to sent the data to the launcher */
+    public void goBack() {
+        if (mWebview != null && mWebview.canGoBack()) {
+            mWebview.goBack();
+        } else if (mWebActive) {
+            showIntroPane();
+        }
+    }
+
     class WebViewTrackClient extends WebViewClient {
-
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            if(url.startsWith("ms-xal-00000000402b5328")) {
-                // Should be captured by the activity to kill the fragment and get
+            if (url.startsWith("ms-xal-00000000402b5328")) {
                 ExtraCore.setValue(ExtraConstants.MICROSOFT_LOGIN_TODO, Uri.parse(url));
-                setStatus("// token received — Xbox handshake…", 2);
+                setStatus("// token received — Xbox handshake…");
                 Toast.makeText(view.getContext(), "Login started !", Toast.LENGTH_SHORT).show();
-                // Navigate back to home — use right pane pop if inside MainMenuFragment
                 Fragment parent = getParentFragment();
                 while (parent != null && !(parent instanceof MainMenuFragment)) {
                     parent = parent.getParentFragment();
@@ -155,14 +228,10 @@ public class MicrosoftLoginFragment extends Fragment {
                 }
                 return true;
             }
-
-            // Sometimes, the user just clicked cancel
-            if(url.contains("res=cancel")){
-                requireActivity().onBackPressed();
+            if (url.contains("res=cancel")) {
+                showIntroPane();
                 return true;
             }
-
-
             return super.shouldOverrideUrlLoading(view, url);
         }
 
@@ -170,9 +239,8 @@ public class MicrosoftLoginFragment extends Fragment {
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             try {
                 String host = Uri.parse(url).getHost();
+                setStatus("// loading " + (host != null ? host : "…"));
                 if (mRoot != null) {
-                    android.widget.TextView status = mRoot.findViewById(R.id.ms_status);
-                    if (status != null) status.setText("// loading " + (host != null ? host : "…"));
                     View progress = mRoot.findViewById(R.id.ms_progress);
                     if (progress != null) progress.setVisibility(View.VISIBLE);
                 }
@@ -185,12 +253,9 @@ public class MicrosoftLoginFragment extends Fragment {
                 if (mRoot == null) return;
                 View progress = mRoot.findViewById(R.id.ms_progress);
                 if (progress != null) progress.setVisibility(View.GONE);
-                android.widget.TextView status = mRoot.findViewById(R.id.ms_status);
                 String host = Uri.parse(url).getHost();
-                if (status != null) status.setText("// " + (host != null ? host : "page") + " ready — sign in above");
+                setStatus(host != null ? host : "Microsoft login");
             } catch (Throwable ignored) {}
         }
     }
-
-
 }

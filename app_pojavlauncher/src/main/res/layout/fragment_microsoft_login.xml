@@ -1,141 +1,273 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     MICROSOFT SIGN-IN (Phase 9) — left brand/steps column, right framed
-     web sheet. Id kept: microsoft_login_webview. New ids ms_step_* /
-     ms_status are optional (fragment checks for null).
-     ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/au9_page"
+    android:background="@color/zero_bg"
     android:baselineAligned="false"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:padding="18dp">
 
-    <!-- LEFT column -->
-    <LinearLayout
+    <!-- ── LEFT PANE (40%): Unified Interactive 3D Skin Preview ── -->
+    <FrameLayout
         android:id="@+id/ms_brand_column"
-        android:layout_width="220dp"
+        android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:background="@drawable/au9_brand_col"
-        android:orientation="vertical"
-        android:paddingHorizontal="18dp"
-        android:paddingTop="18dp"
-        android:paddingBottom="14dp">
+        android:layout_weight="0.40">
 
-        <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/au9_icon_well">
+        <include layout="@layout/include_auth_skin_pane" />
+    </FrameLayout>
 
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_microsoft" />
-        </FrameLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.18"
-            android:text="PREMIUM  ·  MICROSOFT"
-            android:textColor="#8A909C"
-            android:textSize="9sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="Sign in"
-            android:textColor="#F4F6F9"
-            android:textSize="22sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:lineSpacingMultiplier="1.2"
-            android:text="Use the Microsoft page on the right. The launcher only receives the final token."
-            android:textColor="#8A909C"
-            android:textSize="11sp" />
-
-        <!-- step tracker -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:orientation="vertical">
-
-            <LinearLayout style="@style/Au9Step">
-                <View android:id="@+id/ms_step_1_dot" style="@style/Au9StepDot" android:background="@drawable/mvs_state_ok" />
-                <TextView android:id="@+id/ms_step_1" style="@style/Au9StepText" android:text="Microsoft login" android:textColor="#F4F6F9" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/Au9Step">
-                <View android:id="@+id/ms_step_2_dot" style="@style/Au9StepDot" android:background="@drawable/pk_check_dot" />
-                <TextView android:id="@+id/ms_step_2" style="@style/Au9StepText" android:text="Xbox Live handshake" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/Au9Step">
-                <View android:id="@+id/ms_step_3_dot" style="@style/Au9StepDot" android:background="@drawable/pk_check_dot" />
-                <TextView android:id="@+id/ms_step_3" style="@style/Au9StepText" android:text="Minecraft profile + skin" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/ms_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/au9_keycap"
-            android:ellipsize="end"
-            android:fontFamily="monospace"
-            android:maxLines="2"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="8dp"
-            android:text="// waiting for login.live.com"
-            android:textColor="#6B7180"
-            android:textSize="9.5sp" />
-    </LinearLayout>
-
-    <!-- RIGHT: framed web sheet -->
+    <!-- ── RIGHT PANE (60%): Microsoft Action Intro OR Embedded OAuth WebView ── -->
     <FrameLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:padding="14dp">
+        android:layout_marginStart="22dp"
+        android:layout_weight="0.60">
 
-        <FrameLayout
+        <!-- Intro / Launch Action View -->
+        <ScrollView
+            android:id="@+id/ms_intro_pane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <!-- Back Button + Headers -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/auth_back_button"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_zero_icon_circle"
+                        android:contentDescription="@string/global_back"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_arrow_back"
+                        app:tint="@color/zero_text_primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:includeFontPadding="false"
+                            android:letterSpacing="0.16"
+                            android:text="@string/zero_auth_ms_eyebrow"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="10.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/minecraftia"
+                            android:includeFontPadding="false"
+                            android:text="@string/zero_auth_ms_heading"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="18sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/zero_auth_ms_desc"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="13sp" />
+
+                <!-- Status / Info Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_zero_card"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_auth_microsoft" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Official Xbox &amp; Minecraft Live OAuth"
+                            android:textColor="@color/zero_text_primary"
+                            android:textSize="13.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="26dp"
+                            android:background="@drawable/bg_zero_pill_subtle"
+                            android:gravity="center"
+                            android:paddingHorizontal="10dp"
+                            android:text="Multiplayer"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="10.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="26dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_zero_pill_subtle"
+                            android:gravity="center"
+                            android:paddingHorizontal="10dp"
+                            android:text="Skins &amp; Capes"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="10.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="26dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_zero_pill_subtle"
+                            android:gravity="center"
+                            android:paddingHorizontal="10dp"
+                            android:text="Realms"
+                            android:textColor="@color/zero_text_secondary"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Massive Purple CTA -->
+                <LinearLayout
+                    android:id="@+id/ms_start_login_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_zero_btn_purple_grad"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:includeFontPadding="false"
+                        android:text="@string/zero_auth_ms_cta"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="#FFFFFF" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/zero_auth_ms_footer"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Embedded Microsoft OAuth WebView Container -->
+        <LinearLayout
             android:id="@+id/ms_web_frame"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/au9_webframe"
+            android:background="@drawable/bg_zero_card"
             android:clipToOutline="true"
-            android:padding="1dp">
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <WebView
-                android:id="@+id/microsoft_login_webview"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="44dp"
+                android:background="@color/zero_surface"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp">
+
+                <ImageButton
+                    android:id="@+id/ms_web_back"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_zero_icon_circle"
+                    android:contentDescription="@string/global_back"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_arrow_back"
+                    app:tint="@color/zero_text_primary" />
+
+                <TextView
+                    android:id="@+id/ms_status"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="monospace"
+                    android:maxLines="1"
+                    android:text="login.live.com"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <ProgressBar
                 android:id="@+id/ms_progress"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="3dp"
-                android:layout_gravity="top"
                 android:indeterminate="true"
-                android:indeterminateTint="#5C6068"
+                android:indeterminateTint="@color/zero_accent"
                 android:progressBackgroundTint="#00000000" />
-        </FrameLayout>
+
+            <WebView
+                android:id="@+id/microsoft_login_webview"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
     </FrameLayout>
 </LinearLayout>

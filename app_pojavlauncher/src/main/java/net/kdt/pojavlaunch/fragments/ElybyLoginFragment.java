@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.ui.AuthSkinPreviewHelper;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 
 import org.json.JSONException;
@@ -24,6 +25,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.TextView;
 import java.util.Scanner;
 
@@ -33,6 +36,7 @@ public class ElybyLoginFragment extends Fragment {
     private EditText mUsernameEditText;
     private EditText mPasswordEditText;
     private View mLoginButton;
+    @Nullable private AuthSkinPreviewHelper mSkinPreview;
 
     public ElybyLoginFragment() {
         super(R.layout.fragment_elyby_login);
@@ -44,14 +48,37 @@ public class ElybyLoginFragment extends Fragment {
         mPasswordEditText = view.findViewById(R.id.login_edit_password);
         mLoginButton = view.findViewById(R.id.login_button);
 
+        mSkinPreview = new AuthSkinPreviewHelper(requireContext());
+        mSkinPreview.attach(view, getString(R.string.zero_auth_elyby_title));
+
+        View backBtn = view.findViewById(R.id.auth_back_button);
+        if (backBtn != null) {
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(backBtn);
+            backBtn.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        }
+
+        if (mUsernameEditText != null) {
+            mUsernameEditText.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                @Override public void afterTextChanged(Editable s) {
+                    if (mSkinPreview == null) return;
+                    String text = s.toString().trim();
+                    mSkinPreview.setNameLabel(text.isEmpty() ? getString(R.string.zero_auth_elyby_title) : text);
+                }
+            });
+        }
+
         mLoginButton.setOnClickListener(v -> performLogin());
 
         View browserBtn = view.findViewById(R.id.btn_open_elyby_browser);
-        // Phase 9: credential sheet entrance — card scales in, fields cascade.
+        View preview = view.findViewById(R.id.ely_preview_pane);
         View card = view.findViewById(R.id.card_elyby_login);
+        if (preview != null) {
+            net.kdt.pojavlaunch.Anime.in(preview, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 40, 500, net.kdt.pojavlaunch.Anime.OUT_EXPO);
+        }
         if (card instanceof android.view.ViewGroup) {
-            net.kdt.pojavlaunch.Anime.in(card, net.kdt.pojavlaunch.Anime.Fx.SCALE_IN, 60, 480, net.kdt.pojavlaunch.Anime.OUT_BACK);
-            net.kdt.pojavlaunch.Anime.stagger((android.view.ViewGroup) card, 160, 40, net.kdt.pojavlaunch.Anime.Fx.FADE_UP);
+            net.kdt.pojavlaunch.Anime.in(card, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 90, 500, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         }
         net.kdt.pojavlaunch.UiMotion.pressFeedback(mLoginButton, browserBtn);
         if (browserBtn != null) {
@@ -64,6 +91,18 @@ public class ElybyLoginFragment extends Fragment {
                 }
             });
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (mSkinPreview != null) mSkinPreview.onResume();
+    }
+
+    @Override
+    public void onPause() {
+        if (mSkinPreview != null) mSkinPreview.onPause();
+        super.onPause();
     }
 
     private void performLogin() {
@@ -169,7 +208,7 @@ public class ElybyLoginFragment extends Fragment {
                     }
                     final String finalError = errorMessage;
                     new Handler(Looper.getMainLooper()).post(() -> {
-                        if (mLoginButton instanceof TextView) ((TextView) mLoginButton).setText("LOGIN");
+                        if (mLoginButton instanceof TextView) ((TextView) mLoginButton).setText("Login   >");
                         mLoginButton.setEnabled(true);
                         Tools.dialog(requireContext(), "Error", finalError);
                     });
@@ -178,7 +217,7 @@ public class ElybyLoginFragment extends Fragment {
             } catch (Exception e) {
                 Log.e(TAG, "Ely.by login exception", e);
                 new Handler(Looper.getMainLooper()).post(() -> {
-                    if (mLoginButton instanceof TextView) ((TextView) mLoginButton).setText("LOGIN");
+                    if (mLoginButton instanceof TextView) ((TextView) mLoginButton).setText("Login   >");
                     mLoginButton.setEnabled(true);
                     Tools.showError(requireContext(), e);
                 });

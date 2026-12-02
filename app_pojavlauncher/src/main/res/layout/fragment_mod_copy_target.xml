@@ -71,6 +71,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:layoutAnimation="@anim/zero_list_layout_anim"
         android:paddingTop="10dp"
         android:paddingBottom="18dp"
         android:overScrollMode="never"
