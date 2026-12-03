@@ -11,7 +11,7 @@
     android:id="@+id/rs_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/rt_page">
+    android:background="@color/zero_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -49,15 +49,15 @@
                         android:id="@+id/rs_eyebrow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/rt_chip"
+                        android:background="@drawable/bg_zero_pill_1px"
                         android:fontFamily="@font/zero_display"
                         android:letterSpacing="0.12"
                         android:paddingStart="10dp"
-                        android:paddingTop="3dp"
+                        android:paddingTop="4dp"
                         android:paddingEnd="10dp"
-                        android:paddingBottom="3dp"
+                        android:paddingBottom="4dp"
                         android:text="JAVA RUNTIME ENGINE"
-                        android:textColor="#94A3B8"
+                        android:textColor="@color/zero_accent_light"
                         android:textSize="10sp" />
                 </LinearLayout>
 
@@ -68,7 +68,7 @@
                     android:layout_marginTop="8dp"
                     android:fontFamily="@font/zero_display"
                     android:text="Java for Minecraft"
-                    android:textColor="#F8FAFC"
+                    android:textColor="@color/zero_text_primary"
                     android:textSize="25sp" />
 
                 <TextView
@@ -78,7 +78,7 @@
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="3dp"
                     android:text="Minecraft requires Java to run on your device. Choose which versions to install — Java 17 and 21 are recommended for modern Minecraft."
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/zero_text_secondary"
                     android:textSize="13sp" />
 
                 <TextView
@@ -119,7 +119,7 @@
                     android:id="@+id/rs_install_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/rt_panel"
+                    android:background="@drawable/bg_zero_card_1px"
                     android:orientation="vertical"
                     android:padding="16dp"
                     android:visibility="gone">

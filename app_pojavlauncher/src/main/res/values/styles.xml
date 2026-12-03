@@ -14,8 +14,8 @@
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:fontFamily">@font/zero_display</item>
         <item name="fontFamily">@font/zero_display</item>
-        <item name="alertDialogTheme">@style/CsAlertDialog</item>
-        <item name="android:alertDialogTheme">@style/CsAlertDialog</item>
+        <item name="alertDialogTheme">@style/ZeroAlertDialog</item>
+        <item name="android:alertDialogTheme">@style/ZeroAlertDialog</item>
         <item name="popupMenuStyle">@style/ZeroPopupMenu</item>
         <item name="android:popupMenuStyle">@style/ZeroPopupMenu</item>
         <item name="android:dropDownListViewStyle">@style/ZeroDropDownListView</item>
@@ -73,7 +73,7 @@
         <item name="android:windowExitAnimation">@anim/cs_dialog_out</item>
     </style>
 
-    <style name="CsAlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+    <style name="ZeroAlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_cs_dialog</item>
         <item name="android:windowAnimationStyle">@style/DialogFadeScale</item>
         <item name="android:fontFamily">@font/zero_display</item>
@@ -88,6 +88,8 @@
         <item name="buttonBarNegativeButtonStyle">@style/ZeroDialogButtonNegative</item>
         <item name="buttonBarNeutralButtonStyle">@style/ZeroDialogButtonNegative</item>
     </style>
+
+    <style name="CsAlertDialog" parent="ZeroAlertDialog" />
 
     <style name="ZeroDialogButtonPositive" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:textColor">@color/zero_accent_light</item>

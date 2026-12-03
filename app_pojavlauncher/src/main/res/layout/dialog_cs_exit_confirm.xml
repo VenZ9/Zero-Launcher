@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Controls editor — EXIT confirmation (Clean Console, animated) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@color/zero_surface"
     android:orientation="vertical"
     android:paddingHorizontal="20dp"
     android:paddingTop="18dp"
-    android:paddingBottom="16dp">
+    android:paddingBottom="18dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,16 +15,17 @@
         android:orientation="horizontal">
 
         <FrameLayout
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/pe4_icon_well">
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_zero_icon_well">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:text="←"
-                android:textColor="#F0F1F5"
-                android:textSize="16sp"
+                android:textColor="@color/zero_accent_light"
+                android:textSize="17sp"
                 android:textStyle="bold" />
         </FrameLayout>
 
@@ -34,20 +35,24 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.2"
+                android:fontFamily="@font/zero_display"
+                android:letterSpacing="0.14"
                 android:text="CONTROL EDITOR"
-                android:textColor="#7C828E"
-                android:textSize="7.5sp"
+                android:textColor="@color/zero_accent_light"
+                android:textSize="9.5sp"
                 android:textStyle="bold" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/zero_display"
                 android:text="@string/customctrl_editor_exit_title"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
@@ -55,16 +60,16 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:lineSpacingExtra="2dp"
         android:text="@string/customctrl_editor_exit_msg"
-        android:textColor="#8D93A1"
-        android:textSize="10.5sp" />
+        android:textColor="@color/zero_text_secondary"
+        android:textSize="12.5sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:layout_marginTop="16dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="18dp"
         android:orientation="horizontal">
 
         <TextView
@@ -72,15 +77,16 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/pe4_btn_ghost"
+            android:background="@drawable/bg_zero_btn_ghost"
             android:clickable="true"
             android:focusable="true"
+            android:fontFamily="@font/zero_display"
             android:gravity="center"
             android:letterSpacing="0.08"
             android:text="@string/global_no"
             android:textAllCaps="true"
-            android:textColor="#9AA0AE"
-            android:textSize="10.5sp"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -89,15 +95,16 @@
             android:layout_height="match_parent"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:background="@drawable/pe4_btn_save"
+            android:background="@drawable/bg_zero_btn_purple_grad"
             android:clickable="true"
             android:focusable="true"
+            android:fontFamily="@font/zero_display"
             android:gravity="center"
             android:letterSpacing="0.08"
             android:text="@string/global_yes"
             android:textAllCaps="true"
-            android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

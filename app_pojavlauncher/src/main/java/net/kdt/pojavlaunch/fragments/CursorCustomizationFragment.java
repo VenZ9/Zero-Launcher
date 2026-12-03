@@ -135,7 +135,7 @@ public class CursorCustomizationFragment extends Fragment {
         mHotspotY = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_hotspot_y", 0);
         mSizeScale = (int) LauncherPreferences.DEFAULT_PREF.getFloat("custom_cursor_scale", 100f);
         mOpacity = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_opacity", 100);
-        mGlowColor = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_glow_color", android.graphics.Color.parseColor("#A6FF3D"));
+        mGlowColor = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_glow_color", 0xFF7C3AED);
 
         // Set seekbars initial progress
         scaleSeek.setProgress(mSizeScale);
@@ -297,10 +297,67 @@ public class CursorCustomizationFragment extends Fragment {
         applyPressAnimation(saveButton);
         applyPressAnimation(resetButton);
 
-        // ── CS Premium pack browser / pulse preview / favorites ──
+        // Zero Cursor Studio pack browser / pulse preview / calibration / favorites
         initPacks(view);
         setupAnimSpeedPanel(view);
         setupClickTest(view);
+        setupHotspotAndBackdropControls(view);
+    }
+
+    private int mStageBackdropMode = 0;
+
+    private void setupHotspotAndBackdropControls(@NonNull View root) {
+        TextView backdropBtn = root.findViewById(R.id.cursor_stage_backdrop_btn);
+        View stage = root.findViewById(R.id.cursor_preview_container);
+        if (backdropBtn != null && stage != null) {
+            backdropBtn.setOnClickListener(v -> {
+                mStageBackdropMode = (mStageBackdropMode + 1) % 3;
+                switch (mStageBackdropMode) {
+                    case 1:
+                        stage.setBackgroundColor(0xFF2B303C);
+                        backdropBtn.setText("BG: SLATE");
+                        break;
+                    case 2:
+                        stage.setBackgroundColor(0xFF1A102E);
+                        backdropBtn.setText("BG: VIOLET");
+                        break;
+                    default:
+                        stage.setBackgroundResource(R.drawable.bg_zero_stage_grid);
+                        backdropBtn.setText("BG: OBSIDIAN");
+                        break;
+                }
+            });
+        }
+
+        View xMinus = root.findViewById(R.id.cursor_hotspot_x_minus);
+        View xPlus = root.findViewById(R.id.cursor_hotspot_x_plus);
+        View yMinus = root.findViewById(R.id.cursor_hotspot_y_minus);
+        View yPlus = root.findViewById(R.id.cursor_hotspot_y_plus);
+        View centerBtn = root.findViewById(R.id.cursor_hotspot_center);
+
+        if (xMinus != null) xMinus.setOnClickListener(v -> adjustHotspot(root, -1, 0));
+        if (xPlus != null) xPlus.setOnClickListener(v -> adjustHotspot(root, 1, 0));
+        if (yMinus != null) yMinus.setOnClickListener(v -> adjustHotspot(root, 0, -1));
+        if (yPlus != null) yPlus.setOnClickListener(v -> adjustHotspot(root, 0, 1));
+        if (centerBtn != null) {
+            centerBtn.setOnClickListener(v -> {
+                if (mCurrentCursorBitmap != null) {
+                    mHotspotX = mCurrentCursorBitmap.getWidth() / 2;
+                    mHotspotY = mCurrentCursorBitmap.getHeight() / 2;
+                } else {
+                    mHotspotX = 16;
+                    mHotspotY = 16;
+                }
+                updatePreviewStatusText(root);
+                playPreviewPop();
+            });
+        }
+    }
+
+    private void adjustHotspot(@NonNull View root, int dx, int dy) {
+        mHotspotX = Math.max(0, Math.min(128, mHotspotX + dx));
+        mHotspotY = Math.max(0, Math.min(128, mHotspotY + dy));
+        updatePreviewStatusText(root);
     }
 
     private void updateLivePreview() {
@@ -371,6 +428,10 @@ public class CursorCustomizationFragment extends Fragment {
         if (statusText != null) {
             statusText.setText("Scale: " + mSizeScale + "% | Opacity: " + mOpacity + "%");
         }
+        TextView hotspotCoords = root.findViewById(R.id.cursor_hotspot_coords);
+        if (hotspotCoords != null) {
+            hotspotCoords.setText("Hotspot: X=" + mHotspotX + ", Y=" + mHotspotY + " px");
+        }
     }
 
     private void initColorSelection(int color, ImageView... views) {
@@ -419,7 +480,7 @@ public class CursorCustomizationFragment extends Fragment {
         mHotspotY = 0;
         mOpacity = 100;
         mGlowRadius = 0;
-        mGlowColor = android.graphics.Color.parseColor("#A6FF3D");
+        mGlowColor = 0xFF7C3AED;
         mUseCustomBitmap = false;
         mCustomFromUpload = false;
         mSelectedCursorStyleRes = R.drawable.ic_mouse_pointer;
@@ -449,8 +510,8 @@ public class CursorCustomizationFragment extends Fragment {
 
         applyStyleSelection(cardClassic, cardGamepad, cardCustom, 0);
 
-        ImageView imgGreen = root.findViewById(R.id.color_green);
-        selectGlowColor(mGlowColor, imgGreen);
+        ImageView imgPurple = root.findViewById(R.id.color_purple);
+        selectGlowColor(mGlowColor, imgPurple);
 
         mCurrentPack = null;
         CursorPack classic = findPackById("classic");
@@ -860,7 +921,7 @@ public class CursorCustomizationFragment extends Fragment {
 
         CursorPack(String id, String name, String category, int resId,
                    Integer tint, boolean isClassic, boolean isGamepad, boolean centerHotspot) {
-            this.id = id; this.name = name; this.creator = "CS Studio"; this.category = category;
+            this.id = id; this.name = name; this.creator = "Zero Studio"; this.category = category;
             this.resId = resId; this.tint = tint;
             this.isClassic = isClassic; this.isGamepad = isGamepad; this.centerHotspot = centerHotspot;
         }

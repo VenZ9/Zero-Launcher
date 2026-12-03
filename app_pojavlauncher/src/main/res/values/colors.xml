@@ -4,12 +4,17 @@
     <!-- Zero Launcher Design System (Purple/Violet) -->
     <color name="zero_bg">#09090B</color>
     <color name="zero_surface">#18181B</color>
+    <color name="zero_surface_elevated">#202026</color>
     <color name="zero_border">#27272A</color>
     <color name="zero_accent">#7C3AED</color>
     <color name="zero_accent_light">#A78BFA</color>
     <color name="zero_accent_dark">#6D28D9</color>
     <color name="zero_text_primary">#FFFFFF</color>
     <color name="zero_text_secondary">#A0A5B0</color>
+    <color name="zero_text_muted">#71717A</color>
+    <color name="zero_ok">#10B981</color>
+    <color name="zero_warn">#F59E0B</color>
+    <color name="zero_danger">#EF4444</color>
 
     <!-- Control Buttons -->
     <color name="control_button_color">#33FFFFFF</color>

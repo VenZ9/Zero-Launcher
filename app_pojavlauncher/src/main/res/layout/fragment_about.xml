@@ -19,7 +19,7 @@
             android:id="@+id/about_back_button"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/ss_back_btn"
+            android:background="@drawable/bg_zero_btn_ghost"
             android:clickable="true"
             android:contentDescription="@string/cs_about_title"
             android:focusable="true">
@@ -29,7 +29,7 @@
                 android:layout_height="17dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_arrow_back_white"
+                android:src="@drawable/ic_arrow_back"
                 app:tint="@color/zero_text_primary" />
         </FrameLayout>
 
@@ -49,18 +49,18 @@
             android:id="@+id/about_version_chip"
             android:layout_width="wrap_content"
             android:layout_height="28dp"
-            android:background="@drawable/ss_value_pill"
+            android:background="@drawable/bg_zero_pill_1px"
             android:fontFamily="monospace"
             android:gravity="center"
             android:paddingHorizontal="12dp"
-            android:textColor="@color/zero_accent"
+            android:textColor="@color/zero_accent_light"
             android:textSize="11sp" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#232730" />
+        android:background="@color/zero_border" />
 
     <!-- Two-column Zero About layout -->
     <LinearLayout
@@ -76,7 +76,7 @@
             android:id="@+id/about_hero_card"
             android:layout_width="256dp"
             android:layout_height="match_parent"
-            android:background="@drawable/ss_card"
+            android:background="@drawable/bg_zero_card_1px"
             android:fillViewport="true"
             android:overScrollMode="never"
             android:scrollbars="none">
@@ -118,7 +118,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="14dp"
-                    android:background="#232730" />
+                    android:background="@color/zero_border" />
 
                 <TextView
                     android:id="@+id/about_links_heading"
@@ -139,7 +139,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/ss_value_pill"
+                    android:background="@drawable/bg_zero_pill_1px"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -193,7 +193,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/ss_value_pill"
+                    android:background="@drawable/bg_zero_pill_1px"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -248,7 +248,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/ss_value_pill"
+                    android:background="@drawable/bg_zero_pill_1px"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"

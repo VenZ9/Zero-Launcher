@@ -1,53 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════
-     Phase 10 · SIMPLE SETTINGS
-     One centred column, phone-style: big title, one search pill, then
-     grouped cards of tall rows. No rail, no badges, no stats, no stars.
-     Every id the fragment binds is preserved (rail / badge / icon are
-     kept in the tree but GONE).
-     ═══════════════════════════════════════════════════════════════════ -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/ss_page">
+    android:background="@color/zero_bg">
 
-    <!-- legacy rail (Phase 9) — kept for id compatibility, never shown -->
-    <ScrollView
-        android:id="@+id/settings_category_rail_scroll"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:id="@+id/settings_category_rail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/settings_rail_foot"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:visibility="gone" />
-        </LinearLayout>
-    </ScrollView>
-
-    <Space
-        android:id="@+id/settings_dock_spacer"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone" />
-
-    <!-- ── the column ─────────────────────────────────────────────── -->
     <LinearLayout
         android:id="@+id/settings_column"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center_horizontal"
         android:orientation="vertical">
 
-        <!-- title bar -->
+        <!-- Studio Header Bar -->
         <LinearLayout
             android:id="@+id/settings_header_bar"
             android:layout_width="match_parent"
@@ -55,16 +19,17 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="12dp"
+            android:paddingTop="14dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="6dp">
+            android:paddingBottom="8dp">
 
             <FrameLayout
                 android:id="@+id/settings_back_button"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/ss_back_btn"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_zero_btn_ghost"
                 android:clickable="true"
+                android:contentDescription="@string/global_back"
                 android:focusable="true">
 
                 <ImageView
@@ -72,16 +37,42 @@
                     android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_arrow_back_white"
+                    android:src="@drawable/ic_arrow_back"
                     app:tint="@color/zero_text_primary" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_zero_icon_well">
+
+                <ImageView
+                    android:id="@+id/settings_header_icon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_menu_settings"
+                    app:tint="@color/zero_accent_light" />
             </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/zero_display"
+                    android:letterSpacing="0.14"
+                    android:text="ZERO ENGINE"
+                    android:textColor="@color/zero_accent_light"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/settings_title"
@@ -91,9 +82,10 @@
                     android:fontFamily="@font/zero_display"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:text="Settings"
+                    android:text="Settings Studio"
                     android:textColor="@color/zero_text_primary"
-                    android:textSize="22sp" />
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/settings_subtitle"
@@ -102,48 +94,46 @@
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
+                    android:text="Instant-sync Obsidian configuration"
                     android:textColor="@color/zero_text_secondary"
-                    android:textSize="12.5sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
-
-            <!-- kept for compatibility, hidden in the simple design -->
-            <ImageView
-                android:id="@+id/settings_header_icon"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_menu_settings"
-                android:visibility="gone"
-                app:tint="@color/zero_text_secondary" />
 
             <TextView
                 android:id="@+id/settings_live_badge"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:visibility="gone" />
+                android:layout_height="26dp"
+                android:background="@drawable/bg_zero_pill_1px"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="SYNCED"
+                android:textColor="@color/zero_ok"
+                android:textSize="10sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- one search pill, full width -->
+        <!-- Search Pill -->
         <LinearLayout
             android:id="@+id/settings_search_pill"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:layout_marginEnd="16dp"
-            android:layout_marginBottom="4dp"
-            android:background="@drawable/ss_search"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_zero_search_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="14dp"
             android:paddingEnd="12dp">
 
             <ImageView
-                android:layout_width="17dp"
-                android:layout_height="17dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_cs_search"
-                app:tint="@color/zero_text_secondary" />
+                app:tint="@color/zero_accent_light" />
 
             <EditText
                 android:id="@+id/settings_search_input"
@@ -152,15 +142,41 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="Search settings"
+                android:fontFamily="@font/zero_display"
+                android:hint="Search preferences, flags, renderer, Zero tools..."
                 android:imeOptions="actionSearch"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
                 android:textColor="@color/zero_text_primary"
-                android:textColorHint="@color/zero_text_secondary"
-                android:textSize="14sp" />
+                android:textColorHint="@color/zero_text_muted"
+                android:textSize="13.5sp" />
         </LinearLayout>
+
+        <!-- Compact Horizontal Category Strip -->
+        <HorizontalScrollView
+            android:id="@+id/settings_category_rail_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/settings_category_rail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <Space
+            android:id="@+id/settings_dock_spacer"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/settings_recycler_view"
@@ -170,63 +186,50 @@
             android:clipToPadding="false"
             android:overScrollMode="never"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
+            android:paddingTop="4dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="96dp"
+            android:paddingBottom="32dp"
             android:scrollbars="none" />
     </LinearLayout>
 
-    <!-- floating SAVE bar -->
+    <!-- Preserved save bar hook (auto-committed instantly in Zero Engine) -->
     <LinearLayout
         android:id="@+id/unsaved_changes_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="14dp"
+        android:padding="16dp"
         android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:background="@drawable/ss_save_bar"
-            android:elevation="14dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_zero_card_1px"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="16dp"
             android:paddingEnd="8dp">
 
-            <View
-                android:layout_width="8dp"
-                android:layout_height="8dp"
-                android:background="@drawable/ss_dot_ok" />
-
             <TextView
                 android:id="@+id/save_status_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:text="Unsaved changes"
+                android:text="Changes ready"
                 android:textColor="@color/zero_text_primary"
-                android:textSize="13.5sp" />
+                android:textSize="13sp" />
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btn_save_settings"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:background="@drawable/ss_btn_primary"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_zero_btn_purple_grad"
                 android:fontFamily="@font/zero_display"
-                android:letterSpacing="0.04"
-                android:minHeight="0dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="22dp"
-                android:stateListAnimator="@null"
-                android:text="Save"
+                android:paddingHorizontal="20dp"
+                android:text="Apply"
                 android:textAllCaps="false"
-                android:textColor="@color/zero_bg"
-                android:textSize="14sp" />
+                android:textColor="@color/zero_text_primary"
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

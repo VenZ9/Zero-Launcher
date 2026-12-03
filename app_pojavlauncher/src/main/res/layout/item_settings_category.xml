@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 10 simple settings: group label above a rounded card of rows.
-     ids kept: category_title, category_count, settings_list_container -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -12,8 +10,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
         android:paddingBottom="8dp">
 
         <TextView
@@ -23,26 +21,28 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:fontFamily="@font/zero_display"
-            android:letterSpacing="0.04"
+            android:letterSpacing="0.08"
             android:maxLines="1"
-            android:textColor="@color/zero_text_primary"
-            android:textSize="13sp" />
+            android:textAllCaps="true"
+            android:textColor="@color/zero_accent_light"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/category_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/zero_text_secondary"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:fontFamily="monospace"
+            android:textColor="@color/zero_text_muted"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/settings_list_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/ss_card"
-        android:divider="@drawable/ss_divider"
+        android:background="@drawable/bg_zero_card_1px"
+        android:divider="@drawable/bg_zero_divider"
         android:orientation="vertical"
         android:showDividers="middle" />
 </LinearLayout>

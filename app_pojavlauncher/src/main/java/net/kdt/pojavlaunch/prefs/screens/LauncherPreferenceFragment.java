@@ -70,7 +70,8 @@ import java.util.Objects;
 
 import fr.spse.gamepad_remapper.Remapper;
 
-public class LauncherPreferenceFragment extends Fragment {
+public class LauncherPreferenceFragment extends Fragment
+        implements net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.TransferHost {
 
     private RecyclerView mRecyclerView;
     private SettingsAdapter mAdapter;
@@ -88,9 +89,13 @@ public class LauncherPreferenceFragment extends Fragment {
     private String mSearchQuery = "";
     private EditText mSearchInput;
     private final java.util.Set<String> mAnimatedSettingIcons = new java.util.HashSet<>();
+    private String mPendingExportProfileId;
+    private net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode mPendingExportMode =
+            net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode.LIGHTWEIGHT;
     private static final String[] ALL_CATEGORIES = {
-            "Launcher Customisation", "Launcher Settings", "Video & Graphics", "All Controls", "Java Runtime",
-            "Audio", "Account", "Experimental", "Maintenance", "Miscellaneous", "Sponsors", "Performance"};
+            "General", "Appearance", "Performance", "Java Runtime", "Video & Graphics",
+            "Controls", "Audio", "Account", "Zero Profiles", "Zero Sync",
+            "Zero Diagnostics", "Zero Extensions", "Maintenance", "Miscellaneous", "Sponsors"};
 
     // ── Settings v6 · PLAIN SETTINGS ──────────────────────────────────────
     // Four short pages (General / Game / Display / Controls) hold ONLY the
@@ -178,6 +183,48 @@ public class LauncherPreferenceFragment extends Fragment {
                 if (uri != null) copyGifToStageFile(uri);
             });
 
+    private final ActivityResultLauncher<String> mExportZProfileLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
+                if (uri != null && mPendingExportProfileId != null) {
+                    net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.performExportToUri(
+                            requireContext(), mPendingExportProfileId, mPendingExportMode, uri);
+                }
+            });
+
+    private final ActivityResultLauncher<String[]> mImportZProfileLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.performImportFromUri(
+                            requireContext(), uri);
+                }
+            });
+
+    private final ActivityResultLauncher<String[]> mPickZexLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.performInstallFromUri(
+                            requireContext(), uri);
+                }
+            });
+
+    @Override
+    public void onRequestExportZProfile(@NonNull String profileId,
+                                        @NonNull net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode mode) {
+        mPendingExportProfileId = profileId;
+        mPendingExportMode = mode;
+        mExportZProfileLauncher.launch(profileId + ".zprofile");
+    }
+
+    @Override
+    public void onRequestImportZProfile() {
+        mImportZProfileLauncher.launch(new String[]{"*/*"});
+    }
+
+    @Override
+    public void onRequestPickZexPackage() {
+        mPickZexLauncher.launch(new String[]{"*/*"});
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -249,20 +296,8 @@ public class LauncherPreferenceFragment extends Fragment {
         updateSaveBar();
     }
 
-    /** Phase 10: the simple list never stretches wider than a phone column (720dp) — it sits centred. */
     private void capColumnWidth(@Nullable View column) {
-        if (column == null) return;
-        float den = getResources().getDisplayMetrics().density;
-        int maxW = (int) (720 * den);
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        if (screenW <= maxW) return;
-        ViewGroup.LayoutParams lp = column.getLayoutParams();
-        if (lp == null) return;
-        lp.width = maxW;
-        if (lp instanceof android.widget.FrameLayout.LayoutParams) {
-            ((android.widget.FrameLayout.LayoutParams) lp).gravity |= android.view.Gravity.CENTER_HORIZONTAL;
-        }
-        column.setLayoutParams(lp);
+        // Phase 11 Zero Settings Studio uses responsive full two-pane & full-width cards cleanly.
     }
 
     /** GPU-friendly page choreography: transform/alpha only, no animated sizes. */
@@ -380,18 +415,24 @@ public class LauncherPreferenceFragment extends Fragment {
         if (catName == null) return R.drawable.ic_menu_settings;
         switch (catName) {
             case "General": return R.drawable.ic_settings_launcher;
+            case "Appearance":
+            case "Launcher Customisation": return R.drawable.ic_settings_experimental;
             case "Game": return R.drawable.ic_settings_java;
-            case "Display": return R.drawable.ic_settings_video;
-            case "Advanced": return R.drawable.ic_settings_advanced;
-            case "Launcher Customisation": return R.drawable.ic_settings_launcher;
-            case "Launcher Settings": return R.drawable.ic_settings_launcher;
+            case "Display":
             case "Video & Graphics": return R.drawable.ic_settings_video;
+            case "Advanced":
+            case "Maintenance": return R.drawable.ic_settings_advanced;
+            case "Launcher Settings": return R.drawable.ic_settings_launcher;
             case "Controls": return R.drawable.ic_settings_control;
             case "Java Runtime": return R.drawable.ic_settings_java;
             case "Audio": return R.drawable.ic_settings_audio;
             case "Account": return R.drawable.ic_settings_account;
+            case "Zero Profiles":
+            case "Zero Sync":
+            case "Zero Extensions": return R.drawable.ic_zero_database;
+            case "Zero Diagnostics": return R.drawable.ic_zero_action_logs;
+            case "About": return R.drawable.ic_zero_nav_about;
             case "Experimental": return R.drawable.ic_settings_experimental;
-            case "Maintenance": return R.drawable.ic_settings_advanced;
             case "Miscellaneous": return R.drawable.ic_settings_misc;
             case "Sponsors": return R.drawable.ic_infrawire_mark_white;
             case "Performance": return R.drawable.ic_settings_performance;
@@ -401,42 +442,48 @@ public class LauncherPreferenceFragment extends Fragment {
 
 
     private void setupHeaderUi() {
-        // Phase 10 simple settings: a big plain title and one short line
-        // under it. No kicker badge, no icon well, no metallic sweep.
         if (mHeaderTitle != null) {
-            mHeaderTitle.setText(mCategoryName != null ? mCategoryName : "Settings");
+            mHeaderTitle.setText(mCategoryName != null ? mCategoryName : "Overview");
         }
         if (mHeaderSubtitle != null) {
             mHeaderSubtitle.setText(mCategoryName != null
                     ? resolveCategorySubtitleByName(mCategoryName)
-                    : "Pick a section below");
+                    : "System health, quick optimizer, and launcher workspace");
             mHeaderSubtitle.setVisibility(View.VISIBLE);
         }
-        if (mHeaderBadge != null) mHeaderBadge.setVisibility(View.GONE);
-        if (mHeaderIcon != null) mHeaderIcon.setVisibility(View.GONE);
+        if (mHeaderBadge != null) {
+            mHeaderBadge.setText(resolveCategoryBadgeByName(mCategoryName));
+            mHeaderBadge.setVisibility(View.VISIBLE);
+        }
+        if (mHeaderIcon != null) {
+            mHeaderIcon.setImageResource(resolveCategoryIconByName(mCategoryName));
+            mHeaderIcon.setVisibility(View.VISIBLE);
+        }
     }
 
     private void setupCategoryRail() {
-        // Phase 10 simple settings: the left rail is retired. One way to
-        // move around — tap a section, use the back arrow. The views stay
-        // in the layout only so old ids keep resolving.
-        if (mCategoryRailScroll != null) mCategoryRailScroll.setVisibility(View.GONE);
-        if (mDockSpacer != null) mDockSpacer.setVisibility(View.GONE);
-        if (true) return;
         if (mCategoryRail == null || mCategoryRailScroll == null) return;
         mCategoryRail.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
+        final boolean horizontal = mCategoryRailScroll instanceof android.widget.HorizontalScrollView;
+        final float den = getResources().getDisplayMetrics().density;
 
         View homeView = inflater.inflate(R.layout.item_settings_nav_chip, mCategoryRail, false);
         TextView homeText = homeView.findViewById(R.id.settings_nav_chip_text);
-        boolean homeSelected = mCategoryName == null;
-        homeText.setText("Home");
+        if (horizontal) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, (int) (36 * den));
+            lp.setMarginEnd((int) (6 * den));
+            homeView.setLayoutParams(lp);
+        }
+        final boolean homeSelected = mCategoryName == null;
+        homeText.setText("Overview");
         styleNavChip(homeText, homeSelected);
         decorateRailChip(homeText, null, homeSelected);
         net.kdt.pojavlaunch.UiMotion.pressFeedback(homeText);
         homeText.setOnClickListener(v -> {
             springChip(v);
-            if (!homeSelected) returnToSettingsHome();
+            switchCategoryInPlace(null);
         });
         mCategoryRail.addView(homeView);
 
@@ -444,34 +491,35 @@ public class LauncherPreferenceFragment extends Fragment {
             if (item.type != SettingItem.TYPE_CATEGORY_LINK || item.categoryLinkTarget == null) continue;
             View chipView = inflater.inflate(R.layout.item_settings_nav_chip, mCategoryRail, false);
             TextView chipText = chipView.findViewById(R.id.settings_nav_chip_text);
-            boolean selected = Objects.equals(item.categoryLinkTarget, mCategoryName);
+            if (horizontal) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, (int) (36 * den));
+                lp.setMarginEnd((int) (6 * den));
+                chipView.setLayoutParams(lp);
+            }
+            final boolean selected = Objects.equals(item.categoryLinkTarget, mCategoryName);
             chipText.setText(shortenCategoryLabel(item.title));
             styleNavChip(chipText, selected);
             decorateRailChip(chipText, item.categoryLinkTarget, selected);
             net.kdt.pojavlaunch.UiMotion.pressFeedback(chipText);
-            if (selected) {
-                // Selected chip gently pulses once on entry.
-                chipText.setScaleX(0.85f);
-                chipText.setScaleY(0.85f);
-                chipText.animate().scaleX(1f).scaleY(1f).setStartDelay(420L).setDuration(460)
-                        .setInterpolator(net.kdt.pojavlaunch.utils.animation.MotionCurves.JELLY).start();
-            }
             final String target = item.categoryLinkTarget;
             chipText.setOnClickListener(v -> {
                 springChip(v);
-                if (!selected) openCategoryPage(target);
+                if ("About".equals(target)) {
+                    Tools.swapFragment(requireActivity(), net.kdt.pojavlaunch.fragments.AboutFragment.class,
+                            net.kdt.pojavlaunch.fragments.AboutFragment.TAG, null);
+                } else {
+                    switchCategoryInPlace(target);
+                }
             });
             mCategoryRail.addView(chipView);
         }
-        if (mDockSpacer != null) mDockSpacer.setVisibility(View.GONE);
         mCategoryRailScroll.setVisibility(View.VISIBLE);
     }
 
-    /** Zero nav chip: primary text when selected, secondary when idle. */
+    /** Zero nav chip: electric violet rail indicator when selected. */
     private void styleNavChip(@NonNull TextView chip, boolean selected) {
-        // Phase 9: vertical rail entry — primary text + left marker when selected,
-        // muted when idle; each entry carries its section glyph on the left.
-        chip.setBackgroundResource(selected ? R.drawable.st_rail_item_on : R.drawable.st_rail_item_off);
+        chip.setBackgroundResource(selected ? R.drawable.bg_zero_nav_rail_active : R.drawable.bg_zero_nav_rail_idle);
         chip.setTextColor(ContextCompat.getColor(chip.getContext(),
                 selected ? R.color.zero_text_primary : R.color.zero_text_secondary));
         chip.setSelected(selected);
@@ -517,27 +565,42 @@ public class LauncherPreferenceFragment extends Fragment {
         }
     }
 
+    private void switchCategoryInPlace(@Nullable String categoryName) {
+        if (Objects.equals(mCategoryName, categoryName) && mSearchQuery.isEmpty()) return;
+        mCategoryName = categoryName;
+        if (!mSearchQuery.isEmpty()) {
+            mSearchQuery = "";
+            if (mSearchInput != null) mSearchInput.setText("");
+        }
+        setupHeaderUi();
+        setupCategoryRail();
+        if (mAdapter != null) {
+            mAdapter.replaceCategories(buildCurrentCategories());
+        }
+        if (mRecyclerView != null) {
+            mRecyclerView.scrollToPosition(0);
+        }
+    }
+
     private void openCategoryPage(@NonNull String categoryName) {
-        Bundle bundle = new Bundle();
-        bundle.putString("category", categoryName);
-        Tools.swapFragment(
-                requireActivity(),
-                LauncherPreferenceFragment.class,
-                "SETTINGS_" + categoryName,
-                bundle,
-                R.anim.slide_in_right,
-                R.anim.slide_out_left,
-                R.anim.slide_in_left,
-                R.anim.slide_out_right
-        );
+        if ("About".equals(categoryName)) {
+            Tools.swapFragment(requireActivity(), net.kdt.pojavlaunch.fragments.AboutFragment.class,
+                    net.kdt.pojavlaunch.fragments.AboutFragment.TAG, null);
+            return;
+        }
+        switchCategoryInPlace(categoryName);
     }
 
     private String shortenCategoryLabel(@NonNull String fullName) {
         switch (fullName) {
-            case "Launcher Customisation": return "Customise";
-            case "Launcher Settings": return "Launcher";
-            case "Video & Graphics": return "Graphics";
-            case "Java Runtime": return "Java";
+            case "Launcher Customisation": return "Appearance";
+            case "Launcher Settings": return "General";
+            case "Video & Graphics": return "Renderer";
+            case "Java Runtime": return "Java & RAM";
+            case "Zero Profiles": return "Zero Profiles";
+            case "Zero Sync": return "Zero Sync";
+            case "Zero Diagnostics": return "Diagnostics";
+            case "Zero Extensions": return "Extensions";
             case "Miscellaneous": return "Misc";
             default: return fullName;
         }
@@ -547,7 +610,19 @@ public class LauncherPreferenceFragment extends Fragment {
         if (catName == null) return "";
         switch (catName) {
             case "General":
-                return "Updates, animations, download server";
+                return "Updates, downloads, smart boot logs, and manifest verification";
+            case "Appearance":
+                return "Obsidian & Violet theme swatches, UI motion curves, speed & language";
+            case "Zero Profiles":
+                return "Portable .zprofile configuration packs, snapshots & selective merge";
+            case "Zero Sync":
+                return "Offline LAN pairing, delta sync, explicit conflict resolution & rollback";
+            case "Zero Diagnostics":
+                return "Health inspection, launch timelines, crash analysis, safe repair & reports";
+            case "Zero Extensions":
+                return "Signed declarative .zex themes & configuration packs";
+            case "About":
+                return "Version metadata, GPLv3 license & upstream Pojav / Craft Studio credits";
             case "Game":
                 return "RAM, performance mode, Java";
             case "Display":
@@ -609,20 +684,35 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private List<SettingItem> buildRootCategoryItems() {
-        // Settings v5: five plain-language groups. Every legacy page still
-        // exists behind them (search indexes ALL of them) — only the hub got
-        // simpler. Power-user content lives under Advanced, hidden by default.
         List<SettingItem> rootItems = new ArrayList<>();
         rootItems.add(new SettingItem("cat_general", SettingItem.TYPE_CATEGORY_LINK,
-                "General", "Updates, animations, download server", "General"));
-        rootItems.add(new SettingItem("cat_game", SettingItem.TYPE_CATEGORY_LINK,
-                "Game", "RAM, performance mode, Java", "Game"));
-        rootItems.add(new SettingItem("cat_display", SettingItem.TYPE_CATEGORY_LINK,
-                "Display", "Resolution, VSync, FSR", "Display"));
+                "General", "Updates, downloads, smart boot logs, manifest verify", "General"));
+        rootItems.add(new SettingItem("cat_appearance", SettingItem.TYPE_CATEGORY_LINK,
+                "Appearance", "Theme palette, UI animations, transition curves & language", "Appearance"));
+        rootItems.add(new SettingItem("cat_performance", SettingItem.TYPE_CATEGORY_LINK,
+                "Performance", "Zero Turbo, ADPF pacing, thermal guard & live memory", "Performance"));
+        rootItems.add(new SettingItem("cat_java", SettingItem.TYPE_CATEGORY_LINK,
+                "Java Runtime", "Memory heap (-Xmx), Multi-RT runtimes, GC & JVM arguments", "Java Runtime"));
+        rootItems.add(new SettingItem("cat_video", SettingItem.TYPE_CATEGORY_LINK,
+                "Video & Graphics", "MobileGlues, LTW, Zink renderers, FSR, resolution & VSync", "Video & Graphics"));
         rootItems.add(new SettingItem("cat_controls", SettingItem.TYPE_CATEGORY_LINK,
-                "Controls", "Buttons, mouse, gyro, gamepad", "Controls"));
-        rootItems.add(new SettingItem("cat_advanced", SettingItem.TYPE_CATEGORY_LINK,
-                "Advanced", "Everything else", "Advanced"));
+                "Controls", "Cursor Studio launcher, touch buttons, gyro & gamepad remapping", "Controls"));
+        rootItems.add(new SettingItem("cat_audio", SettingItem.TYPE_CATEGORY_LINK,
+                "Audio", "Game volume, OpenSL ES backend & sound toggles", "Audio"));
+        rootItems.add(new SettingItem("cat_account", SettingItem.TYPE_CATEGORY_LINK,
+                "Account", "Active profile status & privacy isolation controls", "Account"));
+        rootItems.add(new SettingItem("cat_zero_profiles", SettingItem.TYPE_CATEGORY_LINK,
+                "Zero Profiles", "Portable .zprofile packs, snapshots & selective merge", "Zero Profiles"));
+        rootItems.add(new SettingItem("cat_zero_sync", SettingItem.TYPE_CATEGORY_LINK,
+                "Zero Sync", "Offline local network transfer, conflict resolution & rollback", "Zero Sync"));
+        rootItems.add(new SettingItem("cat_zero_diagnostics", SettingItem.TYPE_CATEGORY_LINK,
+                "Zero Diagnostics", "Health checks, launch timelines, repair center & redacted reports", "Zero Diagnostics"));
+        rootItems.add(new SettingItem("cat_zero_extensions", SettingItem.TYPE_CATEGORY_LINK,
+                "Zero Extensions", "Verified declarative .zex themes & configuration presets", "Zero Extensions"));
+        rootItems.add(new SettingItem("cat_maintenance", SettingItem.TYPE_CATEGORY_LINK,
+                "Maintenance", "Shader cache cleanup, factory reset & compatibility flags", "Maintenance"));
+        rootItems.add(new SettingItem("cat_about", SettingItem.TYPE_CATEGORY_LINK,
+                "About", "Zero Launcher version, GPLv3 license & upstream attributions", "About"));
         return rootItems;
     }
 
@@ -706,8 +796,8 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Download server", "Where game files are downloaded from", "default")
                         .setDropdownOptions(new String[]{"Default", "Mirror (China)"}, new String[]{"default", "china"}));
                 items.add(new SettingItem("game_log_display_mode", SettingItem.TYPE_DROPDOWN,
-                        "Game launch logs", "Animated Smart replaces startup spam with CS intro; Full Raw shows all lines", "animated_smart")
-                        .setDropdownOptions(new String[]{"Animated Smart Logs (Default)", "Full Raw Logs"},
+                        "Game launch logs", "Smart Boot Log trims startup noise cleanly; Full Raw shows all lines", "animated_smart")
+                        .setDropdownOptions(new String[]{"Smart Boot Log (Default)", "Full Raw Logs"},
                                 new String[]{"animated_smart", "full_raw"}));
                 items.add(new SettingItem("force_english", SettingItem.TYPE_SWITCH,
                         "Force English", "Override system language to English", false));
@@ -822,11 +912,84 @@ public class LauncherPreferenceFragment extends Fragment {
         // functionality moves or disappears, it is just presented simpler.
         switch (catName) {
             case "General":
+                addCategoryPageTo(categories, "Launcher Settings");
+                return;
             case "Game":
             case "Display":
-            case "Controls":
                 addSimplePageTo(categories, catName);
                 return;
+            case "Appearance":
+                addCategoryPageTo(categories, "Launcher Customisation");
+                return;
+            case "Controls":
+                addCategoryPageTo(categories, "All Controls");
+                return;
+            case "Zero Profiles": {
+                List<SettingItem> zpItems = new ArrayList<>();
+                zpItems.add(new SettingItem("zp_studio_hub", SettingItem.TYPE_ACTION,
+                        "Manage Zero Profiles (.zprofile)",
+                        "Create portable profiles, compare snapshots, selective merge, and export/import .zprofile archives",
+                        null).setAction(() -> {
+                    String currentKey = LauncherPreferences.DEFAULT_PREF != null
+                            ? LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null)
+                            : null;
+                    net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile active = null;
+                    if (currentKey != null && net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson != null) {
+                        active = net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson.profiles.get(currentKey);
+                    }
+                    net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.showHub(
+                            requireContext(), currentKey, active, this);
+                }));
+                zpItems.add(new SettingItem("zp_import_archive", SettingItem.TYPE_ACTION,
+                        "Import .zprofile Archive",
+                        "Validate checksums, detect missing dependencies & import cleanly without credential leaks",
+                        null).setAction(this::onRequestImportZProfile));
+                zpItems.add(new SettingItem("zp_privacy_info", SettingItem.TYPE_INFO,
+                        "Credential Isolation Guarantee",
+                        "Account tokens, refresh keys, and /accounts/ files are strictly excluded from all .zprofile exports.",
+                        null));
+                categories.add(new SettingCategory("Zero Profiles", zpItems));
+                return;
+            }
+            case "Zero Sync": {
+                List<SettingItem> zsItems = new ArrayList<>();
+                zsItems.add(new SettingItem("zs_open_wizard", SettingItem.TYPE_ACTION,
+                        "Open Zero Sync Wizard (Local Network)",
+                        "Host this device on Wi-Fi/hotspot, pair with a 6-digit code, pull delta configs, or roll back",
+                        null).setAction(() -> net.kdt.pojavlaunch.zero.sync.ZeroSyncDialogHelper.showSyncHub(requireContext())));
+                zsItems.add(new SettingItem("zs_offline_guarantee", SettingItem.TYPE_INFO,
+                        "Offline LAN Architecture",
+                        "Direct device-to-device HTTP transfer over your local network. No cloud server, account login, or subscription needed.",
+                        null));
+                categories.add(new SettingCategory("Zero Sync", zsItems));
+                return;
+            }
+            case "Zero Diagnostics": {
+                List<SettingItem> zdItems = new ArrayList<>();
+                zdItems.add(new SettingItem("zd_open_hub", SettingItem.TYPE_ACTION,
+                        "Open Diagnostics & Repair Hub",
+                        "Inspect filtered logs, launch timelines, failure analysis, safe repair center, and export redacted bundles",
+                        null).setAction(() -> net.kdt.pojavlaunch.zero.diagnostics.ZeroDiagnosticsDialogHelper.showDiagnosticsHub(requireContext())));
+                zdItems.add(new SettingItem("zd_privacy_note", SettingItem.TYPE_INFO,
+                        "Automatic Secret Redaction",
+                        "All logs and shareable diagnostic reports strip OAuth tokens, auth headers, and private device paths before disk write.",
+                        null));
+                categories.add(new SettingCategory("Zero Diagnostics", zdItems));
+                return;
+            }
+            case "Zero Extensions": {
+                List<SettingItem> zeItems = new ArrayList<>();
+                zeItems.add(new SettingItem("ze_open_hub", SettingItem.TYPE_ACTION,
+                        "Manage Installed Extensions (.zex)",
+                        "Inspect trust signatures, enable/disable themes & presets, quarantine or roll back extensions",
+                        null).setAction(() -> net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.showExtensionsHub(requireContext(), this)));
+                zeItems.add(new SettingItem("ze_install_local", SettingItem.TYPE_ACTION,
+                        "Install Local .zex Extension Package",
+                        "Verify SHA-256 & ECDSA/RSA signatures; executable scripts/DEX payloads are blocked unconditionally",
+                        null).setAction(this::onRequestPickZexPackage));
+                categories.add(new SettingCategory("Zero Extensions", zeItems));
+                return;
+            }
             case "Advanced": {
                 // Every legacy page, minus the rows already on the simple pages
                 // and minus info / preset / telemetry panels. Section names stay.
@@ -852,29 +1015,33 @@ public class LauncherPreferenceFragment extends Fragment {
             switch (catName) {
                 case "Launcher Customisation":
                     List<SettingItem> custItems = new ArrayList<>();
-                    // ── Home Screen Background option REMOVED from the Settings UI
-                    //    (developer req 8). The underlying functionality is
-                    //    intentionally preserved — the image picker
-                    //    (mImagePickerLauncher), RightPaneHomeFragment.CUSTOM_BG_PATH,
-                    //    notifyHomeFragmentBgChanged() and ThemeManager still exist —
-                    //    so nothing that depends on it breaks; the two picker/reset
-                    //    items simply are no longer shown to the user.
-                    // Launch GIF import retired; the launch stage uses the lightweight static color.
-                    // ── Launcher theme ──
-                    // ── Launcher animations (user req: pick Full or Off) ──
+                    custItems.add(new SettingItem("theme_picker", SettingItem.TYPE_THEME_SELECTOR,
+                            "Launcher Theme Palette", "Select Obsidian/Violet or curated accent theme", null));
                     custItems.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                             "Launcher Animations",
                             "Full = all animations on. Off = instant, no motion at all.",
                             "full")
                             .setDropdownOptions(new String[]{"Full Animations", "Off (No Animations)"},
                                     new String[]{"full", "off"}));
-                    // ── Language (English only for now — Android default) ──
+                    custItems.add(new SettingItem("launcher_transition_style", SettingItem.TYPE_DROPDOWN,
+                            "Page Transitions",
+                            "Choose navigation transition physics across screens",
+                            "slide")
+                            .setDropdownOptions(
+                                    new String[]{"Slide (Default)", "Zoom", "Jelly Bounce", "Bounce", "Fade", "None"},
+                                    new String[]{"slide", "zoom", "jelly", "bounce", "fade", "off"}));
+                    custItems.add(new SettingItem("launcher_animate_speed", SettingItem.TYPE_SLIDER,
+                            "Animation Speed", "Global animation duration multiplier",
+                            100).setSliderConfig(50, 200, 10, " %"));
+                    custItems.add(new SettingItem("launcher_animate_amplitude", SettingItem.TYPE_SLIDER,
+                            "Animation Amplitude", "Motion travel distance across cards & panels",
+                            5).setSliderConfig(0, 10, 1, ""));
                     custItems.add(new SettingItem("launcher_language", SettingItem.TYPE_DROPDOWN,
                             "Language",
                             "English only for now — the launcher keeps the system default",
                             "en")
                             .setDropdownOptions(new String[]{"English"}, new String[]{"en"}));
-                    categories.add(new SettingCategory("Look & feel", custItems));
+                    categories.add(new SettingCategory("Appearance & Motion", custItems));
                     break;
 
                 case "Launcher Settings":
@@ -893,10 +1060,10 @@ public class LauncherPreferenceFragment extends Fragment {
                     launcherItems.add(new SettingItem("verifyManifest", SettingItem.TYPE_SWITCH, getString(R.string.preference_verify_manifest_title), getString(R.string.preference_verify_manifest_description), true));
                     launcherItems.add(new SettingItem("game_log_display_mode", SettingItem.TYPE_DROPDOWN,
                             "Game Launch Logs",
-                            "Animated Smart replaces startup spam with the CS CLI intro and keeps important logs; Full Raw shows every line.",
+                            "Smart Boot Log trims startup noise cleanly; Full Raw shows every line.",
                             "animated_smart")
                             .setDropdownOptions(
-                                    new String[]{"Animated Smart Logs (Default)", "Full Raw Logs"},
+                                    new String[]{"Smart Boot Log (Default)", "Full Raw Logs"},
                                     new String[]{"animated_smart", "full_raw"}));
                     // A9: global animation speed (in-house concept). One
                     // slider retimes every UiMotion animation via MotionSpeed.
@@ -976,6 +1143,10 @@ public class LauncherPreferenceFragment extends Fragment {
                     controlsItems.add(new SettingItem("gamepadPassthruForced", SettingItem.TYPE_SWITCH, "Force Gamepad SDL Passthrough", "Detect unsupported controllers", false));
                     controlsItems.add(new SettingItem("forceEnableTouchController", SettingItem.TYPE_SWITCH, "Force Touch Controls", "Force visual control pads", false));
                     controlsItems.add(new SettingItem("touchControllerVibrateLength", SettingItem.TYPE_SLIDER, "Vibration length", "Haptic duration on touch presses", 100).setSliderConfig(0, 500, 10, " ms"));
+                    controlsItems.add(new SettingItem("open_cursor_studio_action", SettingItem.TYPE_ACTION,
+                            "Open Zero Cursor Studio", "Customize pointer style, live hotspot crosshair, violet glow & PNG packs", null)
+                            .setAction(() -> Tools.swapFragment(requireActivity(), net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.class,
+                                    net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.TAG, null)));
                     controlsItems.add(new SettingItem("gamepad_remap_action", SettingItem.TYPE_ACTION, "Remap Gamepad Controller", "Map gamepad key layouts", null).setAction(() -> Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, "GAMEPAD_MAPPER", null)));
                     controlsItems.add(new SettingItem("gamepad_wipe_action", SettingItem.TYPE_ACTION, "Wipe Controller Map", "Clear custom gamepad configurations", null).setAction(() -> {
                         Remapper.wipePreferences(getContext());
@@ -1037,8 +1208,17 @@ public class LauncherPreferenceFragment extends Fragment {
                     MinecraftAccount activeAccount = PojavProfile.getCurrentProfileContent(requireContext(), null);
                     String accountName = activeAccount != null ? activeAccount.username : "None";
                     accountItems.add(new SettingItem("active_profile_info", SettingItem.TYPE_INFO,
-                            "Active Account Profile", "Currently signed-in launcher profile", accountName));
-                    categories.add(new SettingCategory("Account Configurations", accountItems));
+                            "Active Account Profile", "Currently active player account", accountName));
+                    accountItems.add(new SettingItem("switch_add_account_action", SettingItem.TYPE_ACTION,
+                            "Add or Switch Account", "Sign in via Microsoft, Ely.by, or Offline Local account", null)
+                            .setAction(() -> Tools.swapFragment(requireActivity(),
+                                    net.kdt.pojavlaunch.fragments.SelectAuthFragment.class,
+                                    net.kdt.pojavlaunch.fragments.SelectAuthFragment.TAG, null)));
+                    accountItems.add(new SettingItem("account_isolation_info", SettingItem.TYPE_INFO,
+                            "Credential Isolation",
+                            "OAuth tokens and /accounts/ files remain sandboxed locally and are never written to .zprofile archives, Zero Sync, or diagnostics.",
+                            null));
+                    categories.add(new SettingCategory("Account & Privacy", accountItems));
                     break;
 
                 case "Experimental":
@@ -1088,7 +1268,18 @@ public class LauncherPreferenceFragment extends Fragment {
                                 .setNegativeButton(android.R.string.cancel, null)
                                 .show();
                     }));
-                    categories.add(new SettingCategory("Tools", advItems));
+                    advItems.add(new SettingItem("open_about_from_maint", SettingItem.TYPE_ACTION,
+                            "About Zero Launcher & Attributions",
+                            "Version details, GPLv3 license, and upstream attributions", null)
+                            .setAction(() -> Tools.swapFragment(requireActivity(),
+                                    net.kdt.pojavlaunch.fragments.AboutFragment.class,
+                                    net.kdt.pojavlaunch.fragments.AboutFragment.TAG, null)));
+                    categories.add(new SettingCategory("Storage & Tools", advItems));
+                    addCategoryPageTo(categories, "Experimental");
+                    addCategoryPageTo(categories, "Miscellaneous");
+                    if (net.kdt.pojavlaunch.remote.FirebaseSyncManager.isSponsorshipEnabled()) {
+                        addCategoryPageTo(categories, "Sponsors");
+                    }
                     break;
 
                 case "Miscellaneous":
@@ -1201,6 +1392,12 @@ public class LauncherPreferenceFragment extends Fragment {
         if (mSearchQuery != null && !mSearchQuery.isEmpty()) {
             buildSearchResults(categories, mSearchQuery);
         } else if (mCategoryName == null) {
+            List<SettingItem> overviewTelemetry = new ArrayList<>();
+            overviewTelemetry.add(new SettingItem("overview_perf_live", SettingItem.TYPE_PERFORMANCE_PANEL,
+                    "Live Memory Telemetry", "", null));
+            overviewTelemetry.add(new SettingItem("overview_presets", SettingItem.TYPE_PRESET_PANEL,
+                    "Quick Device Optimizer", "", null));
+            categories.add(new SettingCategory("System Snapshot", overviewTelemetry));
             categories.add(new SettingCategory("Settings Categories", buildRootCategoryItems()));
         } else {
             addCategoryPageTo(categories, mCategoryName);
@@ -1247,14 +1444,6 @@ public class LauncherPreferenceFragment extends Fragment {
     private void setupSettingsSearch(@NonNull View root) {
         mSearchInput = root.findViewById(R.id.settings_search_input);
         if (mSearchInput == null) return;
-        // Settings v6: the four short pages need no search box. It stays on the
-        // hub (find anything) and on Advanced (long list).
-        if (mCategoryName != null && !"Advanced".equals(mCategoryName)) {
-            View pillGone = (View) mSearchInput.getParent();
-            if (pillGone != null) pillGone.setVisibility(View.GONE);
-            mSearchInput = null;
-            return;
-        }
         mSearchInput.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
@@ -1556,13 +1745,13 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private void updateSaveBar() {
-        // Settings v6: every change saves itself the moment it is made
-        // (markDirty commits the draft), so there is no Save button and no
-        // "unsaved changes" bar. The views stay in the layout for their ids.
         if (getView() == null) return;
         View bar = getView().findViewById(R.id.unsaved_changes_bar);
         if (bar != null) bar.setVisibility(View.GONE);
-        if (mHeaderBadge != null) mHeaderBadge.setVisibility(View.GONE);
+        if (mHeaderBadge != null) {
+            mHeaderBadge.setText(mIsDirty ? "SYNCED" : resolveCategoryBadgeByName(mCategoryName));
+            mHeaderBadge.setVisibility(View.VISIBLE);
+        }
     }
 
     private void saveChanges() {
@@ -2236,12 +2425,14 @@ public class LauncherPreferenceFragment extends Fragment {
             }
 
             if (holder.container.getChildCount() > 0) {
-                // Ensure the last real row uses the rounded bottom background
                 View last = holder.container.getChildAt(holder.container.getChildCount() - 1);
-                if (last.getTag() instanceof String) last.setBackgroundResource(R.drawable.ss_row_last);
+                if (last.getTag() instanceof String) last.setBackgroundResource(R.drawable.bg_zero_row);
             }
 
-            if (holder.categoryCount != null) holder.categoryCount.setVisibility(View.GONE);
+            if (holder.categoryCount != null) {
+                holder.categoryCount.setText(visibleCount + (visibleCount == 1 ? " option" : " options"));
+                holder.categoryCount.setVisibility(visibleCount > 0 ? View.VISIBLE : View.GONE);
+            }
 
             if (!hasVisibleItems) {
                 holder.itemView.setVisibility(View.GONE);
@@ -2298,15 +2489,16 @@ public class LauncherPreferenceFragment extends Fragment {
         private void bindDashboardHolder(@NonNull CategoryViewHolder holder,
                                          @NonNull SettingCategory cat,
                                          @NonNull LayoutInflater inflater) {
-            holder.categoryTitle.setText("Sections");
-            holder.categoryCount.setVisibility(View.GONE);
+            holder.categoryTitle.setText("Settings Directory");
+            holder.categoryCount.setText(cat.items.size() + " sections");
+            holder.categoryCount.setVisibility(View.VISIBLE);
             holder.container.removeAllViews();
 
             Context gridCtx = holder.itemView.getContext();
             LinearLayout categoryGrid = new LinearLayout(gridCtx);
             categoryGrid.setOrientation(LinearLayout.VERTICAL);
             try {
-                categoryGrid.setDividerDrawable(androidx.core.content.ContextCompat.getDrawable(gridCtx, R.drawable.ss_divider));
+                categoryGrid.setDividerDrawable(androidx.core.content.ContextCompat.getDrawable(gridCtx, R.drawable.bg_zero_divider));
                 categoryGrid.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
             } catch (Throwable ignored) {}
             categoryGrid.setLayoutParams(new LinearLayout.LayoutParams(
@@ -2330,7 +2522,7 @@ public class LauncherPreferenceFragment extends Fragment {
                 if (title != null) title.setText(item.title);
                 if (summary != null) summary.setText(item.summary);
                 if (badge != null) badge.setVisibility(View.GONE);
-                if (cardIndex == cat.items.size() - 1) card.setBackgroundResource(R.drawable.ss_row_last);
+                if (cardIndex == cat.items.size() - 1) card.setBackgroundResource(R.drawable.bg_zero_row);
                 card.setOnClickListener(v -> {
                     v.animate().scaleX(0.98f).scaleY(0.98f).setDuration(50)
                             .withEndAction(() -> {

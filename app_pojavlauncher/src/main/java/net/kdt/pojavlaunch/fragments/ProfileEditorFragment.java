@@ -174,6 +174,37 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             uri -> exportInstanceBackup(uri)
     );
 
+    private String mPendingExportZeroProfileId;
+    private net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode mPendingExportZeroMode =
+            net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode.LIGHTWEIGHT;
+    private final ActivityResultLauncher<String> mExportZeroProfileLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/octet-stream"),
+            uri -> {
+                if (uri != null && mPendingExportZeroProfileId != null && getContext() != null) {
+                    net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.handleExportUri(
+                            requireContext(), mPendingExportZeroProfileId, mPendingExportZeroMode, uri);
+                }
+            }
+    );
+    private final ActivityResultLauncher<String[]> mImportZeroProfileLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                if (uri != null && getContext() != null) {
+                    net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.handleImportUri(
+                            requireContext(), uri);
+                }
+            }
+    );
+    private final ActivityResultLauncher<String[]> mPickZexLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                if (uri != null && getContext() != null) {
+                    net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.handlePickedZexUri(
+                            requireContext(), uri);
+                }
+            }
+    );
+
     /** GIF-aware background picker: GIFs stay animated, everything else is cropped. */
     private final ActivityResultLauncher<String[]> mBackgroundImagePicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
@@ -651,6 +682,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         View jvmPresetBtn = root.findViewById(R.id.vprof_btn_jvm_presets);
         View cleanBtn = root.findViewById(R.id.vprof_btn_clean_instance);
         View mcOptBtn = root.findViewById(R.id.vprof_btn_mc_options);
+        View zeroProfilesBtn = root.findViewById(R.id.vprof_btn_zero_profiles);
         if (cloneBtn != null) cloneBtn.setOnClickListener(v -> cloneCurrentInstance());
         if (exportBtn != null) exportBtn.setOnClickListener(v -> {
             String safeName = (mTempProfile != null && mTempProfile.name != null ? mTempProfile.name : "instance")
@@ -662,7 +694,36 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         if (mcOptBtn != null) mcOptBtn.setOnClickListener(v -> {
             if (mTempProfile != null) MinecraftOptionsDialog.show(this, mTempProfile);
         });
-        net.kdt.pojavlaunch.UiMotion.pressFeedback(cloneBtn, exportBtn, jvmPresetBtn, cleanBtn, mcOptBtn);
+        if (zeroProfilesBtn != null) {
+            zeroProfilesBtn.setOnClickListener(v -> {
+                readInputsFromUi();
+                net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.showHub(
+                        requireContext(),
+                        mProfileKey,
+                        mTempProfile,
+                        new net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.TransferHost() {
+                            @Override
+                            public void onRequestExportZProfile(@NonNull String profileId,
+                                                                @NonNull net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode mode) {
+                                mPendingExportZeroProfileId = profileId;
+                                mPendingExportZeroMode = mode;
+                                mExportZeroProfileLauncher.launch(profileId + ".zprofile");
+                            }
+
+                            @Override
+                            public void onRequestImportZProfile() {
+                                mImportZeroProfileLauncher.launch(new String[]{"*/*"});
+                            }
+
+                            @Override
+                            public void onRequestPickZexPackage() {
+                                mPickZexLauncher.launch(new String[]{"*/*"});
+                            }
+                        }
+                );
+            });
+        }
+        net.kdt.pojavlaunch.UiMotion.pressFeedback(cloneBtn, exportBtn, jvmPresetBtn, cleanBtn, mcOptBtn, zeroProfilesBtn);
     }
 
     private void cloneCurrentInstance() {
