@@ -14,14 +14,21 @@ static int append_error(const char *stage, const char *detail) {
     return 0;
 }
 
-static int run_egl_probe(const char *native_dir, const char *mg_dir, int mobileglues) {
+static int run_egl_probe(const char *native_dir, const char *mg_dir, int renderer_mode) {
     char library_path[1024];
-    if (mobileglues) {
+    if (renderer_mode == 1) {
         if (!native_dir || !mg_dir) return append_error("arguments", "missing MobileGlues paths");
         setenv("MG_DIR_PATH", mg_dir, 1);
         setenv("MG_ANGLE_DIR", native_dir, 1);
         setenv("LIBGL_ES", "3", 1);
         snprintf(library_path, sizeof(library_path), "%s/libmobileglues.so", native_dir);
+    } else if (renderer_mode == 2) {
+        if (!native_dir) return append_error("arguments", "missing LTW native library path");
+        char angle_egl_path[1024];
+        snprintf(angle_egl_path, sizeof(angle_egl_path), "%s/libEGL_angle.so", native_dir);
+        setenv("LIBGL_EGL", angle_egl_path, 1);
+        setenv("LIBGL_ES", "3", 1);
+        snprintf(library_path, sizeof(library_path), "%s/libltw.so", native_dir);
     } else {
         snprintf(library_path, sizeof(library_path), "%s/libEGL_angle.so", native_dir);
     }
@@ -107,10 +114,10 @@ static int run_egl_probe(const char *native_dir, const char *mg_dir, int mobileg
 JNIEXPORT jstring JNICALL
 Java_net_kdt_pojavlaunch_renderer_AngleRendererRuntimeTest_nativeProbe(
         JNIEnv *env, jclass clazz, jstring native_dir_value, jstring mg_dir_value,
-        jboolean mobileglues) {
+        jint renderer_mode) {
     const char *native_dir = (*env)->GetStringUTFChars(env, native_dir_value, NULL);
     const char *mg_dir = (*env)->GetStringUTFChars(env, mg_dir_value, NULL);
-    int ok = run_egl_probe(native_dir, mg_dir, mobileglues == JNI_TRUE);
+    int ok = run_egl_probe(native_dir, mg_dir, renderer_mode);
     (*env)->ReleaseStringUTFChars(env, native_dir_value, native_dir);
     (*env)->ReleaseStringUTFChars(env, mg_dir_value, mg_dir);
     if (!ok) {

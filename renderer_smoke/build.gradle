@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'net.kdt.pojavlaunch.renderer.smoke'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'net.kdt.pojavlaunch.renderer.smoke'
+        minSdk 26
+        targetSdk 28
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        ndk {
+            abiFilters 'x86'
+        }
+        externalNativeBuild {
+            cmake {
+                cppFlags ''
+            }
+        }
+    }
+
+    ndkVersion '27.3.13750724'
+    externalNativeBuild {
+        cmake {
+            path file('src/main/cpp/CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['../app_pojavlauncher/src/main/jniLibs']
+        }
+    }
+}
+
+dependencies {
+    implementation project(':ltw')
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

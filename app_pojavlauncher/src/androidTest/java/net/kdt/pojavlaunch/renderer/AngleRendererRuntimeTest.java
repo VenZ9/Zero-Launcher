@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 @RunWith(AndroidJUnit4.class)
 public final class AngleRendererRuntimeTest {
     private static native String nativeProbe(String nativeLibraryDir, String mobileGluesConfigDir,
-                                             boolean useMobileGlues);
+                                             int rendererMode);
 
     @Test
     public void bundledAngleInitializesThroughAngleAndMobileGlues() throws Exception {
@@ -42,12 +42,16 @@ public final class AngleRendererRuntimeTest {
             output.write("{\"enableANGLE\":3}".getBytes(StandardCharsets.UTF_8));
         }
 
-        String mobileGluesResult = nativeProbe(nativeDir, configDir.getAbsolutePath(), true);
+        String ltwResult = nativeProbe(nativeDir, configDir.getAbsolutePath(), 2);
+        assertTrue("LTW must map bundled ANGLE EGL and GLES libraries: " + ltwResult,
+                ltwResult.contains("libEGL_angle.so") && ltwResult.contains("libGLESv2_angle.so"));
+
+        String mobileGluesResult = nativeProbe(nativeDir, configDir.getAbsolutePath(), 1);
         assertTrue("MobileGlues must map the bundled ANGLE EGL and GLES libraries: " + mobileGluesResult,
                 mobileGluesResult.contains("libEGL_angle.so")
                         && mobileGluesResult.contains("libGLESv2_angle.so"));
 
-        String angleResult = nativeProbe(nativeDir, configDir.getAbsolutePath(), false);
+        String angleResult = nativeProbe(nativeDir, configDir.getAbsolutePath(), 0);
         assertTrue("ANGLE EGL must initialize an OpenGL ES context: " + angleResult,
                 angleResult.toLowerCase().contains("angle"));
     }
