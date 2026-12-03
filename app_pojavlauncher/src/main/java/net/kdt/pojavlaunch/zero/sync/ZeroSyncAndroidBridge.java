@@ -71,7 +71,7 @@ public final class ZeroSyncAndroidBridge {
         list.add(new ZeroSyncManifestBuilder.CategorySourceRoot(
                 SyncContracts.SyncCategory.LAUNCHER_SETTINGS, new File(roots.syncDir(), "settings_export"), "settings"));
         list.add(new ZeroSyncManifestBuilder.CategorySourceRoot(
-                SyncContracts.SyncCategory.MODPACKS_AND_MODS, new File(roots.extensionsDir()), "mods_meta"));
+                SyncContracts.SyncCategory.MODPACKS_AND_MODS, roots.extensionsDir(), "mods_meta"));
         if (Tools.DIR_GAME_NEW != null) {
             list.add(new ZeroSyncManifestBuilder.CategorySourceRoot(
                     SyncContracts.SyncCategory.WORLDS, new File(Tools.DIR_GAME_NEW, "saves"), "worlds"));

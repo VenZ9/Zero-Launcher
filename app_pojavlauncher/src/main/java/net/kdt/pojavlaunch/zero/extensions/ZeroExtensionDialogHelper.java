@@ -181,4 +181,9 @@ public final class ZeroExtensionDialogHelper {
             });
         });
     }
+
+    /** Compatibility entry point used by Settings Studio SAF callbacks. */
+    public static void performInstallFromUri(@NonNull Context ctx, @Nullable Uri uri) {
+        handlePickedZexUri(ctx, uri);
+    }
 }

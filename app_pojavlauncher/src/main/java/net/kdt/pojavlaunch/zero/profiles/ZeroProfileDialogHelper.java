@@ -533,6 +533,14 @@ public final class ZeroProfileDialogHelper {
         });
     }
 
+    /** Compatibility entry point used by Settings Studio SAF callbacks. */
+    public static void performExportToUri(@NonNull Context ctx,
+                                          @NonNull String profileId,
+                                          @NonNull ZProfileArchiveService.ExportMode mode,
+                                          @Nullable Uri targetUri) {
+        handleExportUri(ctx, profileId, mode, targetUri);
+    }
+
     public static void handleImportUri(@NonNull Context ctx, @Nullable Uri sourceUri) {
         if (sourceUri == null) return;
         PojavApplication.sExecutorService.execute(() -> {
@@ -565,5 +573,10 @@ public final class ZeroProfileDialogHelper {
                 Tools.runOnUiThread(() -> Toast.makeText(ctx, "Import failed: " + t.getMessage(), Toast.LENGTH_LONG).show());
             }
         });
+    }
+
+    /** Compatibility entry point used by Settings Studio SAF callbacks. */
+    public static void performImportFromUri(@NonNull Context ctx, @Nullable Uri sourceUri) {
+        handleImportUri(ctx, sourceUri);
     }
 }

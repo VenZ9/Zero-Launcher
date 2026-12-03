@@ -71,7 +71,8 @@ import java.util.Objects;
 import fr.spse.gamepad_remapper.Remapper;
 
 public class LauncherPreferenceFragment extends Fragment
-        implements net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.TransferHost {
+        implements net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.TransferHost,
+        net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.InstallHost {
 
     private RecyclerView mRecyclerView;
     private SettingsAdapter mAdapter;
