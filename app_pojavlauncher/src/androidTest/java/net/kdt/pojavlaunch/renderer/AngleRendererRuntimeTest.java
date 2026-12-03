@@ -17,15 +17,15 @@ import java.nio.charset.StandardCharsets;
 
 @RunWith(AndroidJUnit4.class)
 public final class AngleRendererRuntimeTest {
-    static {
-        System.loadLibrary("pojavexec");
-    }
-
     private static native String nativeProbe(String nativeLibraryDir, String mobileGluesConfigDir,
                                              boolean useMobileGlues);
 
     @Test
     public void bundledAngleInitializesThroughAngleAndMobileGlues() throws Exception {
+        // Keep native loading inside the test body. Loading a large launcher JNI library
+        // during test discovery can terminate the instrumentation process before JUnit
+        // reports which test was being started.
+        System.loadLibrary("pojavexec");
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         String nativeDir = context.getApplicationInfo().nativeLibraryDir;
         File angleEgl = new File(nativeDir, "libEGL_angle.so");
