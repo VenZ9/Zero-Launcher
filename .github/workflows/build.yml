@@ -25,7 +25,7 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
       with:
-        packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.3.13750724 ndk;28.2.13676358 cmake;3.22.1 emulator system-images;android-35;google_apis;x86_64'
+        packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.3.13750724 ndk;28.2.13676358 cmake;3.22.1 emulator system-images;android-28;google_apis;x86'
 
     - name: Verify bundled ANGLE binary checksums
       run: sha256sum --check ANGLE_BINARY_SHA256SUMS
@@ -42,9 +42,9 @@ jobs:
     - name: Run ANGLE and MobileGlues renderer initialization on Android emulator
       uses: reactivecircus/android-emulator-runner@v2
       with:
-        api-level: 35
+        api-level: 28
         target: google_apis
-        arch: x86_64
+        arch: x86
         profile: pixel_2
         emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
         emulator-boot-timeout: 1200

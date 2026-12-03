@@ -134,10 +134,12 @@ android {
             initWith debug
             minifyEnabled true
             shrinkResources true
+            matchingFallbacks = ['release']
         }
         proguardNoDebug {
             initWith proguard
             debuggable false
+            matchingFallbacks = ['release']
         }
 
         release {
