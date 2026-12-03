@@ -336,7 +336,7 @@
     <string name="cs_about_amethyst_desc">Modern open-source PojavLauncher fork contributing launch pipeline architecture, multi-renderer support (GL4ES, Zink, MobileGlues), and Android runtime optimizations under GPLv3.</string>
     <string name="cs_about_libs_name">Bundled Libraries &amp; Runtimes</string>
     <string name="cs_about_libs_role">THIRD-PARTY OPEN SOURCE COMPONENTS</string>
-    <string name="cs_about_libs_desc">LWJGL3, Caciocavallo, ANGLE (Apache-2.0 / ANGLE_LICENSE), GL4ES, MobileGlues, Mesa/Zink, OpenJDK, ByteHook, JNA, Apache Commons, Gson, Material Components, and Noto Sans / Minecraftia (SIL OFL 1.1 — LICENSE_OFL.txt).</string>
+    <string name="cs_about_libs_desc">LWJGL3, Caciocavallo, ANGLE (BSD 3-Clause / ANGLE_LICENSE), GL4ES, MobileGlues, Mesa/Zink, OpenJDK, ByteHook, JNA, Apache Commons, Gson, Material Components, and Noto Sans / Minecraftia (SIL OFL 1.1 — LICENSE_OFL.txt).</string>
     <string name="cs_about_links_heading">Channels</string>
     <string name="cs_about_discord_title">Discord Community</string>
     <string name="cs_about_discord_sub">Join the server — support, builds &amp; community</string>
@@ -349,7 +349,7 @@
 
 "Minecraft" and "Mojang" are trademarks or registered trademarks of Mojang Synergies AB / Microsoft Corporation. Zero Launcher is an independent open-source project and is NOT affiliated with, endorsed by, approved by, or sponsored by Mojang Studios or Microsoft Corporation. To play online you need a legitimate Minecraft: Java Edition account.
 
-Third-party components (LWJGL3, Caciocavallo, ANGLE [Apache-2.0 / ANGLE_LICENSE], GL4ES, MobileGlues, Mesa/Zink, OpenJDK, ByteHook, JNA, Apache Commons, Gson, Material Components, and Noto Sans / Minecraftia [LICENSE_OFL.txt]) remain under their respective licenses. See NOTICE and LICENSE in the repository for full details.</string>
+Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENSE], GL4ES, MobileGlues, Mesa/Zink, OpenJDK, ByteHook, JNA, Apache Commons, Gson, Material Components, and Noto Sans / Minecraftia [LICENSE_OFL.txt]) remain under their respective licenses. See NOTICE and LICENSE in the repository for full details.</string>
     <string name="cs_about_footer">ZERO LAUNCHER • OPEN SOURCE • GPLv3</string>
     <string name="cs_about_coming_soon">The full About page is coming soon. For now: %1$s</string>
     <string name="cs_launch_gif_title">Launch Screen GIF</string>
@@ -668,7 +668,8 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [Apache-2.0 / ANGLE_LICENSE]
 
     <string name="preference_renderer_mobileglues_settings">MobileGlues Renderer Settings</string>
     <string name="mg_renderer_glsl_cache">Max GLSL cache size</string>
-    <string name="mg_renderer_angle">Use ANGLE as driver</string>
+    <string name="mg_renderer_angle">MobileGlues ANGLE policy</string>
+    <string name="mg_renderer_angle_summary">ANGLE 2.1.1 is bundled for four ABIs and requires Android 8.0/API 26+. MobileGlues and device Vulkan support are required; companion-app discovery needs its launcher allowlist update.</string>
     <string name="mg_renderer_multidraw">Multidraw emulation mode</string>
     <string name="mg_renderer_title_errorSetting">Error Filtering</string>
     <string name="mg_renderer_title_timerQueryExt">Disable GPU Utilization in F3 menu</string>

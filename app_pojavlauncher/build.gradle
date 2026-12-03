@@ -99,6 +99,7 @@ android {
         versionName getVersionName()
         setProperty("archivesBaseName", "ZeroLauncher-${versionName}")
         multiDexEnabled true //important
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
             ndkBuild {
@@ -259,6 +260,8 @@ dependencies {
     implementation 'com.google.android.material:material:1.12.0'
 
     testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }
 
 

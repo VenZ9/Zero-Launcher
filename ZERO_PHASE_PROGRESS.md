@@ -168,3 +168,12 @@
 - **Settings Architecture Rebuilt:** Responsive two-pane `Zero Settings Studio` (`layout` & `layout-land`), restructured 14 canonical categories, global search across all sections, Zero Profiles / Zero Sync / Zero Diagnostics / Zero Extensions integration with SAF pickers, and zero `"SOON"` placeholder boxes.
 - **Cursor Studio Rebuilt:** Obsidian/Violet `CursorCustomizationFragment` with toggleable stage backdrops, fine `±1px` X/Y hotspot calibration & center controls, Electric Violet default glow, curated packs, and full pref/bitmap backwards compatibility.
 - **Other Screens Unified:** Control Editor save/exit dialogs, `pk_card`, `activity_runtime_setup.xml`, and `fragment_about.xml` aligned cleanly onto Obsidian/Violet tokens with upstream attributions preserved.
+
+---
+
+## ANGLE / MobileGlues Follow-up — Bundled Runtime Integration
+- **Provenance and compatibility:** `ZERO_ANGLE_INTEGRATION.md` records Zalith's signed repository revision, ANGLE 2.1.1 source revisions per ABI, Git blob hashes, local SHA-256 checksums, BSD 3-Clause terms, ELF dependencies, and the API 26 floor imposed by `libnativewindow.so`.
+- **Bundled libraries:** Added paired `libEGL_angle.so` and `libGLESv2_angle.so` under all four supported Android ABI directories. Existing legacy JNI packaging extracts them under `ApplicationInfo.nativeLibraryDir`; CI validates checksums and builds with x86 ABIs enabled.
+- **MobileGlues handoff:** MobileGlues launch environment points `MG_ANGLE_DIR` to Zero's native library directory on API 26+, and explicitly disables borrowing on older Android. The optional ANGLE policy remains a device/MobileGlues decision; CI instrumentation attempts an actual GLES3 pbuffer and confirms ANGLE libraries are mapped.
+- **Separate integration limits:** The MobileGlues companion app still needs to add Zero release/debug package names to its own allowlist and Android `<queries>`. This checkout also lacks `libmobileglues.so` for arm64-v8a. LTW currently loads system EGL internally, so this change does not claim LTW + ANGLE support. No Home screen files were changed.
+- **Verification:** GitHub Actions runs JUnit, emulator ANGLE/MobileGlues initialization, and APK assembly/artifact upload. Completion is pending the successful workflow run.

@@ -101,6 +101,10 @@ Normalized, schema-versioned tables for queryable metadata, history, and auditab
 - `zero/sync/staging/<sync_id>/` (verified SHA-256 incoming payloads before atomic commit)
 - `zero/extensions/installed/<ext_id>/<version>/` and `zero/extensions/rollback/<ext_id>/`
 - `zero/diagnostics/exports/` (user-triggered sanitized diagnostic bundles)
+### Optional native renderers
+- Renderer packages belong under the launcher's private renderer storage and must be activated only after version, file-pair, ABI, Android API, and integrity checks pass.
+- ANGLE 2.1.1 is bundled as ABI-specific `jniLibs` pairs for MobileGlues. The EGL/GLES pair is exposed from `ApplicationInfo.nativeLibraryDir`; MobileGlues receives that directory through `MG_ANGLE_DIR` on Android API 26+. Older Android receives an empty override because the bundled GLES library needs `libnativewindow.so` (API 26+).
+- ANGLE is optional and remains subject to device Vulkan support and MobileGlues policy. The MobileGlues companion app still needs an upstream Zero package allowlist/visibility change. LTW's current upstream loader uses system `libEGL.so`, so Zero does not claim ANGLE support through LTW. See `ZERO_ANGLE_INTEGRATION.md` for binary provenance, ABI hashes, compatibility, initialization tests, and known issues.
 
 ---
 

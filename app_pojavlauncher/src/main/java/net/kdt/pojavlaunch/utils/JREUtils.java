@@ -286,11 +286,17 @@ public class JREUtils {
             envMap.put("AMETHYST_RENDERER", LOCAL_RENDERER);
             if(LOCAL_RENDERER.equals("opengles3_ltw")) {
                 envMap.put("LIBGL_ES", "3");
-                envMap.put("POJAVEXEC_EGL","libltw.so"); // Use ANGLE EGL
+                envMap.put("POJAVEXEC_EGL","libltw.so"); // LTW uses its configured host EGL
             }
             if(LOCAL_RENDERER.equals("opengles_mobileglues")){
                 envMap.put("MG_DIR_PATH", Tools.DIR_DATA + "/MobileGlues");
                 envMap.put("POJAVEXEC_EGL","libmobileglues.so");
+                // MobileGlues can borrow the paired ANGLE libraries from the APK's
+                // extracted native library directory. These Zalith-built libraries
+                // depend on libnativewindow (API 26+), so prevent an incompatible
+                // dynamic load on older Android releases.
+                envMap.put("MG_ANGLE_DIR", android.os.Build.VERSION.SDK_INT >= 26
+                        ? NATIVE_LIB_DIR : "");
             }
             if(LOCAL_RENDERER.equals("opengles2") || LOCAL_RENDERER.equals("opengles3_KW")){
                 envMap.put("LIBGL_ES", "2"); // Krypton Wrapper crashes with anything other than 2

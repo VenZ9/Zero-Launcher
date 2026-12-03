@@ -847,8 +847,9 @@ public class LauncherPreferenceFragment extends Fragment
                 items.add(new SettingItem("vsync_in_zink", SettingItem.TYPE_SWITCH,
                         "VSync in Zink (Vulkan)", "Allow Minecraft to control frame synchronization in Vulkan Zink", true));
                 items.add(new SettingItem("mg_renderer_setting_angle", SettingItem.TYPE_DROPDOWN,
-                        "ANGLE backend", "ANGLE translation backend configuration", "1")
-                        .setDropdownOptions(new String[]{"Vulkan", "OpenGL (System)", "OpenGLES"}, new String[]{"1", "2", "3"}));
+                        getString(R.string.mg_renderer_angle), getString(R.string.mg_renderer_angle_summary), "0")
+                        .setDropdownOptions(new String[]{"Disable if possible", "Enable if possible", "Force disable", "Force enable"},
+                                new String[]{"0", "1", "2", "3"}));
                 items.add(new SettingItem("mg_renderer_setting_multidraw", SettingItem.TYPE_DROPDOWN,
                         "Multidraw emulation", "Select multidraw emulation mode for complex scenes", "0")
                         .setDropdownOptions(new String[]{"Auto", "Prefer Indirect", "Prefer BaseVertex", "Prefer MultiDraw Indirect", "Force DrawElements"},
@@ -1088,7 +1089,10 @@ public class LauncherPreferenceFragment extends Fragment
                     List<SettingItem> graphicsItems = new ArrayList<>();
                     graphicsItems.add(new SettingItem("perf_presets_graphics", SettingItem.TYPE_PRESET_PANEL, "Performance Presets", "", null));
                     graphicsItems.add(buildRendererSettingItem());
-                    graphicsItems.add(new SettingItem("mg_renderer_setting_angle", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_angle), "Select backend ANGLE configuration", "1").setDropdownOptions(new String[]{"Vulkan", "OpenGL (System)", "OpenGLES"}, new String[]{"1", "2", "3"}));
+                    graphicsItems.add(new SettingItem("mg_renderer_setting_angle", SettingItem.TYPE_DROPDOWN,
+                            getString(R.string.mg_renderer_angle), getString(R.string.mg_renderer_angle_summary), "0")
+                            .setDropdownOptions(new String[]{"Disable if possible", "Enable if possible", "Force disable", "Force enable"},
+                                    new String[]{"0", "1", "2", "3"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_multidraw", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_multidraw), "Select multidraw emulation style", "0").setDropdownOptions(new String[]{"Auto", "Prefer Indirect", "Prefer BaseVertex", "Prefer MultiDraw Indirect", "Force DrawElements"}, new String[]{"0", "1", "2", "3", "4"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_fsr", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_title_fsr), "Enable AMD FSR scaler", "0").setDropdownOptions(new String[]{"Disabled", "25%", "50%", "75%", "100%"}, new String[]{"0", "1", "2", "3", "4"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_errorSetting", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_title_errorSetting), "Configure error handling in GL", "0").setDropdownOptions(new String[]{"Report", "Ignore"}, new String[]{"0", "1"}));

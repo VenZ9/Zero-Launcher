@@ -2,6 +2,13 @@
 
 ## Unreleased (Phases 1–10 Engineering Foundation)
 
+### ANGLE and MobileGlues integration
+- Bundled Zalith's ANGLE 2.1.1 EGL/GLES pairs for x86, x86_64, arm64-v8a, and armeabi-v7a under the existing `jniLibs` packaging configuration; retained ANGLE's BSD 3-Clause notice and pinned source/blob/SHA-256 provenance.
+- Routed MobileGlues to Zero's extracted native library directory on Android API 26+, with an explicit no-borrow override on API 21–25 because ANGLE depends on `libnativewindow.so` (first available at API 26).
+- Added an Android emulator instrumentation smoke test that creates a GLES3 pbuffer through ANGLE and MobileGlues and checks that both ANGLE libraries were mapped by the MobileGlues process.
+- Updated CI to verify vendored ANGLE SHA-256 checksums, run the existing JUnit suite, execute the emulator renderer test, build an APK with all four ABI filters enabled, and upload the APK artifact.
+- Documented that the separate MobileGlues companion app does not yet allowlist Zero package IDs, the current packaged MobileGlues backend omits arm64-v8a, and upstream LTW opens system `libEGL.so`; ANGLE support is not claimed for these incomplete paths.
+
 ### Added
 - **Zero Core Platform (`net.kdt.pojavlaunch.zero.core`)**
   - Unified storage layout (`ZeroStorageRoots`), typed `ZeroResult<T>` / `ZeroError` handling, secret-scrubbed structured `ZeroOperationLog`, `ZeroSecretRedactor`, `ZeroJsonStore` with schema migrations, `ZeroDatabaseHelper` SQLite persistence, ZIP/tar archive safety (`ZeroArchiveSafety`), and Android API 21 compatibility utilities (`ZeroIo`, `ZeroBase64`).
