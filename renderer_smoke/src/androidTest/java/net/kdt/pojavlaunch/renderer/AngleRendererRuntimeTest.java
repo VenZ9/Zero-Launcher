@@ -47,5 +47,10 @@ public final class AngleRendererRuntimeTest {
         assertTrue("MobileGlues must borrow the bundled ANGLE pair: " + mobileGluesResult,
                 mobileGluesResult.contains("ANGLE_EGL_mapped=1")
                         && mobileGluesResult.contains("ANGLE_GLES_mapped=1"));
+
+        String angleResult = nativeProbe(nativeDir, configDir.getAbsolutePath(), 0);
+        assertTrue("ANGLE must initialize a GLES context: " + angleResult,
+                angleResult.contains("ANGLE_EGL_mapped=1")
+                        && angleResult.contains("ANGLE_GLES_mapped=1"));
     }
 }

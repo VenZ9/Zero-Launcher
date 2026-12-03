@@ -9,7 +9,9 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Android's x86 emulator is hardware accelerated on macOS runners. The
+    # standard Linux runner falls back to TCG and loses ADB under EGL testing.
+    runs-on: macos-15-intel
     steps:
     - name: Checkout Repository
       uses: actions/checkout@v4
@@ -25,10 +27,22 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
       with:
-        packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.3.13750724 ndk;28.2.13676358 cmake;3.22.1 emulator system-images;android-28;google_apis;x86'
+        packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.3.13750724 ndk;28.2.13676358 cmake;3.22.1 emulator system-images;android-28;google_apis;x86_64'
 
     - name: Verify bundled ANGLE binary checksums
-      run: sha256sum --check ANGLE_BINARY_SHA256SUMS
+      run: |
+        python3 - <<'PY'
+        import hashlib
+        from pathlib import Path
+
+        for line in Path("ANGLE_BINARY_SHA256SUMS").read_text().splitlines():
+            expected, path = line.split(maxsplit=1)
+            path = path.lstrip("*")
+            actual = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+            if actual != expected:
+                raise SystemExit(f"{path}: checksum mismatch")
+            print(f"{path}: OK")
+        PY
 
     - name: Setup Gradle Cache
       uses: gradle/actions/setup-gradle@v4
@@ -47,16 +61,11 @@ jobs:
       with:
         api-level: 28
         target: google_apis
-        arch: x86
+        arch: x86_64
         profile: pixel_2
-        emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2
+        emulator-options: -no-window -no-audio -no-boot-anim -gpu host -cores 2
         emulator-boot-timeout: 1200
         script: ./gradlew :renderer_smoke:connectedDebugAndroidTest --no-daemon --stacktrace --max-workers=2
-      env:
-        # GitHub's Linux hosted runners do not expose KVM. The Android emulator
-        # requires this explicit opt-in to use its software CPU emulator.
-        ANDROID_I_WANT_MY_TCG: "yes"
-
     - name: Build Debug APK
       if: always()
       run: ./gradlew assembleDebug -PkeepX86=true --no-daemon --stacktrace
