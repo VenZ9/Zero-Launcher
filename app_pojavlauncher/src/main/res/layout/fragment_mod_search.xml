@@ -45,7 +45,7 @@
                     android:id="@+id/mod_store_kicker"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:letterSpacing="0.18"
                     android:text="@string/zero_mods_storefront_kicker"
                     android:textColor="@color/zero_accent"
@@ -55,7 +55,7 @@
                     android:id="@+id/mod_store_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:text="@string/zero_mods_download_title"
                     android:textColor="@color/zero_text_primary"
                     android:textSize="19sp" />

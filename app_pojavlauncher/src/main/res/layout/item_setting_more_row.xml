@@ -16,7 +16,7 @@
         android:id="@+id/setting_more_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/zero_display"
+        android:fontFamily="sans"
         android:text="Show more options"
         android:textColor="@color/zero_accent"
         android:textSize="13.5sp" />

@@ -31,7 +31,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/zero_display"
+                android:fontFamily="sans"
                 android:text="Java Runtime Manager"
                 android:textColor="#F8FAFC"
                 android:textSize="20sp" />
@@ -92,7 +92,7 @@
             android:layout_height="42dp"
             android:layout_marginStart="10dp"
             android:background="@drawable/rt_btn_primary"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:gravity="center"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"

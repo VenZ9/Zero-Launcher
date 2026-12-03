@@ -39,7 +39,7 @@
                 android:maxLines="1"
                 android:textColor="#F3F3F7"
                 android:textSize="13.5sp"
-                android:fontFamily="@font/zero_display"
+                android:fontFamily="sans"
                 android:textStyle="bold" />
 
             <TextView

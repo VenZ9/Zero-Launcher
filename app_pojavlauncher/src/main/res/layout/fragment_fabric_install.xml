@@ -88,7 +88,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:fontFamily="@font/zero_display"
+                            android:fontFamily="sans"
                             android:text="Fabric Installer"
                             android:textColor="#F2F2F5"
                             android:textSize="24sp" />

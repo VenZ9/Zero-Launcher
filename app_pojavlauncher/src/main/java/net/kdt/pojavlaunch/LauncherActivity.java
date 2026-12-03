@@ -382,15 +382,19 @@ public class LauncherActivity extends BaseActivity {
         View cursor = findViewById(R.id.lh_nav_cursor);
         View controls = findViewById(R.id.lh_nav_controls);
         View about = findViewById(R.id.lh_nav_about);
+        View profiles = findViewById(R.id.lh_nav_profiles);
+        View extensions = findViewById(R.id.lh_nav_extensions);
         View settings = findViewById(R.id.lh_nav_settings);
         if (home == null) return;   // layout without the dock
 
-        UiMotion.pressFeedback(home, cursor, controls, about, settings);
+        UiMotion.pressFeedback(home, cursor, controls, about, profiles, extensions, settings);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             home.setTooltipText("Home");
             cursor.setTooltipText("Cursor customization");
             controls.setTooltipText("Custom controls");
             about.setTooltipText("About");
+            profiles.setTooltipText("Zero Profiles");
+            extensions.setTooltipText("Extensions");
             settings.setTooltipText("Settings");
         }
 
@@ -405,11 +409,17 @@ public class LauncherActivity extends BaseActivity {
         about.setOnClickListener(v -> Tools.swapFragment(this,
                 net.kdt.pojavlaunch.fragments.AboutFragment.class,
                 net.kdt.pojavlaunch.fragments.AboutFragment.TAG, null));
+        profiles.setOnClickListener(v -> Tools.swapFragment(this,
+                net.kdt.pojavlaunch.fragments.ZeroProfilesTabFragment.class,
+                net.kdt.pojavlaunch.fragments.ZeroProfilesTabFragment.TAG, null));
+        extensions.setOnClickListener(v -> Tools.swapFragment(this,
+                net.kdt.pojavlaunch.fragments.ExtensionsTabFragment.class,
+                net.kdt.pojavlaunch.fragments.ExtensionsTabFragment.TAG, null));
         settings.setOnClickListener(v -> Tools.swapFragment(this,
                 net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
                 "SETTINGS_FRAGMENT", null));
 
-        animateDockEntrance(home, cursor, controls, about, settings);
+        animateDockEntrance(home, cursor, controls, about, profiles, extensions, settings);
     }
 
     /** Staggered fade + slide-in-from-left so the dock feels alive on load. */
@@ -572,6 +582,8 @@ public class LauncherActivity extends BaseActivity {
                 R.id.lh_nav_cursor,
                 R.id.lh_nav_controls,
                 R.id.lh_nav_about,
+                R.id.lh_nav_profiles,
+                R.id.lh_nav_extensions,
                 R.id.lh_nav_settings
         };
         for (int id : ids) {
@@ -592,15 +604,19 @@ public class LauncherActivity extends BaseActivity {
                 fragment instanceof net.kdt.pojavlaunch.fragments.CursorCustomizationFragment,
                 false,   // Control Customization is a separate full-screen activity
                 fragment instanceof net.kdt.pojavlaunch.fragments.AboutFragment,
+                fragment instanceof net.kdt.pojavlaunch.fragments.ZeroProfilesTabFragment,
+                fragment instanceof net.kdt.pojavlaunch.fragments.ExtensionsTabFragment,
                 fragment instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment);
     }
 
     private void setDockSelected(boolean home, boolean cursor, boolean controls,
-                                 boolean about, boolean settings) {
+                                 boolean about, boolean profiles, boolean extensions, boolean settings) {
         applyDockState(findViewById(R.id.lh_nav_home), home);
         applyDockState(findViewById(R.id.lh_nav_cursor), cursor);
         applyDockState(findViewById(R.id.lh_nav_controls), controls);
         applyDockState(findViewById(R.id.lh_nav_about), about);
+        applyDockState(findViewById(R.id.lh_nav_profiles), profiles);
+        applyDockState(findViewById(R.id.lh_nav_extensions), extensions);
         applyDockState(findViewById(R.id.lh_nav_settings), settings);
     }
 
@@ -852,8 +868,7 @@ public class LauncherActivity extends BaseActivity {
             );
         }
 
-        setTheme(R.style.AppTheme);
-        LauncherPreferences.DEFAULT_PREF.edit().remove("launcher_theme").remove("enable_bg_gradient").apply();
+        setTheme(net.kdt.pojavlaunch.theme.ThemeManager.getSavedTheme());
         
         // The launcher UI is designed as a wide dashboard: keep every flow in
         // landscape instead of allowing a partial portrait layout to appear.

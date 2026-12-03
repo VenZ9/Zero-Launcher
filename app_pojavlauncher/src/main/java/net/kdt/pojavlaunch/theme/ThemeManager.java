@@ -61,7 +61,13 @@ public class ThemeManager {
     @StyleRes
     public static int getSavedTheme() {
         boolean gradient = LauncherPreferences.DEFAULT_PREF.getBoolean(KEY_GRADIENT, false);
-        return gradient ? R.style.AppTheme_Gradient : R.style.AppTheme;
+        int selected = LauncherPreferences.DEFAULT_PREF.getInt(KEY_THEME, PRESETS[0].styleRes);
+        for (Preset preset : PRESETS) {
+            if (preset.styleRes == selected || preset.gradientStyleRes == selected) {
+                return gradient ? preset.gradientStyleRes : preset.styleRes;
+            }
+        }
+        return gradient ? PRESETS[0].gradientStyleRes : PRESETS[0].styleRes;
     }
 
     /**

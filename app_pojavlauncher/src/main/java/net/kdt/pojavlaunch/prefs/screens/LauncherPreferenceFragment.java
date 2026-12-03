@@ -95,8 +95,8 @@ public class LauncherPreferenceFragment extends Fragment
             net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode.LIGHTWEIGHT;
     private static final String[] ALL_CATEGORIES = {
             "General", "Appearance", "Performance", "Java Runtime", "Video & Graphics",
-            "Controls", "Audio", "Account", "Zero Profiles", "Zero Sync",
-            "Zero Diagnostics", "Zero Extensions", "Maintenance", "Miscellaneous", "Sponsors"};
+            "Controls", "Audio", "Account", "Zero Sync",
+            "Zero Diagnostics", "Maintenance", "Miscellaneous", "Sponsors"};
 
     // ── Settings v6 · PLAIN SETTINGS ──────────────────────────────────────
     // Four short pages (General / Game / Display / Controls) hold ONLY the
@@ -702,14 +702,10 @@ public class LauncherPreferenceFragment extends Fragment
                 "Audio", "Game volume, OpenSL ES backend & sound toggles", "Audio"));
         rootItems.add(new SettingItem("cat_account", SettingItem.TYPE_CATEGORY_LINK,
                 "Account", "Active profile status & privacy isolation controls", "Account"));
-        rootItems.add(new SettingItem("cat_zero_profiles", SettingItem.TYPE_CATEGORY_LINK,
-                "Zero Profiles", "Portable .zprofile packs, snapshots & selective merge", "Zero Profiles"));
         rootItems.add(new SettingItem("cat_zero_sync", SettingItem.TYPE_CATEGORY_LINK,
                 "Zero Sync", "Offline local network transfer, conflict resolution & rollback", "Zero Sync"));
         rootItems.add(new SettingItem("cat_zero_diagnostics", SettingItem.TYPE_CATEGORY_LINK,
                 "Zero Diagnostics", "Health checks, launch timelines, repair center & redacted reports", "Zero Diagnostics"));
-        rootItems.add(new SettingItem("cat_zero_extensions", SettingItem.TYPE_CATEGORY_LINK,
-                "Zero Extensions", "Verified declarative .zex themes & configuration presets", "Zero Extensions"));
         rootItems.add(new SettingItem("cat_maintenance", SettingItem.TYPE_CATEGORY_LINK,
                 "Maintenance", "Shader cache cleanup, factory reset & compatibility flags", "Maintenance"));
         rootItems.add(new SettingItem("cat_about", SettingItem.TYPE_CATEGORY_LINK,
@@ -1556,25 +1552,9 @@ public class LauncherPreferenceFragment extends Fragment
                 }
             } catch (Throwable ignored) {}
         }
-        // Always include core Zero renderers cleanly even before native scan
-        String[][] core = {
-                {"opengles_mobileglues", "MobileGlues (OpenGL 4.x · Best for 1.17–1.21+)"},
-                {"opengles3_ltw", "LTW · ANGLE (OpenGL 3.x · Ultra Compatible)"},
-                {"opengles3_desktopgl_zink_kopper", "Vulkan Zink (Mesa Kopper · Desktop GL 4.6)"},
-                {"opengles2", "Holy GL4ES (OpenGL ES 2/3 · Legacy 1.7–1.16)"},
-                {"opengles3_KW", "Krypton Wrapper (OpenGL ES 2)"},
-                {"gallium_freedreno", "Turnip / Freedreno (Adreno GPU)"},
-                {"gallium_panfrost", "Panfrost (Mali GPU)"}
-        };
-        for (String[] pair : core) {
-            if (!values.contains(pair[0])) {
-                values.add(pair[0]);
-                labels.add(pair[1]);
-            }
-        }
         return new SettingItem("renderer", SettingItem.TYPE_DROPDOWN,
                 "Video Renderer",
-                "Select global graphics translation backend (MobileGlues, LTW, Vulkan Zink, GL4ES, Freedreno, Panfrost)",
+                "Select an installed renderer compatible with this device. Only runtime-discovered options are listed.",
                 "auto")
                 .setDropdownOptions(labels.toArray(new String[0]), values.toArray(new String[0]));
     }

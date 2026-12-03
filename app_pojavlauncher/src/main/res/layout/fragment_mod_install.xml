@@ -122,7 +122,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
-                        android:fontFamily="@font/zero_display"
+                        android:fontFamily="sans"
                         android:includeFontPadding="false"
                         android:maxLines="2"
                         android:shadowColor="#CC000000"

@@ -68,7 +68,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:text="@string/sg_opening_game"
             android:textColor="#F2F2F5"
             android:textSize="27sp" />
@@ -79,7 +79,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
             android:ellipsize="end"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:maxLines="1"
             android:maxWidth="280dp"
             android:textColor="#F0F0F3"
@@ -132,7 +132,7 @@
             android:id="@+id/sg_percent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:textColor="#F2F2F5"
             android:textSize="26sp"
             tools:text="42%" />

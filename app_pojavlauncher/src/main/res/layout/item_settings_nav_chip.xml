@@ -7,7 +7,7 @@
     android:layout_marginBottom="4dp"
     android:background="@drawable/bg_zero_nav_rail_idle"
     android:ellipsize="end"
-    android:fontFamily="@font/zero_display"
+    android:fontFamily="sans"
     android:gravity="center_vertical"
     android:maxLines="1"
     android:paddingStart="12dp"

@@ -6,6 +6,27 @@
 
 ---
 
+## UI Enhancement Expansion
+- **Phase 1 — Inspection:** Completed. Findings and ordered implementation sequence are recorded in [ZERO_UI_ENHANCEMENT_AUDIT.md](ZERO_UI_ENHANCEMENT_AUDIT.md).
+- **Phase 2 — Dedicated Navigation:** Implemented launcher dock destinations for Zero Profiles and Extensions, routed to dedicated fragments that hand off to existing services, and removed both from Settings' root categories. `Zero Sync` and `Zero Diagnostics` remain in Settings.
+- **Phase 2 Verification:** `git diff --check` passes; source review confirms Home files are untouched. Android compilation is deferred to GitHub Actions because no local Android SDK is configured.
+- **Phase 3 — Extensions library/create:** Added installed extension cards with optional banner/avatar rendering, generated initial fallback, install/manage entry point, and create/preview/image selection. Creator packages are built through `ZexPackageService` and installed through `ZeroExtensionManager`; media reads have a 4 MB per-image bound and `.zex` validation remains authoritative.
+- **Phase 4 — Profiles cards/switching:** Added cards for launcher instances with selected-account username and cached actual account skin head where available. The active instance is highlighted and its Switch button is disabled. Selection uses the existing selected-profile preference and spinner refresh event.
+- **Phase 5 — Themes/typography:** Saved theme styles now load on activity startup and are no longer reset on every launch. Replaced launcher resource font-family references with the Android `sans` family while preserving the protected Home source/layout.
+- **Phase 6 — Renderer discovery:** Settings no longer lists hard-coded renderer IDs as if available; it presents only `Tools.getCompatibleRenderers()` results. An empty early discovery result is retried later in the process. No unverified external renderer package installer or invented source was added.
+- **Phase 7 — In-game panel:** Added a 1-second live FPS readout to the existing side panel using `FpsCounter`; polling stops when the panel is destroyed. Existing shared overlay toggles remain in use.
+- **Phase 8 — Live logs/integration:** The existing `LoggerView` already provides the requested live batching, severity colors, search, pause/autoscroll, copy, and export controls, so its backend was retained without duplicating it. Cross-cutting validation remains pending.
+- **Phase verification to date:** `git diff --check` passes. Android compilation, unit suite, and APK artifact verification are pending GitHub Actions.
+
+<!-- Previous audit milestone retained below for history. -->
+
+### Initial Phase 1 Inspection Notes
+- Inspected existing navigation ownership, Settings categories, Zero Profiles/Extensions services, renderer discovery/selection, theme application, in-game quick settings/HUD, and live/saved log viewers.
+- Recorded reuse points, concrete risks to verify, security boundaries, and the ordered implementation sequence in [ZERO_UI_ENHANCEMENT_AUDIT.md](ZERO_UI_ENHANCEMENT_AUDIT.md).
+- No feature code or Home screen files changed in this phase.
+
+---
+
 ## Phase 1 Summary — Audit & Planning (Completed)
 - Audited build system, multi-process architecture (`:launcher`, `:game`, `:gui_installer`, `:crash`), storage roots, existing profile/account/settings/diagnostics/UI components, and Phase 11 Home-preservation rules.
 - Produced [ZERO_SYSTEMS_AUDIT.md](ZERO_SYSTEMS_AUDIT.md), [ZERO_IMPLEMENTATION_ROADMAP.md](ZERO_IMPLEMENTATION_ROADMAP.md), and [ZERO_ARCHITECTURE.md](ZERO_ARCHITECTURE.md).

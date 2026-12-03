@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:letterSpacing="0.08"
             android:maxLines="1"
             android:textAllCaps="true"

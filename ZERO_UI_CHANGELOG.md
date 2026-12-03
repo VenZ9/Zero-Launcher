@@ -1,5 +1,16 @@
 # Zero Launcher — Phase 11 UI Overhaul Changelog
 
+## UI Enhancement Expansion (In Progress)
+- Added dedicated launcher navigation destinations for Zero Profiles and Extensions, backed by the existing transfer/extension services.
+- Removed their old root Settings category entries while retaining Zero Sync and Zero Diagnostics settings.
+- Added an Extensions library/create flow with optional presentation images packaged as declarative `.zex` assets through the existing package validator.
+- Added launcher-instance cards with selected Minecraft account identity/skin fallback and active/switch state.
+- Fixed saved theme application on launcher startup, removed the startup theme reset, and changed non-Home resource typography to platform `sans`.
+- Restricted renderer settings to runtime-discovered compatible installed renderers and made empty discovery retry after startup.
+- Added live FPS to the in-game quick settings panel; retained the existing live logger features/backend.
+- Added [ZERO_UI_ENHANCEMENT_AUDIT.md](ZERO_UI_ENHANCEMENT_AUDIT.md) with inspected ownership, reuse points, security boundaries, and the ordered Phase 2–9 plan.
+- Home screen implementation and layout remain untouched.
+
 ## Preserved Boundary
 - `LauncherHomeFragment.java` and `fragment_launcher_home.xml` remain **100% untouched** (`git diff` empty).
 

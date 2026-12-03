@@ -58,6 +58,14 @@ public final class ZeroExtensionModels {
         @Nullable public String signerKeyId;
         @Nullable public String signatureBase64;
         @Nullable public String signatureAlgorithm; // e.g. SHA256withECDSA or SHA256withRSA
+        /** Optional UI-only card metadata. Assets remain ordinary validated package files. */
+        @Nullable public CardPresentation cardPresentation;
+    }
+
+    @Keep
+    public static final class CardPresentation {
+        @Nullable public String avatarPath;
+        @Nullable public String bannerPath;
     }
 
     @Keep

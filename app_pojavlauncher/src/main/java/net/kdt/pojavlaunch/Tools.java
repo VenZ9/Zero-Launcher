@@ -1910,7 +1910,11 @@ public final class Tools {
 
     /** Return the renderers that are compatible with this device */
     public static RenderersList getCompatibleRenderers(Context context) {
-        if(sCompatibleRenderers != null) return sCompatibleRenderers;
+        // A settings/profile screen can ask before native/JRE capability probes finish.
+        // Keep positive discovery cached, but retry an empty scan so the editor opened
+        // later in the same process can see renderer libraries after initialization.
+        if(sCompatibleRenderers != null && !sCompatibleRenderers.rendererIds.isEmpty())
+            return sCompatibleRenderers;
         Resources resources = context.getResources();
         String[] defaultRenderers = resources.getStringArray(R.array.renderer_values);
         String[] defaultRendererNames = resources.getStringArray(R.array.renderer);

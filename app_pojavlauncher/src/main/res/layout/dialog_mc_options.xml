@@ -37,7 +37,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/zero_display"
+                android:fontFamily="sans"
                 android:letterSpacing="0.14"
                 android:text="IN-GAME CONFIG EDITOR"
                 android:textColor="@color/zero_accent_light"
@@ -47,7 +47,7 @@
                 android:id="@+id/mcopt_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/zero_display"
+                android:fontFamily="sans"
                 android:text="Minecraft options.txt"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="16sp" />
@@ -80,7 +80,7 @@
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_zero_btn_ghost"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:stateListAnimator="@null"
             android:text="Max FPS Preset"
             android:textAllCaps="false"
@@ -94,7 +94,7 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_zero_btn_ghost"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:stateListAnimator="@null"
             android:text="Balanced Visuals"
             android:textAllCaps="false"
@@ -124,7 +124,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:text="Render Distance"
                     android:textColor="@color/zero_text_primary"
                     android:textSize="13sp" />
@@ -132,7 +132,7 @@
                     android:id="@+id/mcopt_render_val"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:textColor="@color/zero_accent_light"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -156,7 +156,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:text="Simulation Distance"
                     android:textColor="@color/zero_text_primary"
                     android:textSize="13sp" />
@@ -164,7 +164,7 @@
                     android:id="@+id/mcopt_sim_val"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:textColor="@color/zero_accent_light"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -188,7 +188,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:text="Max Framerate"
                     android:textColor="@color/zero_text_primary"
                     android:textSize="13sp" />
@@ -196,7 +196,7 @@
                     android:id="@+id/mcopt_fps_val"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:textColor="@color/zero_accent_light"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -220,7 +220,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:text="Brightness / Fullbright Boost"
                     android:textColor="@color/zero_text_primary"
                     android:textSize="13sp" />
@@ -228,7 +228,7 @@
                     android:id="@+id/mcopt_gamma_val"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:textColor="@color/zero_accent_light"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -252,7 +252,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:text="Field of View (FOV)"
                     android:textColor="@color/zero_text_primary"
                     android:textSize="13sp" />
@@ -260,7 +260,7 @@
                     android:id="@+id/mcopt_fov_val"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/zero_display"
+                    android:fontFamily="sans"
                     android:textColor="@color/zero_accent_light"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -279,7 +279,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:fontFamily="@font/zero_display"
+                android:fontFamily="sans"
                 android:text="Enable VSync in options.txt"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="13sp"
@@ -291,7 +291,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:fontFamily="@font/zero_display"
+                android:fontFamily="sans"
                 android:text="Render Clouds"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="13sp"
@@ -303,7 +303,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:fontFamily="@font/zero_display"
+                android:fontFamily="sans"
                 android:text="Entity Shadows"
                 android:textColor="@color/zero_text_primary"
                 android:textSize="13sp"
@@ -318,7 +318,7 @@
         android:layout_height="44dp"
         android:layout_marginTop="14dp"
         android:background="@drawable/bg_zero_btn_purple_grad"
-        android:fontFamily="@font/zero_display"
+        android:fontFamily="sans"
         android:stateListAnimator="@null"
         android:text="Save options.txt"
         android:textAllCaps="false"

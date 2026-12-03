@@ -42,7 +42,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/zero_display"
+            android:fontFamily="sans"
             android:maxLines="1"
             android:text="Java 17"
             android:textColor="#F8FAFC"

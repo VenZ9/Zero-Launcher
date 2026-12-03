@@ -30,6 +30,17 @@ import net.kdt.pojavlaunch.utils.interfaces.SimpleSeekBarListener;
  */
 public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
+    private final android.os.Handler mSessionStatsHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private TextView mSessionFps;
+    private final Runnable mSessionStatsTick = new Runnable() {
+        @Override public void run() {
+            if (mSessionFps == null || !isShown()) return;
+            int fps = net.kdt.pojavlaunch.utils.FpsCounter.getFps();
+            mSessionFps.setText(fps > 0 ? "Live FPS  ·  " + fps : "Live FPS  ·  warming up");
+            mSessionStatsHandler.postDelayed(this, 1000L);
+        }
+    };
+
     private SharedPreferences.Editor mEditor;
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private Switch mGyroSwitch, mGyroXSwitch, mGyroYSwitch, mGestureSwitch, mMouseGrabSwitch;
@@ -61,6 +72,12 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     @Override
     protected void onInflate() {
         bindLayout();
+        mSessionFps = new TextView(getContext());
+        mSessionFps.setTextColor(0xFFB9A0E8); mSessionFps.setTextSize(12);
+        mSessionFps.setPadding(12, 8, 12, 8);
+        if (mDialogContent instanceof ViewGroup) ((ViewGroup) mDialogContent).addView(mSessionFps, 0);
+        mSessionStatsHandler.removeCallbacks(mSessionStatsTick);
+        mSessionStatsHandler.post(mSessionStatsTick);
         Tools.runOnUiThread(() -> {
             this.setupListeners();
             this.updateGyroCompatibility();
@@ -69,6 +86,8 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
     @Override
     protected void onDestroy() {
+        mSessionStatsHandler.removeCallbacks(mSessionStatsTick);
+        mSessionFps = null;
         removeListeners();
     }
 
