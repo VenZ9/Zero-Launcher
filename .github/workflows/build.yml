@@ -48,17 +48,7 @@ jobs:
         profile: pixel_2
         emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
         emulator-boot-timeout: 1200
-        script: |
-          if ./gradlew :app_pojavlauncher:connectedDebugAndroidTest -PkeepX86=true --no-daemon --stacktrace; then
-            exit 0
-          else
-            test_status=$?
-            echo "Android device status after instrumentation failure:"
-            adb devices -l 2>&1 || true
-            echo "Android device logcat after instrumentation failure:"
-            adb -s emulator-5554 logcat -d -b all -v time 2>&1 | tail -n 500 || true
-            exit "$test_status"
-          fi
+        script: ./gradlew :app_pojavlauncher:connectedDebugAndroidTest -PkeepX86=true --no-daemon --stacktrace
       env:
         # GitHub's Linux hosted runners do not expose KVM. The Android emulator
         # requires this explicit opt-in to use its software CPU emulator.
