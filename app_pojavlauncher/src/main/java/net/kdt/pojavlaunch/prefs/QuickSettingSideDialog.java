@@ -34,7 +34,8 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     private TextView mSessionFps;
     private final Runnable mSessionStatsTick = new Runnable() {
         @Override public void run() {
-            if (mSessionFps == null || !isShown()) return;
+            if (mSessionFps == null || mDialogContent == null
+                    || mDialogContent.getVisibility() != View.VISIBLE) return;
             int fps = net.kdt.pojavlaunch.utils.FpsCounter.getFps();
             mSessionFps.setText(fps > 0 ? "Live FPS  ·  " + fps : "Live FPS  ·  warming up");
             mSessionStatsHandler.postDelayed(this, 1000L);
@@ -72,7 +73,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     @Override
     protected void onInflate() {
         bindLayout();
-        mSessionFps = new TextView(getContext());
+        mSessionFps = new TextView(mDialogContent.getContext());
         mSessionFps.setTextColor(0xFFB9A0E8); mSessionFps.setTextSize(12);
         mSessionFps.setPadding(12, 8, 12, 8);
         if (mDialogContent instanceof ViewGroup) ((ViewGroup) mDialogContent).addView(mSessionFps, 0);
