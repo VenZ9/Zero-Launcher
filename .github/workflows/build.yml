@@ -39,6 +39,9 @@ jobs:
     - name: Run Unit Tests
       run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
 
+    - name: Build APKs for renderer runtime test
+      run: ./gradlew :app_pojavlauncher:assembleDebug :app_pojavlauncher:assembleDebugAndroidTest -PkeepX86=true --no-daemon --stacktrace --max-workers=2
+
     - name: Run ANGLE and MobileGlues renderer initialization on Android emulator
       uses: reactivecircus/android-emulator-runner@v2
       with:
@@ -46,9 +49,9 @@ jobs:
         target: google_apis
         arch: x86
         profile: pixel_2
-        emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+        emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2
         emulator-boot-timeout: 1200
-        script: ./gradlew :app_pojavlauncher:connectedDebugAndroidTest -PkeepX86=true --no-daemon --stacktrace
+        script: ./gradlew :app_pojavlauncher:connectedDebugAndroidTest -PkeepX86=true --no-daemon --stacktrace --max-workers=2
       env:
         # GitHub's Linux hosted runners do not expose KVM. The Android emulator
         # requires this explicit opt-in to use its software CPU emulator.
