@@ -1,6 +1,6 @@
 # Zero Launcher — Phase 11 UI Overhaul Changelog
 
-## UI Enhancement Expansion (In Progress)
+## UI Enhancement Expansion (Implemented)
 - Added dedicated launcher navigation destinations for Zero Profiles and Extensions, backed by the existing transfer/extension services.
 - Removed their old root Settings category entries while retaining Zero Sync and Zero Diagnostics settings.
 - Added an Extensions library/create flow with optional presentation images packaged as declarative `.zex` assets through the existing package validator.

@@ -1,6 +1,6 @@
 # Zero Launcher UI Enhancement Audit
 
-**Status:** Phases 1–8 implemented; final integration/CI verification pending.
+**Status:** Phases 1–8 implemented; GitHub Actions run #18 passed.
 **Boundary:** `LauncherHomeFragment.java` and `fragment_launcher_home.xml` remain protected and must not be edited.
 
 ## Existing architecture and reuse points
@@ -64,3 +64,10 @@
 - Keep feature implementation in Java.
 - Do not claim renderer sources, skin availability, download integrity, or feature support until verified in code/upstream metadata.
 - Do not begin a later implementation phase until the preceding phase is reviewed and recorded in `ZERO_PHASE_PROGRESS.md`.
+
+## Final implementation limits
+
+- Renderer selection now reflects runtime-discovered compatible renderers. No external renderer downloader was added: the existing launcher has no verified per-artifact checksum/signature catalog or safe in-app native package installer. The UI does not claim unavailable renderer packages can be downloaded.
+- The current actual skin head source is the selected Minecraft account cache, because launcher instance profiles do not own account skin data. Instances therefore share that selected account avatar until account/profile association exists.
+- Home source/layout remain untouched. The protected Home Java screen still explicitly loads its existing custom typeface; non-Home resource UI now uses platform `sans` as requested.
+- GitHub Actions run [#18](https://github.com/VenZ9/Zero-Launcher/actions/runs/47114467533) passed tests, `assembleDebug`, and artifact upload. Artifact: [ZeroLauncher-Debug](https://api.github.com/repos/VenZ9/Zero-Launcher/actions/artifacts/15725490093).

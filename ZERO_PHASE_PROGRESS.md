@@ -16,7 +16,8 @@
 - **Phase 6 — Renderer discovery:** Settings no longer lists hard-coded renderer IDs as if available; it presents only `Tools.getCompatibleRenderers()` results. An empty early discovery result is retried later in the process. No unverified external renderer package installer or invented source was added.
 - **Phase 7 — In-game panel:** Added a 1-second live FPS readout to the existing side panel using `FpsCounter`; polling stops when the panel is destroyed. Existing shared overlay toggles remain in use.
 - **Phase 8 — Live logs/integration:** The existing `LoggerView` already provides the requested live batching, severity colors, search, pause/autoscroll, copy, and export controls, so its backend was retained without duplicating it. Cross-cutting validation remains pending.
-- **Phase verification to date:** `git diff --check` passes. Android compilation, unit suite, and APK artifact verification are pending GitHub Actions.
+- **Phase verification:** `git diff --check` passed. GitHub Actions run [#18](https://github.com/VenZ9/Zero-Launcher/actions/runs/47114467533) completed successfully: JUnit test task, debug APK build, and artifact upload all passed. The uploaded `ZeroLauncher-Debug` artifact exists (artifact ID `15725490093`; expires 2027-03-03).
+- **Implementation commit:** `75788a48f7fc5b067ea98117b18d999769e52825` (including CI compile correction).
 
 <!-- Previous audit milestone retained below for history. -->
 
