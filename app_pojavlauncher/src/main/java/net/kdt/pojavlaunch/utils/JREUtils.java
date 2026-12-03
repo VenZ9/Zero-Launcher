@@ -287,6 +287,12 @@ public class JREUtils {
             if(LOCAL_RENDERER.equals("opengles3_ltw")) {
                 envMap.put("LIBGL_ES", "3");
                 envMap.put("POJAVEXEC_EGL","libltw.so"); // LTW uses its configured host EGL
+                // LTW's host EGL is configurable. Point it at the bundled ANGLE
+                // EGL only on supported Android versions when the library exists.
+                File angleEgl = new File(NATIVE_LIB_DIR, "libEGL_angle.so");
+                if (android.os.Build.VERSION.SDK_INT >= 26 && angleEgl.isFile()) {
+                    envMap.put("LIBGL_EGL", angleEgl.getAbsolutePath());
+                }
             }
             if(LOCAL_RENDERER.equals("opengles_mobileglues")){
                 envMap.put("MG_DIR_PATH", Tools.DIR_DATA + "/MobileGlues");
@@ -295,8 +301,10 @@ public class JREUtils {
                 // extracted native library directory. These Zalith-built libraries
                 // depend on libnativewindow (API 26+), so prevent an incompatible
                 // dynamic load on older Android releases.
+                File angleEgl = new File(NATIVE_LIB_DIR, "libEGL_angle.so");
+                File angleGles = new File(NATIVE_LIB_DIR, "libGLESv2_angle.so");
                 envMap.put("MG_ANGLE_DIR", android.os.Build.VERSION.SDK_INT >= 26
-                        ? NATIVE_LIB_DIR : "");
+                        && angleEgl.isFile() && angleGles.isFile() ? NATIVE_LIB_DIR : "");
             }
             if(LOCAL_RENDERER.equals("opengles2") || LOCAL_RENDERER.equals("opengles3_KW")){
                 envMap.put("LIBGL_ES", "2"); // Krypton Wrapper crashes with anything other than 2

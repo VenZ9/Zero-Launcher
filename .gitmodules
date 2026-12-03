@@ -11,3 +11,6 @@
 [submodule "fs-manager-udroid"]
 	path = fs-manager-udroid
 	url = https://github.com/craftstudioteam/fs-manager-udroid.git
+[submodule "third_party/LTW"]
+	path = third_party/LTW
+	url = https://github.com/MojoLauncher/LTW.git

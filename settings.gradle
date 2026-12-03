@@ -24,3 +24,5 @@ include ':app_pojavlauncher'
 include ':arc_dns_injector'
 include ':methods_injector_agent'
 include ':forge_installer'
+include ':ltw'
+project(':ltw').projectDir = file('third_party/LTW/ltw')

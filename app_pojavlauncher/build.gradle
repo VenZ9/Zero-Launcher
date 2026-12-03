@@ -204,6 +204,10 @@ afterEvaluate {
 }
 
 dependencies {
+    // LTW is built from the pinned upstream source so its native library is
+    // packaged alongside the launcher's other renderer libraries.
+    implementation project(':ltw')
+
     // Core utility libraries
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'commons-io:commons-io:2.14.0'
