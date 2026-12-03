@@ -47,7 +47,12 @@ jobs:
         arch: x86_64
         profile: pixel_2
         emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+        emulator-boot-timeout: 1200
         script: ./gradlew :app_pojavlauncher:connectedDebugAndroidTest -PkeepX86=true --no-daemon --stacktrace
+      env:
+        # GitHub's Linux hosted runners do not expose KVM. The Android emulator
+        # requires this explicit opt-in to use its software CPU emulator.
+        ANDROID_I_WANT_MY_TCG: "yes"
 
     - name: Build Debug APK
       run: ./gradlew assembleDebug -PkeepX86=true --no-daemon --stacktrace
