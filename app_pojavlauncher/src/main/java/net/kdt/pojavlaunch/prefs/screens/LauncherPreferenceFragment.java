@@ -71,8 +71,7 @@ import java.util.Objects;
 import fr.spse.gamepad_remapper.Remapper;
 
 public class LauncherPreferenceFragment extends Fragment
-        implements net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.TransferHost,
-        net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.InstallHost {
+        implements net.kdt.pojavlaunch.zero.profiles.ZeroProfileDialogHelper.TransferHost {
 
     private RecyclerView mRecyclerView;
     private SettingsAdapter mAdapter;
@@ -96,7 +95,7 @@ public class LauncherPreferenceFragment extends Fragment
     private static final String[] ALL_CATEGORIES = {
             "General", "Appearance", "Performance", "Java Runtime", "Video & Graphics",
             "Controls", "Audio", "Account", "Zero Sync",
-            "Zero Diagnostics", "Maintenance", "Miscellaneous", "Sponsors"};
+            "Maintenance", "Miscellaneous", "Sponsors"};
 
     // ── Settings v6 · PLAIN SETTINGS ──────────────────────────────────────
     // Four short pages (General / Game / Display / Controls) hold ONLY the
@@ -200,14 +199,6 @@ public class LauncherPreferenceFragment extends Fragment
                 }
             });
 
-    private final ActivityResultLauncher<String[]> mPickZexLauncher =
-            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) {
-                    net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.performInstallFromUri(
-                            requireContext(), uri);
-                }
-            });
-
     @Override
     public void onRequestExportZProfile(@NonNull String profileId,
                                         @NonNull net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService.ExportMode mode) {
@@ -219,11 +210,6 @@ public class LauncherPreferenceFragment extends Fragment
     @Override
     public void onRequestImportZProfile() {
         mImportZProfileLauncher.launch(new String[]{"*/*"});
-    }
-
-    @Override
-    public void onRequestPickZexPackage() {
-        mPickZexLauncher.launch(new String[]{"*/*"});
     }
 
     @Override
@@ -429,9 +415,7 @@ public class LauncherPreferenceFragment extends Fragment
             case "Audio": return R.drawable.ic_settings_audio;
             case "Account": return R.drawable.ic_settings_account;
             case "Zero Profiles":
-            case "Zero Sync":
-            case "Zero Extensions": return R.drawable.ic_zero_database;
-            case "Zero Diagnostics": return R.drawable.ic_zero_action_logs;
+            case "Zero Sync": return R.drawable.ic_zero_database;
             case "About": return R.drawable.ic_zero_nav_about;
             case "Experimental": return R.drawable.ic_settings_experimental;
             case "Miscellaneous": return R.drawable.ic_settings_misc;
@@ -600,8 +584,6 @@ public class LauncherPreferenceFragment extends Fragment
             case "Java Runtime": return "Java & RAM";
             case "Zero Profiles": return "Zero Profiles";
             case "Zero Sync": return "Zero Sync";
-            case "Zero Diagnostics": return "Diagnostics";
-            case "Zero Extensions": return "Extensions";
             case "Miscellaneous": return "Misc";
             default: return fullName;
         }
@@ -618,10 +600,6 @@ public class LauncherPreferenceFragment extends Fragment
                 return "Portable .zprofile configuration packs, snapshots & selective merge";
             case "Zero Sync":
                 return "Offline LAN pairing, delta sync, explicit conflict resolution & rollback";
-            case "Zero Diagnostics":
-                return "Health inspection, launch timelines, crash analysis, safe repair & reports";
-            case "Zero Extensions":
-                return "Signed declarative .zex themes & configuration packs";
             case "About":
                 return "Version metadata, GPLv3 license & upstream Pojav / Craft Studio credits";
             case "Game":
@@ -704,8 +682,6 @@ public class LauncherPreferenceFragment extends Fragment
                 "Account", "Active profile status & privacy isolation controls", "Account"));
         rootItems.add(new SettingItem("cat_zero_sync", SettingItem.TYPE_CATEGORY_LINK,
                 "Zero Sync", "Offline local network transfer, conflict resolution & rollback", "Zero Sync"));
-        rootItems.add(new SettingItem("cat_zero_diagnostics", SettingItem.TYPE_CATEGORY_LINK,
-                "Zero Diagnostics", "Health checks, launch timelines, repair center & redacted reports", "Zero Diagnostics"));
         rootItems.add(new SettingItem("cat_maintenance", SettingItem.TYPE_CATEGORY_LINK,
                 "Maintenance", "Shader cache cleanup, factory reset & compatibility flags", "Maintenance"));
         rootItems.add(new SettingItem("cat_about", SettingItem.TYPE_CATEGORY_LINK,
@@ -960,32 +936,6 @@ public class LauncherPreferenceFragment extends Fragment
                         "Direct device-to-device HTTP transfer over your local network. No cloud server, account login, or subscription needed.",
                         null));
                 categories.add(new SettingCategory("Zero Sync", zsItems));
-                return;
-            }
-            case "Zero Diagnostics": {
-                List<SettingItem> zdItems = new ArrayList<>();
-                zdItems.add(new SettingItem("zd_open_hub", SettingItem.TYPE_ACTION,
-                        "Open Diagnostics & Repair Hub",
-                        "Inspect filtered logs, launch timelines, failure analysis, safe repair center, and export redacted bundles",
-                        null).setAction(() -> net.kdt.pojavlaunch.zero.diagnostics.ZeroDiagnosticsDialogHelper.showDiagnosticsHub(requireContext())));
-                zdItems.add(new SettingItem("zd_privacy_note", SettingItem.TYPE_INFO,
-                        "Automatic Secret Redaction",
-                        "All logs and shareable diagnostic reports strip OAuth tokens, auth headers, and private device paths before disk write.",
-                        null));
-                categories.add(new SettingCategory("Zero Diagnostics", zdItems));
-                return;
-            }
-            case "Zero Extensions": {
-                List<SettingItem> zeItems = new ArrayList<>();
-                zeItems.add(new SettingItem("ze_open_hub", SettingItem.TYPE_ACTION,
-                        "Manage Installed Extensions (.zex)",
-                        "Inspect trust signatures, enable/disable themes & presets, quarantine or roll back extensions",
-                        null).setAction(() -> net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.showExtensionsHub(requireContext(), this)));
-                zeItems.add(new SettingItem("ze_install_local", SettingItem.TYPE_ACTION,
-                        "Install Local .zex Extension Package",
-                        "Verify SHA-256 & ECDSA/RSA signatures; executable scripts/DEX payloads are blocked unconditionally",
-                        null).setAction(this::onRequestPickZexPackage));
-                categories.add(new SettingCategory("Zero Extensions", zeItems));
                 return;
             }
             case "Advanced": {

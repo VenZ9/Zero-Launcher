@@ -112,7 +112,6 @@ public final class ZeroProfilesTabFragment extends Fragment implements ZeroProfi
     @Override public void onRequestImportZProfile() {
         IntentLauncher.openDocument(this, REQUEST_IMPORT);
     }
-    @Override public void onRequestPickZexPackage() {}
 
     @Override public void onActivityResult(int requestCode, int resultCode, @Nullable android.content.Intent data) {
         super.onActivityResult(requestCode, resultCode, data);

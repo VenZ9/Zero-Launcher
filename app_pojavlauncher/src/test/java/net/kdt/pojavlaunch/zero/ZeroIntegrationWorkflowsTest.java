@@ -3,24 +3,13 @@ package net.kdt.pojavlaunch.zero;
 import static org.junit.Assert.*;
 
 import net.kdt.pojavlaunch.zero.core.ZeroArchiveSafety;
-import net.kdt.pojavlaunch.zero.core.ZeroBase64;
 import net.kdt.pojavlaunch.zero.core.ZeroError;
 import net.kdt.pojavlaunch.zero.core.ZeroIo;
 import net.kdt.pojavlaunch.zero.core.ZeroOperationLog;
 import net.kdt.pojavlaunch.zero.core.ZeroResult;
-import net.kdt.pojavlaunch.zero.core.ZeroSecretRedactor;
 import net.kdt.pojavlaunch.zero.core.ZeroStorageRoots;
-import net.kdt.pojavlaunch.zero.core.contracts.DiagnosticsContracts;
-import net.kdt.pojavlaunch.zero.core.contracts.ExtensionContracts;
 import net.kdt.pojavlaunch.zero.core.contracts.ProfileContracts;
 import net.kdt.pojavlaunch.zero.core.contracts.SyncContracts;
-import net.kdt.pojavlaunch.zero.diagnostics.ZeroDiagnosticReportService;
-import net.kdt.pojavlaunch.zero.diagnostics.ZeroDiagnosticsStore;
-import net.kdt.pojavlaunch.zero.diagnostics.ZeroEnvironmentInspector;
-import net.kdt.pojavlaunch.zero.diagnostics.ZeroFailureAnalyzer;
-import net.kdt.pojavlaunch.zero.extensions.ZexPackageService;
-import net.kdt.pojavlaunch.zero.extensions.ZeroExtensionManager;
-import net.kdt.pojavlaunch.zero.extensions.ZeroExtensionModels;
 import net.kdt.pojavlaunch.zero.profiles.ZProfileArchiveService;
 import net.kdt.pojavlaunch.zero.profiles.ZeroProfileData;
 import net.kdt.pojavlaunch.zero.profiles.ZeroProfileLinkService;
@@ -41,9 +30,6 @@ import org.junit.rules.TemporaryFolder;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.net.InetAddress;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.Signature;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -55,8 +41,8 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Phase 10 cross-system integration test suite spanning Zero Profiles,
- * Zero Sync, Zero Diagnostics, and Zero Extensions together.
+ * Phase 10 cross-system integration test suite spanning Zero Profiles and
+ * Zero Sync together.
  */
 public class ZeroIntegrationWorkflowsTest {
 
@@ -149,31 +135,6 @@ public class ZeroIntegrationWorkflowsTest {
             ZeroProfileValidator.ValidationReport valReport = ZeroProfileValidator.validate(
                     imported.profile, missingEnv, importedGameDir.getAbsolutePath(), true);
             assertTrue(valReport.hasErrors());
-
-            // Run EnvironmentInspector + FailureAnalyzer + sanitized Diagnostics report
-            ZeroEnvironmentInspector.EnvironmentSnapshot snap = new ZeroEnvironmentInspector.EnvironmentSnapshot();
-            snap.runtimeName = imported.profile.runtimeName;
-            snap.runtimeBinaryExists = false;
-            snap.rendererId = imported.profile.rendererId;
-            snap.rendererLibraryAvailable = false;
-            snap.mcVersionId = imported.profile.mcVersionId;
-            snap.modLoader = imported.profile.modLoader;
-            snap.declaredDependencies.add("fabric-api");
-            ZeroEnvironmentInspector.EnvironmentReport envRep = ZeroEnvironmentInspector.inspect(snap);
-            assertTrue(envRep.errorCount() >= 2);
-            assertTrue(envRep.findings.size() >= 3);
-
-            ZeroDiagnosticReportService reportSvc = new ZeroDiagnosticReportService(receiverRoots);
-            ZeroDiagnosticReportService.SanitizedBundle bundle = reportSvc.buildSanitizedReport(
-                    "3.1.0", snap, envRep, null,
-                    ZeroFailureAnalyzer.analyze("Mod 'sodium' requires 'fabric-api'\n--accessToken cli_leak_999",
-                            1, false, false, null),
-                    Collections.<DiagnosticsContracts.DiagnosticEvent>emptyList(),
-                    "Authorization: Bearer bearer_leak_888\n/data/user/0/com.zerolauncher.app/accounts/Steve.json");
-            assertFalse(ZeroSecretRedactor.containsPotentialSecret(bundle.previewText));
-            assertFalse(bundle.previewText.contains("cli_leak_999"));
-            assertFalse(bundle.previewText.contains("bearer_leak_888"));
-            assertFalse(bundle.previewText.contains("Steve.json"));
         }
     }
 
@@ -211,71 +172,6 @@ public class ZeroIntegrationWorkflowsTest {
                 revSvc.restoreRevisionWithBackup(p.profileId, r1.revisionId, null).requireValue();
         assertEquals("opengles_mobileglues", outcome.restoredProfile.rendererId);
         assertEquals("lang:en_us\nfov:0.5\n", ZeroIo.readUtf8(optionsTxt));
-    }
-
-    /**
-     * Workflow 3: Extension corrupt payload quarantine -> Diagnostics log capture via
-     * ZeroOperationLog sink -> rollback to working version.
-     */
-    @Test
-    public void workflow3_extensionQuarantineDiagnosticsSinkAndRollback() throws Exception {
-        ZeroStorageRoots roots = new ZeroStorageRoots(tempDir.newFolder("w3_roots"));
-        ZeroDiagnosticsStore diagStore = new ZeroDiagnosticsStore(roots);
-
-        final List<ZeroOperationLog.Entry> captured = new ArrayList<>();
-        ZeroOperationLog.global().setSink(entry -> {
-            captured.add(entry);
-            DiagnosticsContracts.DiagnosticEvent ev = new DiagnosticsContracts.DiagnosticEvent();
-            ev.eventId = "evt_" + entry.timestampEpochMs + "_" + captured.size();
-            ev.timestampEpochMs = entry.timestampEpochMs;
-            ev.processName = ":launcher";
-            ev.component = entry.component;
-            ev.severity = entry.level == ZeroOperationLog.Level.ERROR
-                    ? DiagnosticsContracts.Severity.ERROR : DiagnosticsContracts.Severity.INFO;
-            ev.code = entry.errorCode != null ? entry.errorCode.name() : "INFO";
-            ev.message = entry.operation + ": " + entry.message;
-            diagStore.recordAsync(ev);
-        });
-
-        try {
-            KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
-            kpg.initialize(256);
-            KeyPair kp = kpg.generateKeyPair();
-            ZexPackageService.TrustedKeyStore keys = new ZexPackageService.TrustedKeyStore();
-            keys.registerX509PublicKey("w3_key", "EC", kp.getPublic().getEncoded());
-
-            ZeroExtensionManager mgr = new ZeroExtensionManager(roots, 1000, keys);
-            File goodZex = buildSignedThemeZex(new File(tempDir.getRoot(), "w3_v1.zex"),
-                    "zero.theme.w3", "1.0.0", "{\"themeName\":\"Obsidian\",\"accentHex\":\"#7C3AED\"}", kp, "w3_key");
-            mgr.installFromLocalArchive(goodZex).requireValue();
-            mgr.enableExtension("zero.theme.w3").requireValue();
-
-            // Update to v2.0.0 then simulate corrupt payload -> enable triggers FAILED_QUARANTINED
-            File v2Zex = buildSignedThemeZex(new File(tempDir.getRoot(), "w3_v2.zex"),
-                    "zero.theme.w3", "2.0.0", "{\"themeName\":\"Violet\",\"accentHex\":\"#A78BFA\"}", kp, "w3_key");
-            mgr.installFromLocalArchive(v2Zex).requireValue();
-            File brokenEntry = new File(roots.extensionsInstalledDir(), "zero.theme.w3/2.0.0/theme/tokens.json");
-            ZeroIo.writeUtf8(brokenEntry, "{corrupt_json");
-
-            ZeroResult<ZeroExtensionModels.InstalledExtension> enableBroken = mgr.enableExtension("zero.theme.w3");
-            assertTrue(enableBroken.isFailure());
-            assertEquals(ExtensionContracts.LifecycleState.FAILED_QUARANTINED,
-                    mgr.getInstalled("zero.theme.w3").requireValue().state);
-
-            // Roll back cleanly to working v1.0.0
-            ZeroExtensionModels.InstalledExtension rolled = mgr.rollbackExtension("zero.theme.w3").requireValue();
-            assertEquals("1.0.0", rolled.activeVersion);
-            mgr.enableExtension("zero.theme.w3").requireValue();
-            assertEquals("#7C3AED", mgr.loadActiveThemePayload("zero.theme.w3").requireValue().accentHex);
-
-            assertTrue(diagStore.flush(3000));
-            ZeroDiagnosticsStore.EventFilter filter = new ZeroDiagnosticsStore.EventFilter();
-            filter.searchText = "zero.extensions";
-            List<DiagnosticsContracts.DiagnosticEvent> events = diagStore.queryEvents(filter).requireValue();
-            assertFalse(events.isEmpty());
-        } finally {
-            ZeroOperationLog.global().setSink(null);
-        }
     }
 
     /**
@@ -464,36 +360,5 @@ public class ZeroIntegrationWorkflowsTest {
         Map<SyncContracts.SyncCategory, File> destMap = Collections.singletonMap(SyncContracts.SyncCategory.CONTROLS, destControls);
         engine.applyStagedToDestinations(retryStaged, destMap, false).requireValue();
         assertArrayEquals(payload, ZeroIo.readAllBytes(new File(destControls, "pad.json")));
-    }
-
-    private static File buildSignedThemeZex(File outFile,
-                                            String extId,
-                                            String version,
-                                            String jsonPayload,
-                                            KeyPair kp,
-                                            String keyId) throws Exception {
-        byte[] payloadBytes = jsonPayload.getBytes("UTF-8");
-        ZeroExtensionModels.ZexManifest m = new ZeroExtensionModels.ZexManifest();
-        m.extensionId = extId;
-        m.name = extId;
-        m.version = version;
-        m.developer = "Zero Test";
-        m.type = ExtensionContracts.ExtensionType.THEME_PACK;
-        m.entrypoint = "theme/tokens.json";
-        m.minLauncherVersionCode = 1;
-        m.permissions.add(ExtensionContracts.ExtensionPermission.APPLY_THEME_TOKENS);
-        m.fileSha256.put("theme/tokens.json", ZeroArchiveSafety.sha256Hex(payloadBytes));
-
-        if (kp != null) {
-            m.signerKeyId = keyId;
-            m.signatureAlgorithm = "SHA256withECDSA";
-            Signature sig = Signature.getInstance("SHA256withECDSA");
-            sig.initSign(kp.getPrivate());
-            sig.update(ZexPackageService.canonicalSigningPayload(m));
-            m.signatureBase64 = ZeroBase64.encode(sig.sign());
-        }
-        assertTrue(ZexPackageService.buildPackage(
-                m, Collections.singletonMap("theme/tokens.json", payloadBytes), outFile).isSuccess());
-        return outFile;
     }
 }

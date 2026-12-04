@@ -98,7 +98,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private LoggerView loggerView;
     /** Phase 8: left-side mini boot log (auto-hides on the first presented frame). */
     private net.kdt.pojavlaunch.launch.BootLogOverlay mBootLog;
-    @androidx.annotation.Nullable private Logger.eventLogListener mZeroDiagListener;
     private DrawerLayout drawerLayout;
     private ListView navDrawer;
     private View mDrawerPullButton;
@@ -258,11 +257,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             File latestLogFile = net.kdt.pojavlaunch.profiles.ProfileLogStore
                     .prepareForCurrentProfile(this);
             Logger.begin(latestLogFile.getAbsolutePath());
-            try {
-                String pKey = getIntent() != null ? getIntent().getStringExtra(EXTRA_PROFILE_KEY) : null;
-                mZeroDiagListener = net.kdt.pojavlaunch.zero.diagnostics.ZeroDiagnosticsLogBridge
-                        .attachGameLoggerHook(this, pKey, null);
-            } catch (Throwable ignored) {}
             // FIXME: is it safe for multi thread?
             GLOBAL_CLIPBOARD = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             touchCharInput.setCharacterSender(new LwjglCharSender());
@@ -479,10 +473,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         CallbackBridge.setInputHudListener(null);
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
         if (minecraftGLView != null) minecraftGLView.releaseHostResources();
-        if (mZeroDiagListener != null) {
-            Logger.removeLogListener(mZeroDiagListener);
-            mZeroDiagListener = null;
-        }
         CallbackBridge.removeGrabListener(touchpad);
         CallbackBridge.removeGrabListener(minecraftGLView);
         ContextExecutor.clearActivity();

@@ -181,9 +181,6 @@ public class PojavApplication extends Application {
 			// One synchronous read at process start — the only place the cache may not
 			// be trusted yet; every later reader uses the cached value.
 			net.kdt.pojavlaunch.performance.GameSessionState.refreshNow(this);
-			try {
-				net.kdt.pojavlaunch.zero.diagnostics.ZeroDiagnosticsLogBridge.installLauncherHooks(this);
-			} catch (Throwable ignored) {}
 			if (!net.kdt.pojavlaunch.performance.GameSessionState.isGameActiveCached())
 				AsyncAssetManager.unpackRuntime(getAssets());
 		} catch (Throwable throwable) {

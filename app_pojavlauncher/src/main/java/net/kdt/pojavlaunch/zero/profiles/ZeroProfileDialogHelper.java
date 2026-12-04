@@ -37,7 +37,6 @@ public final class ZeroProfileDialogHelper {
     public interface TransferHost {
         void onRequestExportZProfile(@NonNull String profileId, @NonNull ZProfileArchiveService.ExportMode mode);
         void onRequestImportZProfile();
-        void onRequestPickZexPackage();
     }
 
     private ZeroProfileDialogHelper() {}
@@ -55,9 +54,7 @@ public final class ZeroProfileDialogHelper {
                 "Browse Saved Zero Profiles (" + count + ")",
                 "Import .zprofile Archive",
                 "Restore Last Instance Pre-Apply Backup",
-                "Zero Sync (Local LAN Transfer)",
-                "Zero Diagnostics & Timeline",
-                "Zero Extensions (.zex)"
+                "Zero Sync (Local LAN Transfer)"
         };
 
         new AlertDialog.Builder(context)
@@ -78,13 +75,6 @@ public final class ZeroProfileDialogHelper {
                             break;
                         case 4:
                             net.kdt.pojavlaunch.zero.sync.ZeroSyncDialogHelper.showSyncHub(context);
-                            break;
-                        case 5:
-                            net.kdt.pojavlaunch.zero.diagnostics.ZeroDiagnosticsDialogHelper.showDiagnosticsHub(context);
-                            break;
-                        case 6:
-                            net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.showExtensionsHub(
-                                    context, transferHost::onRequestPickZexPackage);
                             break;
                     }
                 })

@@ -195,15 +195,6 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
                 }
             }
     );
-    private final ActivityResultLauncher<String[]> mPickZexLauncher = registerForActivityResult(
-            new ActivityResultContracts.OpenDocument(),
-            uri -> {
-                if (uri != null && getContext() != null) {
-                    net.kdt.pojavlaunch.zero.extensions.ZeroExtensionDialogHelper.handlePickedZexUri(
-                            requireContext(), uri);
-                }
-            }
-    );
 
     /** GIF-aware background picker: GIFs stay animated, everything else is cropped. */
     private final ActivityResultLauncher<String[]> mBackgroundImagePicker = registerForActivityResult(
@@ -713,11 +704,6 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
                             @Override
                             public void onRequestImportZProfile() {
                                 mImportZeroProfileLauncher.launch(new String[]{"*/*"});
-                            }
-
-                            @Override
-                            public void onRequestPickZexPackage() {
-                                mPickZexLauncher.launch(new String[]{"*/*"});
                             }
                         }
                 );
