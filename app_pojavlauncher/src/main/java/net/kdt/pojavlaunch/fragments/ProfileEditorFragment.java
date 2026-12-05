@@ -298,7 +298,14 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mSaveButton.setOnClickListener(v -> {
             if (mTempProfile == null) return;
             // 1) Read inputs on the main thread (touching UI state)
+            String previousRenderer = mTempProfile.pojavRendererName;
             readInputsFromUi();
+            // A deliberate renderer change clears the Safe Mode crash streak.
+            if (!java.util.Objects.equals(previousRenderer, mTempProfile.pojavRendererName)) {
+                net.kdt.pojavlaunch.utils.RendererSafety.resetAllForProfile(
+                        mProfileKey != null ? mProfileKey
+                                : net.kdt.pojavlaunch.utils.RendererSafety.currentProfileKey());
+            }
             // Apply pending background image from async encoding (race condition fix)
             String pendingBg = mEncodedBackgroundUri;
             if (pendingBg != null && mTempProfile != null) {

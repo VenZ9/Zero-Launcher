@@ -95,8 +95,8 @@ android {
         applicationId "com.zerolauncher.app"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 10010000
-        versionName getVersionName()
+        versionCode 10010001
+        versionName "1.0.0 BETA"
         setProperty("archivesBaseName", "ZeroLauncher-${versionName}")
         multiDexEnabled true //important
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'

@@ -258,6 +258,11 @@
     <string name="allocated_ram">Allocated RAM</string>
     <string name="pedit_java_runtime">Java Runtime</string>
     <string name="pedit_renderer">Renderer</string>
+    <string name="renderer_safe_mode_title">Switch to a safe renderer?</string>
+    <string name="renderer_safe_mode_message">Minecraft crashed twice with %1$s. Switch this profile to %2$s? Your profile will be updated.</string>
+    <string name="renderer_safe_mode_switch">Yes, switch</string>
+    <string name="renderer_safe_mode_keep">No, keep it</string>
+    <string name="renderer_native_fallback_message">The graphics renderer failed to start. Zero Launcher switched this profile to %1$s — reopen the game to try again.</string>
     <string name="arc_capes_title">Cosmetica Capes</string>
     <string name="arc_capes_desc">Enables capes from Cosmetica (previously Arc). For more information please visit https://cosmetica.cc. Requires OptiFine.</string>
     <string name="color_default_hex" translatable="false">FFFF0000</string>

@@ -554,6 +554,9 @@ public final class Tools {
         String args = LauncherPreferences.PREF_CUSTOM_JAVA_ARGS;
         if(Tools.isValidString(minecraftProfile.javaArgs)) args = minecraftProfile.javaArgs;
         FFmpegPlugin.discover(activity);
+        // Safe Mode bookkeeping: persist this attempt before the JVM starts so
+        // even a native-only crash is still counted on the next launch.
+        net.kdt.pojavlaunch.utils.RendererSafety.recordLaunchAttempt(Tools.LOCAL_RENDERER);
         try {
             JREUtils.launchJavaVM(activity, runtime, gamedir, javaArgList, args, minecraftAccount);
         } finally {

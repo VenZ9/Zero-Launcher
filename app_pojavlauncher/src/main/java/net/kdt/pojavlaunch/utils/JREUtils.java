@@ -656,7 +656,15 @@ public class JREUtils {
             }
             Logger.appendToLog("=== END JVM ARGS ===");
 
-            final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+            final int exitCode;
+            try {
+                exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+            } catch (Throwable nativeFailure) {
+                // JNI/native GL bootstrap failed before the JVM could run:
+                // record it and let the Safe Mode fallback update the profile.
+                RendererSafety.handleNativeFailure(activity, nativeFailure);
+                return;
+            }
             Logger.appendToLog("Java Exit code: " + exitCode);
             if (exitCode != 0) {
                 net.kdt.pojavlaunch.Tools.captureCrashLog();
@@ -665,6 +673,8 @@ public class JREUtils {
                 // enough time to display the dedicated crash-analysis activity.
                 return;
             }
+            // Clean exit: the renderer worked, so clear its crash streak.
+            RendererSafety.resetCrashCount(Tools.LOCAL_RENDERER);
         } finally {
             if (shouldStopLocalSkinServerAfterLaunch && net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.getPort() > 0) {
                 net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.stop();

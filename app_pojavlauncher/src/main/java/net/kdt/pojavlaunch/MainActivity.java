@@ -995,6 +995,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.releaseRenderersCache();
         }
 
+        // Safe Mode: two consecutive crashes with the same renderer trigger a
+        // one-tap switch before the JVM is allowed to start again.
+        Tools.LOCAL_RENDERER = net.kdt.pojavlaunch.utils.RendererSafety
+                .maybeSwitchRenderer(this, minecraftProfile, Tools.LOCAL_RENDERER);
+
         // MCL-3732 Mitigation
         // I don't trust the bug tracker. 'server-resource-pack" was removed in 1.20.3-pre3
         // so we use 12 to detect that. We still generate till 1.20.5 else we don't cover

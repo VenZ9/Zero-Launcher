@@ -43,6 +43,7 @@ import net.kdt.pojavlaunch.customcontrols.mouse.TouchEventProcessor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
+import net.kdt.pojavlaunch.utils.RendererSafety;
 import net.kdt.pojavlaunch.utils.TouchControllerUtils;
 
 import org.libsdl.app.SDL;
@@ -548,7 +549,17 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         MCOptionUtils.save();
         getMcScale();
 
-        JREUtils.setupBridgeWindow(surface);
+        try {
+            JREUtils.setupBridgeWindow(surface);
+        } catch (Throwable nativeFailure) {
+            // The surface/EGL bridge failed before the JVM started. Switch the
+            // profile to a safe renderer and stop here instead of hard-crashing.
+            Context context = getContext();
+            if (context instanceof Activity) {
+                RendererSafety.handleNativeFailure((Activity) context, nativeFailure);
+            }
+            return;
+        }
 
         new Thread(() -> {
             try {
