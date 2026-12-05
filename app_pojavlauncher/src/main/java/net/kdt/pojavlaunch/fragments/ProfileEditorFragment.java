@@ -34,6 +34,7 @@ import android.widget.ImageButton;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -89,6 +90,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     // Phase 9: visible picker fields (the Spinners above stay as invisible state holders)
     private View mRuntimeField, mRendererField;
     private TextView mRuntimeGlyph, mRuntimeTitle, mRuntimeMeta, mRendererGlyph, mRendererTitle, mRendererMeta;
+    private SwitchCompat mE4mcSwitch;
     private List<Runtime> mRuntimeList;
     private List<String> mRendererLabels;
     private EditText mDefaultName, mDefaultJvmArgument;
@@ -520,6 +522,8 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
                 .trim();
         mTempProfile.gameDir = mDefaultPath.getText().toString();
 
+        if (mE4mcSwitch != null) mTempProfile.enableE4mc = mE4mcSwitch.isChecked();
+
         if(mTempProfile.controlFile != null && mTempProfile.controlFile.isEmpty()) mTempProfile.controlFile = null;
         if(mTempProfile.javaArgs != null && mTempProfile.javaArgs.isEmpty()) mTempProfile.javaArgs = null;
         if(mTempProfile.gameDir != null && mTempProfile.gameDir.isEmpty()) mTempProfile.gameDir = null;
@@ -935,6 +939,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mDefaultName.setText(mTempProfile.name);
         mDefaultPath.setText(mTempProfile.gameDir == null ? "" : mTempProfile.gameDir);
         mDefaultControl.setText(mTempProfile.controlFile == null ? "" : mTempProfile.controlFile);
+        if (mE4mcSwitch != null) mE4mcSwitch.setChecked(mTempProfile.enableE4mc);
 
         // Per-profile background banner preview. Remote/default GIF URLs are
         // valid backgrounds too; the old data:-only gate left the hero black.
@@ -1067,6 +1072,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mRendererGlyph = view.findViewById(R.id.vprof_renderer_glyph);
         mRendererTitle = view.findViewById(R.id.vprof_renderer_title);
         mRendererMeta = view.findViewById(R.id.vprof_renderer_meta);
+        mE4mcSwitch = view.findViewById(R.id.vprof_editor_e4mc_switch);
         if (mRuntimeField != null) {
             net.kdt.pojavlaunch.UiMotion.pressFeedback(mRuntimeField);
             mRuntimeField.setOnClickListener(v -> openRuntimePicker());

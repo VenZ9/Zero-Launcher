@@ -1265,4 +1265,8 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="hub_save">Save</string>
     <string name="hub_cancel">Cancel</string>
     <string name="cs_section_servers">Servers</string>
+
+    <!-- e4mc LAN hosting -->
+    <string name="e4mc_enable">Enable e4mc LAN Hosting</string>
+    <string name="e4mc_enable_desc">Share your singleplayer world over the internet</string>
 </resources>

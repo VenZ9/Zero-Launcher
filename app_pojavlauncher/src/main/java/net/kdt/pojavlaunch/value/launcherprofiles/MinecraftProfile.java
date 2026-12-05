@@ -41,6 +41,9 @@ public class MinecraftProfile {
     public long favoriteOrder = Long.MAX_VALUE;
     public long normalOrder = Long.MAX_VALUE;
 
+    /** Opt-in e4mc LAN hosting: injects the bundled e4mc agent on launch. */
+    public boolean enableE4mc = false;
+
 
 	public static MinecraftProfile createTemplate(){
 		MinecraftProfile TEMPLATE = new MinecraftProfile();
@@ -81,6 +84,7 @@ public class MinecraftProfile {
         favorite = profile.favorite;
         favoriteOrder = profile.favoriteOrder;
         normalOrder = profile.normalOrder;
+        enableE4mc = profile.enableE4mc;
 	}
 
 	/**

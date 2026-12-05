@@ -574,6 +574,28 @@ public class JREUtils {
         // Adds/changes methods for compatibility
         userArgs.add("-javaagent:"+new File(Tools.DIR_DATA,"methods_injector_agent/methods_injector_agent.jar").getAbsolutePath());
 
+        // e4mc LAN hosting: opt-in per-profile agent injection. Any failure is
+        // non-fatal — the game must still launch without LAN hosting.
+        try {
+            MinecraftProfile activeProfile = LauncherProfiles.getCurrentProfile();
+            if (activeProfile != null && activeProfile.enableE4mc) {
+                File e4mcJar = new File(Tools.DIR_DATA, "e4mc-agent.jar");
+                if (!e4mcJar.exists()) {
+                    Tools.copyAssetFile(activity, "components/e4mc-agent/MasterixE4mcAgent.jar",
+                            Tools.DIR_DATA, "e4mc-agent.jar", true);
+                }
+                if (e4mcJar.exists()) {
+                    userArgs.add("-javaagent:" + e4mcJar.getAbsolutePath());
+                    Logger.appendToLog("e4mc: Agent enabled");
+                } else {
+                    Logger.appendToLog("e4mc: Failed to load agent");
+                }
+            }
+        } catch (Throwable t) {
+            Logger.appendToLog("e4mc: Failed to load agent");
+            Log.w("JREUtils", "e4mc agent injection failed", t);
+        }
+
         // === STEP 4: Add authlib-injector BEFORE JVMArgs (which contains main class + game args) ===
         File authlibFile = new File(Tools.DIR_DATA, "authlib-injector/authlib-injector.jar");
         if (!authlibFile.exists()) {
