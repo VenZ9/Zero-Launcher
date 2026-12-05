@@ -13,6 +13,7 @@ import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_ZINK_PREFER_SYS
 
 import android.app.*;
 import android.content.*;
+import android.opengl.GLES20;
 import android.os.Build;
 import android.system.*;
 import android.util.*;
@@ -26,6 +27,8 @@ import java.io.*;
 import java.util.*;
 import net.kdt.pojavlaunch.*;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.lifecycle.LifecycleAwareAlertDialog;
@@ -467,13 +470,20 @@ public class JREUtils {
         // Resolve/fallback the renderer before exporting renderer-specific
         // environment variables. Previously a failed Zink/Gallium dlopen left
         // its Mesa variables active even after falling back to Krypton.
+        // GPU-aware default: Adreno -> Zink, Mali -> GL4ES/ANGLE, unless the
+        // user explicitly chose a global or per-profile renderer.
+        applySmartRendererDefault(activity);
         final String graphicsLib = loadGraphicsLibrary();
         setJavaEnvironment(activity, runtimeHome);
         List<String> userArgs = getJavaArgs(activity, runtimeHome, userArgsString);
 
+        // A -Xmx supplied by the profile/user is authoritative. Detect it before the
+        // purge below so the smart hardware heap never overwrites an explicit choice.
+        boolean hasCustomXmx = hasArgPrefix(userArgs, "-Xmx");
+
         //Remove arguments that can interfere with the good working of the launcher
         purgeArg(userArgs,"-Xms");
-        purgeArg(userArgs,"-Xmx");
+        if (!hasCustomXmx) purgeArg(userArgs,"-Xmx");
         purgeArg(userArgs,"-d32");
         purgeArg(userArgs,"-d64");
         purgeArg(userArgs, "-Xint");
@@ -487,35 +497,35 @@ public class JREUtils {
         purgeArg(userArgs, "-XX:ActiveProcessorCount");
 
         //Add automatically generated args
-        // Per-profile RAM was removed (Phase 5) — the global launcher setting rules.
         net.kdt.pojavlaunch.performance.PerformancePolicy perfPolicy =
                 net.kdt.pojavlaunch.performance.PerformancePolicy.current();
-        int effectiveRam = LauncherPreferences.PREF_RAM_ALLOCATION;
-        if (effectiveRam < 256) {
-            throw new IllegalArgumentException("Selected Minecraft RAM is invalid: " + effectiveRam + " MB");
+
+        // Smart hardware defaults are only a fallback: a profile/user -Xmx always wins.
+        List<String> smartJvmArgs = getSmartJvmArgs(activity);
+        int smartHeapMb = parseXmxMb(smartJvmArgs, 1024);
+        String smartGc = firstGcFlag(smartJvmArgs);
+
+        int heapForInitialRam;
+        if (hasCustomXmx) {
+            heapForInitialRam = parseXmxMb(userArgs, 1024);
+            Log.i("ProfileLaunch", "Custom -Xmx found; preserving it and skipping smart JVM heap/GC");
+        } else {
+            heapForInitialRam = smartHeapMb;
+            Log.i("ProfileLaunch", "Smart JVM heap: -Xmx" + smartHeapMb
+                    + "M from device total memory");
         }
-        // Exact user selection: warnings happen before launch, never by silently
-        // clamping the final JVM heap behind the user's back.
         // Do not commit the whole Xmx heap at startup. On Android, Xms=Xmx plus
         // AlwaysPreTouch competes with the GPU/OS and can trigger LMK or long
         // first-frame stalls. Grow from a modest, aligned initial heap instead.
-        if (perfPolicy != null && perfPolicy.heapBiasPercent > 0) {
-            // A performance profile may only ever hand out MORE heap than the user asked for, and
-            // only up to the launcher's own safety ceiling. It never takes heap away.
-            int ceiling = Tools.getMaximumRamAllocation(activity);
-            int biased = Math.min(perfPolicy.maxHeapMb, ceiling);
-            if (biased > effectiveRam) {
-                Log.i("ProfileLaunch", "Performance policy " + perfPolicy.mode.key
-                        + " raised the heap to " + biased + " MB (user asked for " + effectiveRam + ")");
-                effectiveRam = biased;
-            }
-        }
-        int initialRam = Math.max(256, Math.min(1024, effectiveRam / 2));
+        int initialRam = Math.max(256, Math.min(1024, heapForInitialRam / 2));
         initialRam = Math.max(256, (initialRam / 128) * 128);
         userArgs.add("-Xms" + initialRam + "M");
-        userArgs.add("-Xmx" + effectiveRam + "M");
+        if (!hasCustomXmx) {
+            userArgs.add("-Xmx" + smartHeapMb + "M");
+        }
         Log.i("ProfileLaunch", "Effective JVM RAM: -Xms" + initialRam
-                + "M -Xmx" + effectiveRam + "M (mobile adaptive heap)");
+                + "M -Xmx" + (hasCustomXmx ? "custom (" + heapForInitialRam + "M)" : smartHeapMb + "M")
+                + " (smart hardware heap)");
 
         // ── CS PERFORMANCE ENGINE ──
         // Every argument comes from the one resolved policy, and the purge of the managed prefixes
@@ -524,7 +534,13 @@ public class JREUtils {
         // documented escape hatch — it means "let the JVM decide" and is now actually honoured.
         String gcVariant = LauncherPreferences.DEFAULT_PREF.getString("developer_gc_variant", "current_cs");
         for (String prefix : MANAGED_JVM_PREFIXES) purgeArg(userArgs, prefix);
-        if (perfPolicy == null) {
+        if (!hasCustomXmx) {
+            // Hardware-smart GC: G1 on Android 10+ (API 29), SerialGC on older devices.
+            // Added after the purge so the smart choice wins over any stale user flag.
+            userArgs.add(smartGc);
+            userArgs.add("-XX:+PerfDisableSharedMem");
+            Log.i("ProfileLaunch", "Smart JVM GC: " + smartGc + " (API " + Build.VERSION.SDK_INT + ")");
+        } else if (perfPolicy == null) {
             userArgs.add("-XX:+UseG1GC");
             userArgs.add("-XX:MaxGCPauseMillis=100");
             userArgs.add("-XX:+PerfDisableSharedMem");
@@ -754,6 +770,117 @@ public class JREUtils {
             }
         }
         return parsedArguments;
+    }
+
+    /**
+     * Smart JVM defaults for devices that did not provide a custom -Xmx.
+     * Heap comes from ActivityManager.MemoryInfo.totalMem; GC comes from the API level.
+     */
+    public static List<String> getSmartJvmArgs(Context context) {
+        return net.kdt.pojavlaunch.performance.JvmPolicy.smartFlags(context);
+    }
+
+    /** Raw GL_RENDERER string, or null when no GL context is available yet. */
+    public static String getGpuRendererString() {
+        try {
+            String renderer = GLES20.glGetString(GLES20.GL_RENDERER);
+            if (renderer != null) return renderer;
+        } catch (Throwable ignored) {}
+        // No current context: GLInfoUtils creates a short-lived EGL context.
+        try {
+            GLInfoUtils.GLInfo info = GLInfoUtils.getGlInfo();
+            return info != null ? info.renderer : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Hardware-aware renderer default: Adreno -> Zink, Mali -> GL4ES/Krypton or
+     * MobileGlues (ANGLE). Returns null for unknown GPUs or when nothing is compatible.
+     */
+    public static String getSmartRendererForGpu(Context context) {
+        String gpu = getGpuRendererString();
+        if (gpu == null) return null;
+        String lower = gpu.toLowerCase(Locale.ROOT);
+        if (lower.contains("adreno")) {
+            return firstCompatibleRenderer(context,
+                    "opengles3_desktopgl_zink_kopper", "opengles3_KW", "opengles_mobileglues");
+        }
+        if (lower.contains("mali")) {
+            return firstCompatibleRenderer(context,
+                    "opengles3_KW", "opengles_mobileglues", "opengles2");
+        }
+        return null;
+    }
+
+    private static String firstCompatibleRenderer(Context context, String... candidates) {
+        if (context == null) return null;
+        for (String candidate : candidates) {
+            if (Tools.checkRendererCompatible(context, candidate)) return candidate;
+        }
+        return null;
+    }
+
+    /**
+     * Only overrides the renderer when the user left it on "auto" and the current
+     * profile does not carry an explicit renderer choice.
+     */
+    private static void applySmartRendererDefault(Context context) {
+        if (context == null) return;
+        if (!"auto".equals(LauncherPreferences.PREF_DEFAULT_RENDERER)) return;
+        try {
+            MinecraftProfile profile = LauncherProfiles.getCurrentProfile();
+            if (profile != null && Tools.isValidString(profile.pojavRendererName)) return;
+        } catch (Throwable ignored) {}
+        String smart = getSmartRendererForGpu(context);
+        if (smart != null) {
+            LOCAL_RENDERER = smart;
+            Log.i("RENDER_LIBRARY", "GPU-aware renderer default: " + smart
+                    + " (" + getGpuRendererString() + ")");
+        }
+    }
+
+    private static boolean hasArgPrefix(List<String> argList, String argStart) {
+        for (String arg : argList) {
+            if (arg.startsWith(argStart)) return true;
+        }
+        return false;
+    }
+
+    private static int parseXmxMb(List<String> args, int fallback) {
+        for (String arg : args) {
+            if (arg.startsWith("-Xmx")) return parseXmxMb(arg, fallback);
+        }
+        return fallback;
+    }
+
+    private static int parseXmxMb(String arg, int fallback) {
+        if (arg == null || !arg.startsWith("-Xmx")) return fallback;
+        String value = arg.substring(4).trim();
+        if (value.isEmpty()) return fallback;
+        char suffix = value.charAt(value.length() - 1);
+        try {
+            if (suffix == 'G' || suffix == 'g') {
+                return (int) (Long.parseLong(value.substring(0, value.length() - 1)) * 1024L);
+            }
+            if (suffix == 'M' || suffix == 'm') {
+                return Integer.parseInt(value.substring(0, value.length() - 1));
+            }
+            if (suffix == 'K' || suffix == 'k') {
+                return Math.max(1, Integer.parseInt(value.substring(0, value.length() - 1)) / 1024);
+            }
+            return Math.max(1, (int) (Long.parseLong(value) / (1024L * 1024L)));
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    private static String firstGcFlag(List<String> args) {
+        for (String arg : args) {
+            if (arg.startsWith("-XX:+Use") && arg.endsWith("GC")) return arg;
+        }
+        return "-XX:+UseG1GC";
     }
 
     /**

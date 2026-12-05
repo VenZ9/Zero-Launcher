@@ -1,5 +1,9 @@
 package net.kdt.pojavlaunch.performance;
 
+import android.app.ActivityManager;
+import android.content.Context;
+import android.os.Build;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -9,7 +13,58 @@ import java.util.List;
  */
 public final class JvmPolicy {
 
+    private static final long GB = 1024L * 1024L * 1024L;
+
     private JvmPolicy() {}
+
+    /**
+     * Hardware-derived heap ceiling used only when the profile did not provide its own -Xmx.
+     * <pre>
+     *   &lt; 4 GB  -&gt; 1024 MB
+     *   4-6 GB   -&gt; 2048 MB
+     *   6-8 GB   -&gt; 3072 MB
+     *   &gt;= 8 GB -&gt; 4096 MB
+     * </pre>
+     */
+    public static int smartHeapMb(long totalMemBytes) {
+        if (totalMemBytes < 4L * GB) return 1024;
+        if (totalMemBytes < 6L * GB) return 2048;
+        if (totalMemBytes < 8L * GB) return 3072;
+        return 4096;
+    }
+
+    public static int smartHeapMb(Context context) {
+        return smartHeapMb(totalMemoryBytes(context));
+    }
+
+    /** G1 on Android 10+ (API 29); SerialGC on older devices. */
+    public static String smartGcFlag(int sdkInt) {
+        return sdkInt >= 29 ? "-XX:+UseG1GC" : "-XX:+UseSerialGC";
+    }
+
+    /**
+     * Smart heap + GC defaults for devices that did not provide a custom -Xmx.
+     * Returned as a list so the launch path can append it exactly like user args.
+     */
+    public static List<String> smartFlags(Context context) {
+        List<String> out = new ArrayList<>(2);
+        out.add("-Xmx" + smartHeapMb(context) + "M");
+        out.add(smartGcFlag(Build.VERSION.SDK_INT));
+        return Collections.unmodifiableList(out);
+    }
+
+    private static long totalMemoryBytes(Context context) {
+        if (context == null) return 0L;
+        try {
+            ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null) return 0L;
+            ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(info);
+            return info.totalMem;
+        } catch (Throwable ignored) {
+            return 0L;
+        }
+    }
 
     public static List<String> flagsFor(PerformancePolicy policy) {
         if (policy == null) return Collections.emptyList();
