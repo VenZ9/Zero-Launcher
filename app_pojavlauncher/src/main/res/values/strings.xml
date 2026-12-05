@@ -340,6 +340,8 @@
     <string name="cs_about_links_heading">Channels</string>
     <string name="cs_about_discord_title">Discord Community</string>
     <string name="cs_about_discord_sub">Join the server — support, builds &amp; community</string>
+    <string name="cs_about_support_title">Email Support</string>
+    <string name="cs_about_support_sub">zerolauncher.zero@gmail.com</string>
     <string name="cs_about_website_title">Official Website</string>
     <string name="cs_about_website_sub">News, guides &amp; launcher downloads</string>
     <string name="cs_about_github_title">GitHub</string>

@@ -5,8 +5,8 @@ plugins {
 static def getDate() { return new Date().format('yyyyMMdd') }
 
 def getVersionName = {
-    // Show clean "Zero Launcher v3.1" style version names.
-    String semVer = "3.1.0"
+    // Show clean "Zero Launcher v1.0" style version names.
+    String semVer = "1.0.0"
     
     // Try to get a git tag for the full version
     ByteArrayOutputStream TAG = new ByteArrayOutputStream()

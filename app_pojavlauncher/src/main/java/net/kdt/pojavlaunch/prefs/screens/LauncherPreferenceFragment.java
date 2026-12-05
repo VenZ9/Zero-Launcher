@@ -95,7 +95,7 @@ public class LauncherPreferenceFragment extends Fragment
     private static final String[] ALL_CATEGORIES = {
             "General", "Appearance", "Performance", "Java Runtime", "Video & Graphics",
             "Controls", "Audio", "Account", "Zero Sync",
-            "Maintenance", "Miscellaneous", "Sponsors"};
+            "Maintenance", "Miscellaneous"};
 
     // ── Settings v6 · PLAIN SETTINGS ──────────────────────────────────────
     // Four short pages (General / Game / Display / Controls) hold ONLY the
@@ -419,7 +419,6 @@ public class LauncherPreferenceFragment extends Fragment
             case "About": return R.drawable.ic_zero_nav_about;
             case "Experimental": return R.drawable.ic_settings_experimental;
             case "Miscellaneous": return R.drawable.ic_settings_misc;
-            case "Sponsors": return R.drawable.ic_infrawire_mark_white;
             case "Performance": return R.drawable.ic_settings_performance;
             default: return R.drawable.ic_menu_settings;
         }
@@ -630,8 +629,6 @@ public class LauncherPreferenceFragment extends Fragment
                 return "Cache management, reset tools, and maintenance actions for the launcher.";
             case "Miscellaneous":
                 return "Verification, capes, and extra compatibility switches that support special cases.";
-            case "Sponsors":
-                return "Official partners who keep Zero Launcher fast, free, and professionally backed.";
             case "Performance":
                 return "Live FPS, memory telemetry and low-pause runtime tuning for steadier gameplay.";
             default:
@@ -656,7 +653,6 @@ public class LauncherPreferenceFragment extends Fragment
             case "Experimental": return "LAB";
             case "Maintenance": return "TOOLS";
             case "Miscellaneous": return "EXTRA";
-            case "Sponsors": return "PARTNER";
             case "Performance": return "LIVE";
             default: return "PAGE";
         }
@@ -1228,9 +1224,6 @@ public class LauncherPreferenceFragment extends Fragment
                     categories.add(new SettingCategory("Storage & Tools", advItems));
                     addCategoryPageTo(categories, "Experimental");
                     addCategoryPageTo(categories, "Miscellaneous");
-                    if (net.kdt.pojavlaunch.remote.FirebaseSyncManager.isSponsorshipEnabled()) {
-                        addCategoryPageTo(categories, "Sponsors");
-                    }
                     break;
 
                 case "Miscellaneous":
@@ -1277,52 +1270,6 @@ public class LauncherPreferenceFragment extends Fragment
                             "Calibrates RAM allocation, mode, and scaling cleanly for your RAM tier.",
                             null));
                     categories.add(new SettingCategory("Performance", perfItems));
-                    break;
-
-                case "Sponsors":
-                    List<SettingItem> sponsorItems = new ArrayList<>();
-                    // Global sponsorship gate (Firebase admin panel): when the
-                    // admin disables sponsorship, this page shows a notice instead.
-                    if (!net.kdt.pojavlaunch.remote.FirebaseSyncManager.isSponsorshipEnabled()) {
-                        sponsorItems.add(new SettingItem("sponsors_disabled", SettingItem.TYPE_INFO,
-                                "Sponsorship Disabled",
-                                "The admin has turned sponsorship off — sponsor content is hidden across the launcher.",
-                                null));
-                        categories.add(new SettingCategory("Sponsors", sponsorItems));
-                        break;
-                    }
-                    sponsorItems.add(new SettingItem("infrawire_partner_info", SettingItem.TYPE_INFO,
-                            "Infrawire — Official Hosting Partner",
-                            "High-Performance VPS & Cloud Hosting • Official Cloud Hosting Partner of Zero Launcher", null));
-                    sponsorItems.add(new SettingItem("infrawire_about_info", SettingItem.TYPE_INFO,
-                            "Official Sponsor",
-                            "Infrawire powers Zero Launcher with latest-generation VPS & cloud infrastructure — NVMe SSD storage, DDR4 memory, a 10 Gbps independent global network, multi-layer Anti-DDoS protection, hourly billing from €0.007/hour and 24/7 expert support.", null));
-                    sponsorItems.add(new SettingItem("infrawire_view_partner_page", SettingItem.TYPE_ACTION,
-                            "View Partner Page", "Plans, benefits, and promotions — inside the launcher", null)
-                            .setAction(() -> Tools.swapFragment(requireActivity(),
-                                    net.kdt.pojavlaunch.sponsor.InfrawirePartnerFragment.class,
-                                    net.kdt.pojavlaunch.sponsor.InfrawirePartnerFragment.TAG, null)));
-                    sponsorItems.add(new SettingItem("infrawire_visit_website", SettingItem.TYPE_ACTION,
-                            "Visit Website", "infrawire.net — VPS, cloud and dedicated infrastructure", null)
-                            .setAction(() -> net.kdt.pojavlaunch.sponsor.InfrawirePartner.openLink(requireContext(),
-                                    net.kdt.pojavlaunch.sponsor.InfrawirePartner.URL_WEBSITE)));
-                    sponsorItems.add(new SettingItem("infrawire_deploy_vps", SettingItem.TYPE_ACTION,
-                            "Deploy VPS", "High-performance VPS from €0.007/hour — deploy in ~55 seconds", null)
-                            .setAction(() -> net.kdt.pojavlaunch.sponsor.InfrawirePartner.openLink(requireContext(),
-                                    net.kdt.pojavlaunch.sponsor.InfrawirePartner.URL_VPS)));
-                    sponsorItems.add(new SettingItem("infrawire_promotions", SettingItem.TYPE_ACTION,
-                            "Latest Promotions", "Current offers and seasonal deals from Infrawire", null)
-                            .setAction(() -> net.kdt.pojavlaunch.sponsor.InfrawirePartner.openLink(requireContext(),
-                                    net.kdt.pojavlaunch.sponsor.InfrawirePartner.URL_PROMOTIONS)));
-                    sponsorItems.add(new SettingItem("infrawire_documentation", SettingItem.TYPE_ACTION,
-                            "Documentation", "Guides and the Infrawire knowledge base", null)
-                            .setAction(() -> net.kdt.pojavlaunch.sponsor.InfrawirePartner.openLink(requireContext(),
-                                    net.kdt.pojavlaunch.sponsor.InfrawirePartner.URL_DOCS)));
-                    sponsorItems.add(new SettingItem("infrawire_support", SettingItem.TYPE_ACTION,
-                            "Support — 24/7", "Get help from Infrawire's expert technical team", null)
-                            .setAction(() -> net.kdt.pojavlaunch.sponsor.InfrawirePartner.openLink(requireContext(),
-                                    net.kdt.pojavlaunch.sponsor.InfrawirePartner.URL_SUPPORT)));
-                    categories.add(new SettingCategory("Official Sponsors", sponsorItems));
                     break;
             }
     }
