@@ -96,7 +96,7 @@ android {
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 10010001
-        versionName "1.0.0 BETA"
+        versionName "1.0.0"
         setProperty("archivesBaseName", "ZeroLauncher-${versionName}")
         multiDexEnabled true //important
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
@@ -143,8 +143,9 @@ android {
         }
 
         release {
-            // Do not enable minification — it obfuscates java.awt classes.
-            minifyEnabled false
+            // Release builds are minified; proguard-rules.pro keeps the
+            // JNI and java.awt entry points intact.
+            minifyEnabled true
             debuggable false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             // defaultConfig already set

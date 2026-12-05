@@ -473,7 +473,12 @@ public class JREUtils {
         // GPU-aware default: Adreno -> Zink, Mali -> GL4ES/ANGLE, unless the
         // user explicitly chose a global or per-profile renderer.
         applySmartRendererDefault(activity);
-        final String graphicsLib = loadGraphicsLibrary();
+        final String graphicsLib = loadGraphicsLibrary(activity);
+        if (graphicsLib == null) {
+            // loadGraphicsLibrary already routed an unrecoverable renderer
+            // failure through RendererSafety.
+            return;
+        }
         setJavaEnvironment(activity, runtimeHome);
         List<String> userArgs = getJavaArgs(activity, runtimeHome, userArgsString);
 
@@ -920,7 +925,7 @@ public class JREUtils {
      * It will fallback if it fails to load the library.
      * @return The name of the loaded library
      */
-    public static String loadGraphicsLibrary(){
+    public static String loadGraphicsLibrary(AppCompatActivity activity){
         if(LOCAL_RENDERER == null) return null;
         String renderLibrary;
         switch (LOCAL_RENDERER){
@@ -953,7 +958,15 @@ public class JREUtils {
             Log.e("RENDER_LIBRARY","Failed to load renderer " + renderLibrary + ". Falling back to Krypton Wrapper");
             LOCAL_RENDERER = "opengles3_KW";
             renderLibrary = "libng_gl4es.so";
-            dlopen(NATIVE_LIB_DIR + "/libng_gl4es.so");
+            boolean fallbackLoaded = dlopen(renderLibrary)
+                    || dlopen(findInLdLibPath(renderLibrary))
+                    || dlopen(NATIVE_LIB_DIR + "/libng_gl4es.so");
+            if (!fallbackLoaded) {
+                Log.e("RENDER_LIBRARY", "Krypton Wrapper fallback also failed to load");
+                RendererSafety.handleNativeFailure(activity,
+                        new UnsatisfiedLinkError("Failed to load " + renderLibrary));
+                return null;
+            }
         }
         return renderLibrary;
     }

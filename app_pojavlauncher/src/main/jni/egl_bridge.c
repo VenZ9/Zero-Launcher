@@ -104,6 +104,7 @@ void* load_turnip_vulkan() {
     if(getenv("POJAV_LOAD_TURNIP") == NULL) return NULL;
     const char* native_dir = getenv("POJAV_NATIVEDIR");
     const char* cache_dir = getenv("TMPDIR");
+    if(native_dir == NULL || cache_dir == NULL) return NULL;
     if(!linker_ns_load(native_dir)) return NULL;
     void* linkerhook = linker_ns_dlopen("liblinkerhook.so", RTLD_LOCAL | RTLD_NOW);
     if(linkerhook == NULL) return NULL;
@@ -159,11 +160,12 @@ void load_vulkan() {
 int pojavInitOpenGL() {
     // Only affects GL4ES as of now
     const char *forceVsync = getenv("FORCE_VSYNC");
-    if (strcmp(forceVsync, "true") == 0)
+    if (forceVsync != NULL && strcmp(forceVsync, "true") == 0)
         pojav_environ->force_vsync = true;
 
     // NOTE: Override for now.
     const char *renderer = getenv("AMETHYST_RENDERER");
+    if (renderer == NULL) renderer = "opengles2";
     if (strncmp("opengles", renderer, 8) == 0) {
         pojav_environ->config_renderer = RENDERER_GL4ES;
         if (!strcmp(renderer, "opengles3_desktopgl_zink_kopper")) {
@@ -211,6 +213,7 @@ EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
             break;
         case GLFW_OPENGL_API:
             const char *renderer = getenv("AMETHYST_RENDERER");
+            if (renderer == NULL) renderer = "opengles2";
             if (strncmp("opengles", renderer, 8) == 0) {
                 pojav_environ->config_renderer = RENDERER_GL4ES;
             } else if (strcmp(renderer, "vulkan_zink") == 0) {
@@ -285,8 +288,13 @@ void* maybe_load_vulkan() {
     // We use the env var because
     // 1. it's easier to do that
     // 2. it won't break if something will try to load vulkan and osmesa simultaneously
-    if(getenv("VULKAN_PTR") == NULL) load_vulkan();
-    return (void*) strtoul(getenv("VULKAN_PTR"), NULL, 0x10);
+    const char *vulkan_ptr = getenv("VULKAN_PTR");
+    if(vulkan_ptr == NULL) {
+        load_vulkan();
+        vulkan_ptr = getenv("VULKAN_PTR");
+    }
+    if(vulkan_ptr == NULL) return NULL;
+    return (void*) strtoul(vulkan_ptr, NULL, 0x10);
 }
 
 EXTERNAL_API JNIEXPORT jlong JNICALL

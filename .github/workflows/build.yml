@@ -36,9 +36,16 @@ jobs:
     - name: Build Zero Launcher APK
       run: ./gradlew :app_pojavlauncher:assembleDebug -PkeepX86=true --no-daemon --stacktrace --max-workers=2
 
+    - name: Build Release APK
+      if: always()
+      run: ./gradlew assembleRelease -PkeepX86=true --no-daemon --stacktrace
+
     - name: Upload APK
+      if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: ZeroLauncher-Debug
-        path: app_pojavlauncher/build/outputs/apk/debug/*.apk
+        name: ZeroLauncher-APKs
+        path: |
+          app_pojavlauncher/build/outputs/apk/debug/*.apk
+          app_pojavlauncher/build/outputs/apk/release/*.apk
         if-no-files-found: error

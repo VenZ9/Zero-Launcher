@@ -24,4 +24,14 @@
 # Option screens
  -keep class net.kdt.pojavlaunch.prefs.screens** {*;}
 
+-keep class java.awt.** { *; }
+-keep class javax.swing.** { *; }
+-keep class com.github.caciocavallosilano.** { *; }
+-keep class net.java.openjdk.cacio.** { *; }
+-keep class org.lwjgl.** { *; }
+-keep class net.kdt.pojavlaunch.** { *; }
+-dontwarn java.awt.**
+-dontwarn javax.swing.**
+-dontwarn com.github.caciocavallosilano.**
+
 
