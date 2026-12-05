@@ -1265,4 +1265,7 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="hub_save">Save</string>
     <string name="hub_cancel">Cancel</string>
     <string name="cs_section_servers">Servers</string>
+
+    <!-- Discord Rich Presence -->
+    <string name="discord_client_id">1578668840529956935</string>
 </resources>
