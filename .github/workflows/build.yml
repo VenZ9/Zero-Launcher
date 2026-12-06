@@ -36,8 +36,17 @@ jobs:
     - name: Build Zero Launcher APK
       run: ./gradlew :app_pojavlauncher:assembleDebug -PkeepX86=true --no-daemon --stacktrace --max-workers=2
 
+    - name: Decode Keystore
+      run: |
+        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app_pojavlauncher/zero-release.keystore
+
     - name: Build Release APK
       if: always()
+      env:
+        KEYSTORE_PATH: zero-release.keystore
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       run: ./gradlew :app_pojavlauncher:assembleRelease -PkeepX86=true --no-daemon --stacktrace
 
     - name: Upload APK

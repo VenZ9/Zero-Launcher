@@ -28,3 +28,5 @@ fs-manager-udroid/
 # Agent local skills
 .agents/
 *.apk
+*.keystore
+*.base64

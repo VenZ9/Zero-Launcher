@@ -72,10 +72,10 @@ android {
         release {
             // Configure release signing from environment variables (or Gradle properties) when present;
             // leave unset for unsigned local/CI builds.
-            def ksPath = System.getenv("SIGNING_KEYSTORE") ?: project.findProperty("signingKeystore")?.toString()
-            def ksStorePass = System.getenv("SIGNING_STORE_PASSWORD") ?: project.findProperty("signingStorePassword")?.toString()
-            def ksAlias = System.getenv("SIGNING_KEY_ALIAS") ?: project.findProperty("signingKeyAlias")?.toString()
-            def ksKeyPass = System.getenv("SIGNING_KEY_PASSWORD") ?: project.findProperty("signingKeyPassword")?.toString()
+            def ksPath = System.getenv("KEYSTORE_PATH") ?: System.getenv("SIGNING_KEYSTORE") ?: project.findProperty("signingKeystore")?.toString()
+            def ksStorePass = System.getenv("KEYSTORE_PASSWORD") ?: System.getenv("SIGNING_STORE_PASSWORD") ?: project.findProperty("signingStorePassword")?.toString()
+            def ksAlias = System.getenv("KEY_ALIAS") ?: System.getenv("SIGNING_KEY_ALIAS") ?: project.findProperty("signingKeyAlias")?.toString()
+            def ksKeyPass = System.getenv("KEY_PASSWORD") ?: System.getenv("SIGNING_KEY_PASSWORD") ?: project.findProperty("signingKeyPassword")?.toString()
             if (ksPath != null && !ksPath.trim().isEmpty()) {
                 def ksFile = file(ksPath.trim())
                 if (ksFile.isFile()
