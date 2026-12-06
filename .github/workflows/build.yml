@@ -38,7 +38,8 @@ jobs:
 
     - name: Decode Keystore
       run: |
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app_pojavlauncher/zero-release.keystore
+        echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 --decode > app_pojavlauncher/zero-release.keystore
+        test -s app_pojavlauncher/zero-release.keystore || { echo "Keystore decode failed"; exit 1; }
 
     - name: Build Release APK
       if: always()
