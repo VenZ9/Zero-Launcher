@@ -380,16 +380,18 @@ public class LauncherActivity extends BaseActivity {
     private void bindDockNavigation() {
         View home = findViewById(R.id.lh_nav_home);
         View cursor = findViewById(R.id.lh_nav_cursor);
+        View skin = findViewById(R.id.lh_nav_skin);
         View controls = findViewById(R.id.lh_nav_controls);
         View about = findViewById(R.id.lh_nav_about);
         View profiles = findViewById(R.id.lh_nav_profiles);
         View settings = findViewById(R.id.lh_nav_settings);
         if (home == null) return;   // layout without the dock
 
-        UiMotion.pressFeedback(home, cursor, controls, about, profiles, settings);
+        UiMotion.pressFeedback(home, cursor, skin, controls, about, profiles, settings);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             home.setTooltipText("Home");
             cursor.setTooltipText("Cursor customization");
+            skin.setTooltipText("Skin Studio");
             controls.setTooltipText("Custom controls");
             about.setTooltipText("About");
             profiles.setTooltipText("Zero Profiles");
@@ -402,6 +404,9 @@ public class LauncherActivity extends BaseActivity {
         cursor.setOnClickListener(v ->
                 Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.class,
                         net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.TAG, null));
+        skin.setOnClickListener(v ->
+                Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.SkinLibraryOverviewFragment.class,
+                        net.kdt.pojavlaunch.fragments.SkinLibraryOverviewFragment.TAG, null));
         controls.setOnClickListener(v ->
                 startActivity(new Intent(this, CustomControlsActivity.class)));
         about.setOnClickListener(v -> Tools.swapFragment(this,
@@ -414,7 +419,7 @@ public class LauncherActivity extends BaseActivity {
                 net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
                 "SETTINGS_FRAGMENT", null));
 
-        animateDockEntrance(home, cursor, controls, about, profiles, settings);
+        animateDockEntrance(home, cursor, skin, controls, about, profiles, settings);
     }
 
     /** Staggered fade + slide-in-from-left so the dock feels alive on load. */
@@ -575,6 +580,7 @@ public class LauncherActivity extends BaseActivity {
         int[] ids = {
                 R.id.lh_nav_home,
                 R.id.lh_nav_cursor,
+                R.id.lh_nav_skin,
                 R.id.lh_nav_controls,
                 R.id.lh_nav_about,
                 R.id.lh_nav_profiles,
@@ -596,16 +602,18 @@ public class LauncherActivity extends BaseActivity {
     private void updateDockSelection(@NonNull Fragment fragment) {
         setDockSelected(fragment instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment,
                 fragment instanceof net.kdt.pojavlaunch.fragments.CursorCustomizationFragment,
+                fragment instanceof net.kdt.pojavlaunch.fragments.SkinLibraryOverviewFragment,
                 false,   // Control Customization is a separate full-screen activity
                 fragment instanceof net.kdt.pojavlaunch.fragments.AboutFragment,
                 fragment instanceof net.kdt.pojavlaunch.fragments.ZeroProfilesTabFragment,
                 fragment instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment);
     }
 
-    private void setDockSelected(boolean home, boolean cursor, boolean controls,
+    private void setDockSelected(boolean home, boolean cursor, boolean skin, boolean controls,
                                  boolean about, boolean profiles, boolean settings) {
         applyDockState(findViewById(R.id.lh_nav_home), home);
         applyDockState(findViewById(R.id.lh_nav_cursor), cursor);
+        applyDockState(findViewById(R.id.lh_nav_skin), skin);
         applyDockState(findViewById(R.id.lh_nav_controls), controls);
         applyDockState(findViewById(R.id.lh_nav_about), about);
         applyDockState(findViewById(R.id.lh_nav_profiles), profiles);

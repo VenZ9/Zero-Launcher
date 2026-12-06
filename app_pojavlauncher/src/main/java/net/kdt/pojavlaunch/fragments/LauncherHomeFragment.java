@@ -115,8 +115,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private View mActionBrowse;
     private View mActionManager;
     private View mBtnNotifications;
-    private View mBtnHelp;
-    private View mBtnAppGrid;
+    private View mBtnLogs;
     private View mPlayer;
     private SkinGLRenderer mRenderer;
     /** Delayed re-fetch budget when the character had to fall back to Steve. */
@@ -179,8 +178,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mActionBrowse = view.findViewById(R.id.lh_action_browse);
         mActionManager = view.findViewById(R.id.lh_action_manager);
         mBtnNotifications = view.findViewById(R.id.lh_btn_notifications);
-        mBtnHelp = view.findViewById(R.id.lh_btn_help);
-        mBtnAppGrid = view.findViewById(R.id.lh_btn_app_grid);
+        mBtnLogs = view.findViewById(R.id.lh_btn_logs);
         mHeroName = view.findViewById(R.id.lh_hero_name);
         mPlayer = view.findViewById(R.id.lh_player);
         setupPlayer();
@@ -209,7 +207,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                     });
         }
 
-        // Top-right utility buttons: Notifications, Help, Quick App Grid
+        // Top bar: Notifications (right) + Launch Logs (left, next to the account chip)
         if (mBtnNotifications != null) {
             UiMotion.pressFeedback(mBtnNotifications);
             mBtnNotifications.setOnClickListener(v -> {
@@ -217,18 +215,11 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 net.kdt.pojavlaunch.notifications.CsNotifier.openHistory(requireActivity());
             });
         }
-        if (mBtnHelp != null) {
-            UiMotion.pressFeedback(mBtnHelp);
-            mBtnHelp.setOnClickListener(v -> {
+        if (mBtnLogs != null) {
+            UiMotion.pressFeedback(mBtnLogs);
+            mBtnLogs.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                showHelpMenu(v);
-            });
-        }
-        if (mBtnAppGrid != null) {
-            UiMotion.pressFeedback(mBtnAppGrid);
-            mBtnAppGrid.setOnClickListener(v -> {
-                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                showAppGridMenu(v);
+                openProfileLogs();
             });
         }
 
@@ -1759,39 +1750,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         presentAnchoredPopup(anchor, panel, Math.round(288 * dp));
     }
 
-    private void showHelpMenu(@NonNull View anchor) {
-        Context ctx = getContext();
-        if (ctx == null) return;
-        float dp = getResources().getDisplayMetrics().density;
-
-        LinearLayout panel = createPopupPanel(ctx, dp);
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_nav_about, "About Zero Launcher",
-                () -> navigateTo(AboutFragment.class, AboutFragment.TAG, null)));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_profile_player, "Skin Studio",
-                () -> navigateTo(SkinLibraryOverviewFragment.class, SkinLibraryOverviewFragment.TAG, null)));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_logs, "View Launch Logs",
-                this::openProfileLogs));
-        presentAnchoredPopup(anchor, panel, Math.round(232 * dp));
-    }
-
-    private void showAppGridMenu(@NonNull View anchor) {
-        Context ctx = getContext();
-        if (ctx == null) return;
-        float dp = getResources().getDisplayMetrics().density;
-
-        LinearLayout panel = createPopupPanel(ctx, dp);
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_layers, "All Instances",
-                () -> navigateTo(InstancePickerFragment.class, InstancePickerFragment.TAG, null)));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_add, getString(R.string.zero_home_new_profile),
-                () -> CreationTypeDialog.show(this)));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_search,
-                "Browse Mods/Shaders/Packs and Worlds",
-                this::openBrowseMods));
-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_folder, "Open Game Folder",
-                this::openGameFolder));
-        presentAnchoredPopup(anchor, panel, Math.round(240 * dp));
-    }
-
     private void showBrowseResourcesMenu(@NonNull View anchor) {
         Context ctx = getContext();
         if (ctx == null) return;
@@ -1810,6 +1768,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         float dp = getResources().getDisplayMetrics().density;
 
         LinearLayout panel = createPopupPanel(ctx, dp);
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_add, getString(R.string.zero_home_new_profile),
+                () -> CreationTypeDialog.show(this)));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_action_mods, "Manage Mods",
                 this::openManageMods));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_layers, "Manage Instances",

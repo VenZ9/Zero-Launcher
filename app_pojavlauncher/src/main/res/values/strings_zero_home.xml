@@ -4,6 +4,7 @@
     <string name="zero_home_notifications_cd">Notifications</string>
     <string name="zero_home_help_cd">Help</string>
     <string name="zero_home_apps_cd">Quick apps and tools</string>
+    <string name="zero_home_logs_cd">Launch logs</string>
     <string name="zero_home_hero_title">ZERO</string>
     <string name="zero_home_hero_subtitle">PLAY WITHOUT LIMITS</string>
     <string name="zero_home_chip_fast">Fast</string>

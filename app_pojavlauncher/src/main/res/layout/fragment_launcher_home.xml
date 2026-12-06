@@ -44,7 +44,7 @@
                 android:paddingTop="14dp"
                 android:paddingBottom="16dp">
 
-                <!-- ═══ 1. TOP BAR: + Add account (Left) & 3 Utility Icon Buttons (Right) ═══ -->
+                <!-- ═══ 1. TOP BAR: Account + Launch Logs (Left) & Notifications (Right) ═══ -->
                 <LinearLayout
                     android:id="@+id/lh_account_chip"
                     android:layout_width="wrap_content"
@@ -99,6 +99,21 @@
                         tools:ignore="HardcodedText" />
                 </LinearLayout>
 
+                <ImageButton
+                    android:id="@+id/lh_btn_logs"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_zero_icon_circle"
+                    android:contentDescription="@string/zero_home_logs_cd"
+                    android:padding="9dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_zero_action_logs"
+                    app:layout_constraintBottom_toBottomOf="@id/lh_account_chip"
+                    app:layout_constraintStart_toEndOf="@id/lh_account_chip"
+                    app:layout_constraintTop_toTopOf="@id/lh_account_chip"
+                    app:tint="@color/zero_text_secondary" />
+
                 <LinearLayout
                     android:id="@+id/lh_top_actions"
                     android:layout_width="wrap_content"
@@ -119,29 +134,6 @@
                         android:src="@drawable/ic_zero_bell"
                         app:tint="@color/zero_text_secondary" />
 
-                    <ImageButton
-                        android:id="@+id/lh_btn_help"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_zero_icon_circle"
-                        android:contentDescription="@string/zero_home_help_cd"
-                        android:padding="9dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_zero_help"
-                        app:tint="@color/zero_text_secondary" />
-
-                    <ImageButton
-                        android:id="@+id/lh_btn_app_grid"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_zero_icon_circle"
-                        android:contentDescription="@string/zero_home_apps_cd"
-                        android:padding="9dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_zero_grid"
-                        app:tint="@color/zero_text_secondary" />
                 </LinearLayout>
 
                 <!-- ═══ 2. HERO SECTION (ZERO + Subtitle + Chips + 3D Purple Voxel Cubes) ═══ -->
