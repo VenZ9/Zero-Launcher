@@ -33,9 +33,6 @@ jobs:
     - name: Make gradlew executable
       run: chmod +x ./gradlew
 
-    - name: Build Zero Launcher APK
-      run: ./gradlew :app_pojavlauncher:assembleDebug -PkeepX86=true --no-daemon --stacktrace --max-workers=2
-
     - name: Decode Keystore
       run: |
         echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 --decode > app_pojavlauncher/zero-release.keystore
@@ -54,8 +51,6 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: ZeroLauncher-APKs
-        path: |
-          app_pojavlauncher/build/outputs/apk/debug/*.apk
-          app_pojavlauncher/build/outputs/apk/release/*.apk
+        name: ZeroLauncher-Release
+        path: app_pojavlauncher/build/outputs/apk/release/*.apk
         if-no-files-found: error
