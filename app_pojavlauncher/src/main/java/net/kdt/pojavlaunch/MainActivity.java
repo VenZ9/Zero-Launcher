@@ -64,6 +64,7 @@ import android.content.SharedPreferences;
 import android.widget.TextView;
 import net.kdt.pojavlaunch.prefs.QuickSettingSideDialog;
 import net.kdt.pojavlaunch.services.GameService;
+import net.kdt.pojavlaunch.utils.DiscordRPC;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
 import net.kdt.pojavlaunch.utils.TouchControllerUtils;
@@ -475,6 +476,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (minecraftGLView != null) minecraftGLView.releaseHostResources();
         CallbackBridge.removeGrabListener(touchpad);
         CallbackBridge.removeGrabListener(minecraftGLView);
+        try {
+            DiscordRPC.clear();
+        } catch (Throwable ignored) {}
         ContextExecutor.clearActivity();
     }
 
@@ -1035,6 +1039,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         LauncherProfiles.load();
         int requiredJavaVersion = 8;
         if(version.javaVersion != null) requiredJavaVersion = version.javaVersion.majorVersion;
+        // Discord Rich Presence: best effort, must never block or crash the launch.
+        try {
+            DiscordRPC.init(DiscordRPC.DEFAULT_APP_ID);
+            DiscordRPC.updatePresence("Playing Minecraft", "On Zero Launcher");
+        } catch (Throwable ignored) {}
         Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
         //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
         Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
