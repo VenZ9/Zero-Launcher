@@ -1045,7 +1045,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             String presenceVersion = DiscordRPC.versionLabel(
                     minecraftProfile != null ? minecraftProfile.lastVersionId : versionId);
             DiscordRPC.updatePresence("Playing Minecraft", "Version: " + presenceVersion,
-                    "zero_logo", "Zero Launcher");
+                    null, "Zero Launcher");
         } catch (Throwable ignored) {}
         Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
         //Note that we actually stall in the above function, even if the game crashes. But let's be safe.

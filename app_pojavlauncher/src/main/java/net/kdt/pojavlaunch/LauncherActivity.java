@@ -1009,7 +1009,7 @@ public class LauncherActivity extends BaseActivity {
             // so pass the activity explicitly or init() would see null.
             DiscordRPC.init(this, DiscordRPC.DEFAULT_APP_ID);
             DiscordRPC.updatePresence("In Launcher", "Version: " + presenceVersion,
-                    "zero_logo", "Zero Launcher");
+                    null, "Zero Launcher");
         } catch (Throwable ignored) {}
     }
 
