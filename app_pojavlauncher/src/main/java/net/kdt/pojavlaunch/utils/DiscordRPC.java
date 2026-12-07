@@ -26,6 +26,12 @@ public final class DiscordRPC {
     public static final String DEFAULT_APP_ID = "1578668840529956935";
     public static final String APP_NAME = "Zero Launcher";
 
+    /** Presence buttons. Discord shows a button only when both label and https url are set. */
+    public static final String BUTTON1_LABEL = "Join Discord";
+    public static final String BUTTON1_URL = "https://discord.gg/RHQRwHUCsv";
+    public static final String BUTTON2_LABEL = "YouTube";
+    public static final String BUTTON2_URL = "https://youtube.com/@zerolauncher-t3s?si=rZByGtS3kLIQRxh_";
+
     private static volatile boolean sInitialized = false;
     private static volatile String sState;
     private static volatile String sDetails;
@@ -109,12 +115,12 @@ public final class DiscordRPC {
                     APP_NAME,
                     sDetails,
                     sState,
-                    null, null, null, null,
+                    null, null, null, null,           // largeImage, largeText, smallImage, smallText
                     sStartTimestampMs,
                     DiscordSdkBridge.DISPLAY_NAME,
-                    null, null,
-                    null, null,
-                    null, null);
+                    null, null,                       // largeUrl, detailsUrl
+                    BUTTON1_LABEL, BUTTON1_URL,       // jButton1Label, jButton1Url
+                    BUTTON2_LABEL, BUTTON2_URL);      // jButton2Label, jButton2Url
         } catch (Throwable t) {
             Log.w(TAG, "Discord presence update failed", t);
         }
