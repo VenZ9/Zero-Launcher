@@ -26,15 +26,6 @@ public final class DiscordRPC {
     public static final String DEFAULT_APP_ID = "1578668840529956935";
     public static final String APP_NAME = "Zero Launcher";
 
-    /**
-     * Art assets uploaded to the Discord application
-     * (Developer Portal -> Rich Presence -> Art Assets).
-     */
-    public static final String LARGE_IMAGE_KEY = "zero_logo";
-    public static final String LARGE_IMAGE_TEXT = "Zero Launcher";
-    public static final String SMALL_IMAGE_KEY = "zero_logo";
-    public static final String SMALL_IMAGE_TEXT = "";
-
     private static volatile boolean sInitialized = false;
     private static volatile String sState;
     private static volatile String sDetails;
@@ -80,12 +71,12 @@ public final class DiscordRPC {
     }
 
     /**
-     * Updates the presence lines in Discord's C++ blueprint order:
-     * {@code details} is the primary line, {@code state} the secondary line.
+     * Updates the presence lines. {@code state} is the first line under the app name,
+     * {@code details} the second one.
      */
-    public static void updatePresence(String details, String state) {
-        sDetails = details;
+    public static void updatePresence(String state, String details) {
         sState = state;
+        sDetails = details;
         if (sStartTimestampMs == 0) {
             sStartTimestampMs = System.currentTimeMillis();
         }
@@ -115,15 +106,12 @@ public final class DiscordRPC {
         if (!sInitialized || !DiscordSdkBridge.isInitialized()) return;
         try {
             DiscordSdkBridge.updateRichPresence(
-                    APP_NAME,                       // jName: "Playing <name>" line
-                    sDetails,                       // 1. Details
-                    sState,                         // 2. State
-                    LARGE_IMAGE_KEY,                // 3. Large image key
-                    LARGE_IMAGE_TEXT,               // 4. Large image text
-                    SMALL_IMAGE_KEY,                // 5. Small image key
-                    SMALL_IMAGE_TEXT,               // 6. Small image text
+                    APP_NAME,
+                    sDetails,
+                    sState,
+                    null, null, null, null,
                     sStartTimestampMs,
-                    DiscordSdkBridge.DISPLAY_NAME,  // statusDisplayType (0 = app name)
+                    DiscordSdkBridge.DISPLAY_NAME,
                     null, null,
                     null, null,
                     null, null);
