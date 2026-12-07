@@ -2,13 +2,15 @@
 
 # Zero Launcher
 
-**Next-generation Minecraft: Java Edition launcher for Android — Obsidian design, custom renderers, and advanced JVM/Mesa engine tuning.**
+### Premium Minecraft: Java Edition for Android
+
+**Obsidian surfaces. Electric Violet accents. A precision-built launcher for serious mobile play.**
 
 <br>
 
 [![Android](https://img.shields.io/badge/Android-5.0%2B-7C3AED?style=for-the-badge&logo=android&logoColor=white)](https://github.com/VenZ9/Zero-Launcher)
 [![License](https://img.shields.io/badge/License-GPL--3.0-27272A?style=for-the-badge)](LICENSE)
-[![Build](https://img.shields.io/github/actions/workflow/status/VenZ9/Zero-Launcher/android-ci.yml?style=for-the-badge&color=7C3AED&label=CI%20Build)](https://github.com/VenZ9/Zero-Launcher/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/VenZ9/Zero-Launcher/build.yml?style=for-the-badge&color=7C3AED&label=CI%20Build)](https://github.com/VenZ9/Zero-Launcher/actions)
 
 </div>
 
@@ -16,59 +18,79 @@
 
 ## Overview
 
-**Zero Launcher** (`com.zerolauncher.app`) brings full **Minecraft: Java Edition** to Android phones and tablets in a purpose-built **Obsidian & Violet** interface powered by native ARM64 runtimes, selectable graphics translation backends, and real-time diagnostics.
+**Zero Launcher** (`com.zerolauncher.app`) runs **Minecraft: Java Edition** on Android phones, tablets, and handhelds. It pairs a native ARM64 runtime with selectable graphics translation backends and a hardware-aware JVM tuner, wrapped in a dark **Obsidian / Electric Violet** interface built for touch.
 
-> You need a valid Minecraft: Java Edition account to join online servers. Zero Launcher is an independent open-source project and is not affiliated with Mojang Studios or Microsoft.
-
----
-
-## Key Features
-
-### Multi-Renderer Graphics Pipeline
-Switch video renderers globally from **Settings → Display / Video & Graphics** or per-instance from **Profile Studio** and **Home Manage**:
-- **MobileGlues** — OpenGL 4.x translation built for Minecraft 1.17–1.21+ and Sodium/Iris modpacks
-- **LTW (ANGLE)** — OpenGL ES 3.x compatibility layer for broad GPU support
-- **Vulkan Zink (Mesa Kopper)** — Desktop OpenGL 4.6 over Vulkan with Turnip / Freedreno optimizations
-- **Holy GL4ES** — Lightweight OpenGL ES 2/3 pipeline for classic 1.7–1.16 instances
-- **Krypton Wrapper · Turnip/Freedreno · Panfrost** — Hardware-specific GPU paths where supported
-
-### Zero Turbo Performance Engine
-- **Garbage Collector Strategies:** Choose `Auto`, `G1 Low-Pause`, `G1 Throughput`, `Generational ZGC` (Java 17/21+), or `Parallel GC` with configurable `MaxGCPauseMillis` (`20–150 ms`).
-- **Heap & JIT Controls:** `-XX:+AlwaysPreTouch`, G1 String Deduplication, customizable JIT `ReservedCodeCacheSize` (`128–256 MB`), and RAM head-room sizing.
-- **Mesa / Zink Driver Knobs:** Direct switches for `mesa_glthread`, `MESA_NO_ERROR`, and selectable shader disk cache limits (`Auto / Off / 64M / 128M / 256M / 512M`).
-- **ADPF & Thermal Governor:** Configurable refresh cadence hint (`60–144 Hz`) for Android 12+ `PerformanceHintManager` and selectable thermal protection thresholds.
-
-### Instance Architect & Power Tools
-- Direct creation flows for **Normal Version (Vanilla / Snapshots)**, **Fabric**, **Forge**, **NeoForge**, **Quilt**, and **Modpacks (`.mrpack` / `.zip` / CurseForge / Modrinth)**.
-- **Visual `options.txt` Editor:** Adjust render distance, simulation distance, max FPS, FOV, fullbright brightness boost, clouds, VSync, and entity shadows visually before launching.
-- **Instance Cloning, `.zip` Backup Export & 1-Tap Log/Cache Cleaner** directly inside **Profile Studio**.
-- **Mod & Resource Browser:** Unified search across Modrinth and CurseForge with one-tap FPS optimization filter chips (`Sodium`, `Lithium`, `Iris`, `FerriteCore`).
-
-### In-Game HUD & Control Studio
-- **Edge-to-Edge Control Editor:** Full unobstructed canvas for touch button, joystick, command macro, drawer group, and FPS element customization with undo/redo slideout tools.
-- **Live In-Game Overlays:** Quick-settings slide drawer featuring FPS chip, memory PSS counter, **Thermal & Battery telemetry chip**, and reactive **Keystrokes + CPS overlay** (`W / A / S / D / LMB / RMB / SPACE`).
-- **3D Account & Skin Studio:** Split-pane Microsoft, Ely.by, Local, and custom Yggdrasil authentication with live 3D skin & cape preview.
-- **Server Hub & Smart Crash Diagnostics:** Real-time MOTD/latency pinging, live log viewer, crash analyzer, and one-click `mclo.gs` sharing.
+Zero Launcher is an independent open-source project. It is not affiliated with Mojang Studios or Microsoft. A valid Minecraft: Java Edition account is required to join online servers.
 
 ---
 
-## Building
+## Features
 
-Builds require Android SDK 34, JDK 17, and Android NDK (`27.3.13750724`):
+### Smart JVM Tuning
+The launcher inspects the device's CPU cores, RAM, and thermal profile and derives a safe launch policy: heap sizing, garbage-collector selection, JIT code-cache limits, `ActiveProcessorCount`, and optional thermal/ADPF hints. Explicit user or profile JVM arguments always win.
+
+### Renderer Safe Mode
+Every renderer choice is tracked per profile. If Minecraft fails twice in a row with the same renderer, Zero Launcher offers a one-tap switch to a compatible fallback (`opengles2` → `opengles3_KW` → `opengles3_ltw` → `opengles_mobileglues`). Native EGL/JVM bootstrap failures are caught before they can hard-crash the process, the profile is updated automatically, and the player is told to reopen the game. The crash streak clears on a clean exit or a deliberate renderer change.
+
+### e4mc LAN Hosting
+Enable **e4mc** per profile to host a Minecraft LAN world without port forwarding or router setup. The bundled e4mc agent is copied into the launcher data directory and injected at launch with `-javaagent`. Injection failures are non-fatal — the game still launches normally.
+
+### ARM64 Optimization
+- **MobileGlues** — OpenGL 4.x translation for modern Minecraft and Sodium/Iris modpacks.
+- **ANGLE** — bundled EGL/GLES pairs used by the MobileGlues path on supported devices.
+- **LTW** — lightweight OpenGL ES 3.x compatibility layer for broad GPU coverage.
+- **Zink / GL4ES / Krypton Wrapper** — additional fallback paths for older devices and classic versions.
+
+### Zero Profiles & Zero Sync
+- **Zero Profiles** — portable instance snapshots, revisions, safe restore, and `.zprofile` export/import with account secrets excluded.
+- **Zero Sync** — encrypted, offline LAN transfer of profiles, controls, configs, and resource packs between devices. No cloud account required.
+
+---
+
+## Installation
+
+1. Download the latest signed APK from **[GitHub Releases](https://github.com/VenZ9/Zero-Launcher/releases)**.
+2. Allow installation from your browser or file manager when prompted.
+3. Open Zero Launcher, sign in with Microsoft (or add a local/ Ely.by account), create an instance, and press **Play**.
+
+**Requirements:** Android 5.0 (API 21) or newer. ARM64 devices are recommended for the MobileGlues/ANGLE path.
+
+---
+
+## Building from Source
+
+**Toolchain**
+
+| Requirement | Version |
+|---|---|
+| JDK | 17 |
+| Android SDK | API 34 (`build-tools 34.0.0`) |
+| Android NDK | `27.3.13750724` |
+| CMake | `3.22.1` |
+| Gradle | 8.13 (wrapper included) |
 
 ```bash
-./gradlew assembleDebug
+git clone --recursive https://github.com/VenZ9/Zero-Launcher.git
+cd Zero-Launcher
+
+# Debug APK
+./gradlew :app_pojavlauncher:assembleDebug
+
+# Release APK (arm64-v8a + armeabi-v7a by default; add -PkeepX86=true for x86/x86_64)
+./gradlew :app_pojavlauncher:assembleRelease
 ```
 
-Release builds default to `arm64-v8a` and `armeabi-v7a`; pass `-PkeepX86=true` to include `x86` / `x86_64` ABIs.
+**LWJGL natives are bundled in the repository** at
+`app_pojavlauncher/src/main/assets/components/lwjgl-3.3.3-natives/`, so no separate download or extraction step is needed.
+
+Release signing is optional for local builds. Set `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` to sign with your own keystore; CI does the same from GitHub Secrets.
+
+The GitHub Actions workflow (`.github/workflows/build.yml`) builds both a debug APK and a signed release APK and uploads them as the `ZeroLauncher-APKs` artifact.
 
 ---
 
-## Open-Source Attributions & License
+## License
 
-Zero Launcher is licensed under the **GNU General Public License v3.0 (GPLv3)** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+Zero Launcher is released under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Built upon upstream open-source work by:
-- **PojavLauncher** (`PojavLauncherTeam/PojavLauncher`)
-- **Amethyst** (`AngelAuraMC/Amethyst-Android`)
-- **CS Launcher Plus** (`Craft Studio Development Group / ROHIT_45`)
+Built on the work of the open-source community, including **PojavLauncher**, **Amethyst**, and **CS Launcher Plus**. Renderer binaries retain their upstream licenses and notices.

@@ -1,130 +1,159 @@
-# ZERO ARCHITECTURE
+# Zero Launcher Architecture
 
-**Phase:** 2 Shared Foundations Implemented  
-**Status:** Phase 2 (`net.kdt.pojavlaunch.zero.core` & `contracts`) implemented; Phases 3–11 pending in sequence
-
----
-
-## 1. Architectural Principles
-
-1. **Preserve Upstream Compatibility:** Keep `namespace 'net.kdt.pojavlaunch'`, `MainActivity`, `MinecraftProfile`, `MinecraftAccount`, `Logger`, `JREUtils`, and all JNI bindings (`app_pojavlauncher/src/main/jni/`) binary- and name-compatible.
-2. **Offline-First, Zero Cost:** No paid APIs, subscriptions, proprietary cloud backends, or required remote accounts across any Zero System.
-3. **Process-Safe Persistence:** Account for Android's multi-process split (`:launcher`, `:game`, `:gui_installer`, `:crash`). Never mutate `SharedPreferences` across processes without `CrossProcessState` or file-locked/WAL persistence.
-4. **Adapter-Over-Rewrite:** Wrap and adapt existing singletons (`LauncherProfiles`, `MCOptionUtils`, `MultiRTUtils`, `CrashAnalyzer`, `ProfileLogStore`, `ThemeManager`, `CustomControls`, `CursorManager`) rather than breaking existing launcher save formats or duplicate logic.
-5. **Security by Default:** Strict secret redaction (`accessToken`, `msaRefreshToken`, `clientToken`, `xuid`, API keys), ZIP path-traversal sanitization, size quotas, and declarative-only `.zex` extensions.
+This document describes the **current** implementation of Zero Launcher: the runtime model, the modules that ship, the rendering pipeline, the CI pipeline, and the UI design system. It replaces the earlier phase-planning documents.
 
 ---
 
-## 2. Package & Module Topology
+## 1. Tech Stack
 
-All new core subsystems live under `app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/zero/` with clear unidirectional dependencies (`ui` -> `feature packages` -> `core` -> `existing launcher adapters`):
+| Layer | Technology |
+|---|---|
+| Language | Java 8 (`sourceCompatibility` / `targetCompatibility` 1.8) |
+| UI | Android Views / AppCompat, custom Obsidian design system |
+| Android SDK | `compileSdk 34`, `targetSdk 34`, `minSdk 21` |
+| Native | C / C++ via JNI (`app_pojavlauncher/src/main/jni/`) |
+| NDK | `27.3.13750724` |
+| Build | Gradle 8.13, Android Gradle Plugin 8.7.2 |
+| Renderers | MobileGlues, ANGLE, LTW, Zink (Mesa), GL4ES / Krypton Wrapper |
+| CI | GitHub Actions (`.github/workflows/build.yml`) |
 
-```
-net.kdt.pojavlaunch.zero/
-├── core/
-│   ├── ZeroError.java              // Typed error codes + redacted messages
-│   ├── ZeroResult.java             // Explicit Ok/Err outcome wrapper
-│   ├── ZeroId.java                 // Prefixed UUIDs, safe slugs, SHA-256 & SemVer checks
-│   ├── ZeroSecretRedactor.java     // Deterministic token/header/account-path scrubber
-│   ├── ZeroArchiveSafety.java      // Path-traversal guard, credential filter, exec blocker, SHA-256
-│   ├── ZeroOperationLog.java       // Bounded redacted operation logger + Logcat/sink bridge
-│   ├── ZeroJsonEnvelope.java       // Versioned outer JSON envelope
-│   ├── ZeroJsonMigrator.java       // Contiguous v(n)->v(n+1) JSON migration steps
-│   ├── ZeroJsonStore.java          // Atomic .tmp/.bak versioned JSON persistence
-│   ├── ZeroDatabaseSchema.java     // Pure-Java DDL & migration planner for zero_systems.db
-│   ├── ZeroDatabaseHelper.java     // WAL SQLiteOpenHelper delegating to ZeroDatabaseSchema
-│   ├── ZeroStorageRoots.java       // Sandboxed DIR_DATA/zero storage path resolver
-│   └── contracts/
-│       ├── ProfileContracts.java   // Zero Profiles & revisions (schema v1)
-│       ├── SyncContracts.java      // Zero Sync devices, manifests, entries, conflicts (schema v1)
-│       ├── DiagnosticsContracts.java // Events, launch timeline sessions, reports (schema v1)
-│       ├── ExtensionContracts.java // Declarative .zex manifests & lifecycle (schema v1)
-│       ├── ZeroContractValidator.java // Centralized validation & security enforcement
-│       └── ZeroSystemServices.java // Service interfaces + thread-safe Registry
-├── profiles/                       // Phases 3–4 (Implemented)
-│   ├── ZeroProfileData.java        // Portable model, overviews, full comparison & unknown-field store
-│   ├── ZeroProfileGson.java        // TypeAdapterFactory preserving unknown fields across versions
-│   ├── ZeroProfileValidator.java   // Pre-apply runtime/version/renderer/dependency/security checks
-│   ├── ZeroProfileManager.java     // CRUD, clone, compare, snapshot capture/list, v0->v1 migration
-│   ├── ZeroProfileRevisionService.java // History, revision diffs, restore previews & rollback
-│   ├── ZeroProfileMergeService.java// Selective safe config merge, conflict UI decisions, no binary merge
-│   ├── ZProfileArchiveService.java // .zprofile export/import (lightweight & full, path-safe, no secrets)
-│   ├── ZeroProfileLinkService.java // Bridges LauncherProfiles/instances with reversible backups
-│   ├── AndroidProfileBridge.java   // Android LauncherProfiles/MultiRT/MCOptionUtils adapter
-│   └── ZeroProfileDialogHelper.java// Guided Profile Studio dialog for Phases 3–4 flows
-├── sync/                           // Phases 5–6 (Implemented)
-│   ├── ZeroSyncTransport.java      // Abstract local/offline transport boundary (cloud-extensible later)
-│   ├── ZeroSyncPairingService.java // Ephemeral QR/PIN pairing, AES-GCM/HMAC-SHA256, rename/disconnect/revoke
-│   ├── ZeroSyncManifestBuilder.java// Category manifest index with SHA-256 & strict secret exclusion
-│   ├── ZeroLocalSyncServer.java    // Encrypted temporary LAN TCP responder
-│   ├── ZeroLocalSyncClient.java    // Authenticated resumable chunk client
-│   ├── ZeroSyncDiffEngine.java     // Three-way baseline/local/remote manifest change detection
-│   ├── ZeroSyncConflictResolver.java // Keep/Incoming/Compare/Safe-Merge (blocks binary world merges)
-│   ├── ZeroSyncMigrationEngine.java// Delta transfer, conflict-gated commit, rollback & history
-│   ├── ZeroSyncAndroidBridge.java  // Android category/storage mapping (no credential paths)
-│   └── ZeroSyncDialogHelper.java   // Guided Zero Sync wizard, device manager & sync help
-├── diagnostics/                    // Phases 7–8 (Implemented)
-│   ├── ZeroDiagnosticsStore.java   // Bounded async JSONL event store, query/filter, redaction & retention
-│   ├── ZeroLaunchTimelineService.java // Stage timeline (PREFLIGHT..CRASHED) + failure stage linkage
-│   ├── ZeroDiagnosticsLogBridge.java  // Hooks ZeroOperationLog, Logger (:game spool) & Env snapshot
-│   ├── ZeroDiagnosticsDialogHelper.java // Guided event, timeline, health, repair & report preview UI
-│   ├── ZeroEnvironmentInspector.java  // Java, arch, exec bit, JVM flags, renderer, mods & storage checks
-│   ├── ZeroFailureAnalyzer.java    // Offline evidence-backed classifier (never infers crash on exit code alone)
-│   ├── ZeroRepairCenter.java       // Preview -> backup -> confirm -> execute -> rollback safe repairs
-│   └── ZeroDiagnosticReportService.java // Mandatory-preview sanitized report export & path redaction
-└── extensions/                     // Phase 9 (Implemented)
-    ├── ZeroExtensionModels.java    // Versioned .zex manifest, trust status, static Git catalogue, theme specs
-    ├── ZexPackageService.java      // Path-safe .zex ZIP validator, executable blocker, SHA-256 & ECDSA/RSA sig check
-    ├── ZeroExtensionResolver.java  // Launcher/API bounds, SemVer deps & cycle detection
-    ├── ZeroExtensionManager.java   // Local install/enable/disable/update/rollback & quarantine containment
-    ├── ZeroExtensionHostSdk.java   // Capability-checked read-only v1 SDK (zero secret/FS leakage)
-    └── ZeroExtensionDialogHelper.java // Guided .zex Manager UI & SAF package installer
-```
+Application ID: `com.zerolauncher.app` (debug: `com.zerolauncher.app.debug`).
+Java package / JNI namespace: `net.kdt.pojavlaunch` (kept compatible with upstream PojavLauncher).
 
 ---
 
-## 3. Data Storage Architecture
+## 2. Process Model
 
-### Database (`DIR_DATA/zero_systems.db`, SQLite WAL via `ZeroDatabaseHelper`)
-Normalized, schema-versioned tables for queryable metadata, history, and auditability:
-- `schema_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)`
-- `profile_revisions(revision_id TEXT PRIMARY KEY, profile_key TEXT NOT NULL, schema_version INTEGER NOT NULL, created_at INTEGER NOT NULL, summary TEXT NOT NULL, bundle_type TEXT NOT NULL, snapshot_path TEXT NOT NULL, sha256 TEXT NOT NULL)`
-- `sync_devices(device_id TEXT PRIMARY KEY, display_name TEXT NOT NULL, public_key_fingerprint TEXT NOT NULL, paired_at INTEGER NOT NULL, last_sync_at INTEGER, trusted INTEGER NOT NULL)`
-- `sync_history(sync_id TEXT PRIMARY KEY, device_id TEXT NOT NULL, direction TEXT NOT NULL, status TEXT NOT NULL, started_at INTEGER NOT NULL, finished_at INTEGER, categories TEXT NOT NULL, bytes_transferred INTEGER NOT NULL, summary_json TEXT)`
-- `diagnostic_events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, session_id TEXT, profile_key TEXT, process_name TEXT NOT NULL, component TEXT NOT NULL, severity TEXT NOT NULL, event_id TEXT NOT NULL, message TEXT NOT NULL, metadata_json TEXT, stack_trace TEXT)`
-- `launch_timelines(session_id TEXT PRIMARY KEY, profile_key TEXT NOT NULL, started_at INTEGER NOT NULL, finished_at INTEGER, outcome TEXT NOT NULL, exit_code INTEGER, stages_json TEXT NOT NULL)`
-- `extensions(ext_id TEXT PRIMARY KEY, version TEXT NOT NULL, type TEXT NOT NULL, state TEXT NOT NULL, installed_at INTEGER NOT NULL, manifest_json TEXT NOT NULL, prev_version TEXT, package_sha256 TEXT NOT NULL)`
+The app uses Android's multi-process isolation to keep the launcher responsive and to survive game crashes:
 
-### File Artifacts (`DIR_DATA/zero/`)
-- `zero/profiles/revisions/<profile_key>/<revision_id>.zprofile`
-- `zero/profiles/backups/` (temporary atomic rollback snapshots prior to apply/merge/repair)
-- `zero/sync/staging/<sync_id>/` (verified SHA-256 incoming payloads before atomic commit)
-- `zero/extensions/installed/<ext_id>/<version>/` and `zero/extensions/rollback/<ext_id>/`
-- `zero/diagnostics/exports/` (user-triggered sanitized diagnostic bundles)
-### Optional native renderers
-- Renderer packages belong under the launcher's private renderer storage and must be activated only after version, file-pair, ABI, Android API, and integrity checks pass.
-- ANGLE 2.1.1 is bundled as ABI-specific `jniLibs` pairs for MobileGlues. The EGL/GLES pair is exposed from `ApplicationInfo.nativeLibraryDir`; MobileGlues receives that directory through `MG_ANGLE_DIR` on Android API 26+. Older Android receives an empty override because the bundled GLES library needs `libnativewindow.so` (API 26+).
-- ANGLE is optional and remains subject to device Vulkan support and MobileGlues policy. The MobileGlues companion app still needs an upstream Zero package allowlist/visibility change. LTW's current upstream loader uses system `libEGL.so`, so Zero does not claim ANGLE support through LTW. See `ZERO_ANGLE_INTEGRATION.md` for binary provenance, ABI hashes, compatibility, initialization tests, and known issues.
-
----
-
-## 4. Security & Privacy Boundaries
-
-| Boundary | Rule | Enforcement Mechanism |
+| Process | Component | Responsibility |
 |---|---|---|
-| Account Credentials | `DIR_ACCOUNT_NEW/*.json` (`accessToken`, `clientToken`, `msaRefreshToken`, `xuid`) never leaves account subsystem | Exclusion whitelist in `ProfileArchiveService` & `SyncManifest`; `ZeroSecretRedactor` scrubbing on diagnostics |
-| Path Traversal / Zip Slip | No archive or sync transfer may write outside intended destination directory | `ZeroArchiveSafety.resolveSafeChild(baseDir, entryName)` canonical check + size cap |
-| Extension Sandboxing | No executable code (`.dex`, `.jar`, `.class`, `.so`, `.sh`, JS/Kotlin) | Extension MIME/magic-byte & entry allowlist in `ExtensionSecurityGuard`; only declarative JSON + safe images |
-| Local Sync Trust | No anonymous push/pull over LAN | Mutual pairing confirmation token + `trusted = 1` check in `PairingManager` |
-| Diagnostic Sharing | Secrets, home directory paths, tokens, and API keys scrubbed before copy/upload/export | Mandatory pass through `ZeroSecretRedactor` in `DiagnosticReportBuilder`, `CrashActivity`, `ProfileLogActivity` |
-| Home Page Immutability (Phase 11) | `LauncherHomeFragment` and `fragment_launcher_home.xml` remain completely untouched | Dedicated navigation adapter boundary only if needed; zero layout/style/animation edits to Home |
+| `:launcher` | Application default, `LauncherActivity`, fragments | Home, instance management, settings, profiles, sync, downloads |
+| `:game` | `MainActivity`, `GameService` | Hosts the JVM, Minecraft, the GL surface, and in-game overlays |
+| `:crash` | `FatalErrorActivity` | Isolated crash reporting so a dead game process can still surface a report |
+| `:gui_installer` | `JavaGUILauncherActivity` | Runs Forge / NeoForge installer GUIs in a separate process |
+
+Cross-process state is passed through `SharedSettings` / `CrossProcessState` and file-backed storage, never by mutating `SharedPreferences` from two processes at once.
 
 ---
 
-## 5. Multi-Process Coordination Strategy
+## 3. Module Map
 
-- `:launcher` owns `ZeroDatabaseHelper` writes for Profiles, Sync, and Extensions.
-- `:game` must log diagnostic events and launch-timeline updates **asynchronously and non-blockingly**:
-  - `:game` appends JSON-lines telemetry to a bounded lock-protected staging spool (`DIR_DATA/zero/diagnostics/game_spool.jsonl`, rotated cleanly with max entry size) rather than blocking render/game threads on SQLite locks.
-  - `:launcher` ingests/merges the `:game` spool on resume/timeline read and enforces retention caps (`diagnostic_events` max rows & age).
-- Shared runtime/HUD preferences continue flowing through `SharedSettings` / `CrossProcessState` (`cs_shared_state.json`).
+All Zero subsystems live under `app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/zero/`.
+
+### Kept modules
+
+```
+zero/
+├── core/          # storage, logging, errors, JSON, SQLite schema, safety helpers
+├── profiles/      # Zero Profiles: model, revisions, merge, archive, linking
+└── sync/          # Zero Sync: pairing, manifest, LAN transport, diff/merge
+```
+
+- **`zero.core`** — `ZeroStorageRoots`, `ZeroJsonStore` / `ZeroJsonEnvelope` (atomic versioned JSON), `ZeroDatabaseHelper` / `ZeroDatabaseSchema` (SQLite WAL), `ZeroOperationLog`, `ZeroError` / `ZeroResult`, `ZeroArchiveSafety` (path-traversal, credential filtering, executable blocking), `ZeroSecretRedactor`.
+- **`zero.profiles`** — `ZeroProfileManager`, `ZeroProfileData`, `ZeroProfileGson`, `ZeroProfileValidator`, `ZeroProfileRevisionService`, `ZeroProfileMergeService`, `ZProfileArchiveService` (`.zprofile` import/export), `ZeroProfileLinkService`, `AndroidProfileBridge`.
+- **`zero.sync`** — `ZeroSyncPairingService` (ephemeral PIN/QR, AES-GCM/HMAC), `ZeroSyncManifestBuilder`, `ZeroLocalSyncServer` / `ZeroLocalSyncClient`, `ZeroSyncDiffEngine`, `ZeroSyncConflictResolver`, `ZeroSyncMigrationEngine`, `ZeroSyncAndroidBridge`.
+
+### Removed modules
+
+**Zero Extensions and Zero Diagnostics have been removed.** Their feature packages (`zero/extensions/`, `zero/diagnostics/`), UI entry points, settings categories, dialogs, and services no longer exist and are not part of the launch path.
+
+> Legacy note: two schema-contract files (`core/contracts/ExtensionContracts.java` and `core/contracts/DiagnosticsContracts.java`) still exist because `ZeroSystemServices` declares their interfaces. No implementation, UI, or runtime service consumes them; they are inert and kept only so the shared contract file compiles.
+
+---
+
+## 4. Rendering Pipeline
+
+### Renderer selection
+
+`Tools.LOCAL_RENDERER` holds the active renderer id for the current profile. `Tools.getCompatibleRenderers(context)` returns the renderers the device can actually initialise; the Profile Editor only exposes that list. Typical ids include:
+
+`opengles2`, `opengles3`, `opengles3_KW`, `opengles3_ltw`, `opengles_mobileglues`, `opengles3_desktopgl_zink`, `opengles3_desktopgl_zink_kopper`, `vulkan_zink`, `gallium_freedreno`, `gallium_panfrost`.
+
+`JREUtils.loadGraphicsLibrary()` maps the id to a native library (`libgl4es_115.so`, `libng_gl4es.so`, `libltw.so`, `libmobileglues.so`, `libOSMesa.so`, `libglxshim.so`, …) and `dlopen`s it. If the chosen library cannot be loaded, the launcher falls back to the Krypton Wrapper; the fallback load is checked, and a second failure is routed to `RendererSafety.handleNativeFailure(...)` instead of continuing with a broken renderer.
+
+### Renderer Safe Mode (`RendererSafety.java`)
+
+- **Counter** — `renderer_crash_count_<profileKey>_<renderer>` in `LauncherPreferences.DEFAULT_PREF`.
+- **Increment** — `Tools.launchMinecraft(...)` records the attempt with `commit()` immediately before `JREUtils.launchJavaVM(...)`, so a native-only crash is still counted on the next launch.
+- **Prompt** — `MainActivity.runCraft(...)` calls `RendererSafety.maybeSwitchRenderer(...)` after resolving the renderer. At `CRASH_THRESHOLD = 2`, an alert asks whether to switch. **Yes** writes the safe renderer into `MinecraftProfile.pojavRendererName`, persists the profile, clears the streak, and launches with the new renderer. **No** keeps the renderer for this attempt and clears the streak.
+- **Safe renderer order** — the first compatible, different renderer from `opengles2` → `opengles3_KW` → `opengles3_ltw` → `opengles_mobileglues`; if none differ, the current renderer is retried.
+- **Reset** — clean JVM exit (`exitCode == 0`) in `JREUtils`, and any manual renderer change in `ProfileEditorFragment`, clear the streak.
+- **Native fallback** — `JREUtils` wraps `VMLauncher.launchJVM(...)`, and `MinecraftGLSurface.realStart(...)` wraps `JREUtils.setupBridgeWindow(...)`. A throwable records a strike, switches the profile to a compatible renderer, and shows a "reopen the game" dialog instead of letting the process die silently.
+
+### e4mc LAN hosting (`JREUtils.java`)
+
+`MinecraftProfile.enableE4mc` is an opt-in per-profile flag. During JVM argument assembly, `JREUtils`:
+
+1. Copies the bundled `components/e4mc-agent/MasterixE4mcAgent.jar` from assets to `DIR_DATA/e4mc-agent.jar` when missing.
+2. Adds `-javaagent:<DIR_DATA>/e4mc-agent.jar` to the JVM arguments.
+3. Treats any copy/injection failure as non-fatal: it is logged and the game launches without LAN hosting.
+
+This runs alongside the always-on `methods_injector_agent.jar` and the optional `authlib-injector` agents.
+
+---
+
+## 5. CI Pipeline
+
+`.github/workflows/build.yml` runs on pushes to `main`, `master`, and `develop`, on pull requests, and on manual dispatch.
+
+| Step | What it does |
+|---|---|
+| Checkout | Clones with recursive submodules (SDL, sdl2-compat, LTW) |
+| JDK 17 | Temurin 17 |
+| Android SDK | `platform-tools`, `platforms;android-34`, `build-tools;34.0.0`, `ndk;27.3.13750724`, `ndk;28.2.13676358`, `cmake;3.22.1` |
+| Gradle cache | `gradle/actions/setup-gradle@v4` |
+| Build Zero Launcher APK | `:app_pojavlauncher:assembleDebug -PkeepX86=true` |
+| Decode Keystore | `echo "${{ secrets.KEYSTORE_BASE64 }}" \| tr -d '\r\n' \| base64 --decode > app_pojavlauncher/zero-release.keystore`, then verifies the file is non-empty |
+| Build Release APK | `:app_pojavlauncher:assembleRelease -PkeepX86=true` with `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` from Secrets |
+| Upload APK | Uploads `debug/*.apk` and `release/*.apk` as the `ZeroLauncher-APKs` artifact |
+
+`app_pojavlauncher/build.gradle` defines `signingConfigs.release` from those environment variables (or `SIGNING_*` / Gradle properties) and applies it only when the keystore exists and all credentials are present. With secrets configured, the output is a signed `ZeroLauncher-<version>-release.apk`; without them, the build falls back to an unsigned release APK. Release type uses `minifyEnabled true` with `proguard-rules.pro`.
+
+---
+
+## 6. UI Design System
+
+### Visual direction
+
+**Obsidian Studio & Electric Violet** — deep matte obsidian surfaces, crisp 1dp structural hairlines, calm hierarchy, high-contrast white type, and Electric Violet reserved for active state, focus, and primary actions.
+
+### Color tokens
+
+| Token | Value | Usage |
+|---|---|---|
+| `zero_bg` | `#09090B` | Canvas / screen background |
+| `zero_surface` | `#18181B` | Cards, rails, sheets |
+| `zero_surface_elevated` | `#202026` | Elevated interactive surfaces |
+| `zero_border` | `#27272A` | 1dp structural hairlines |
+| `zero_accent` | `#7C3AED` | Primary brand / active state |
+| `zero_accent_light` | `#A78BFA` | Soft highlight, eyebrows, mono values |
+| `zero_accent_dark` | `#6D28D9` | Pressed / container violet |
+| `zero_text_primary` | `#FFFFFF` | Primary text |
+| `zero_text_secondary` | `#A0A5B0` | Summary / helper text |
+| Muted caption | `#71717A` | Captions |
+| Healthy | `#10B981` | Success / ready (tint `#1A10B981`) |
+| Warning | `#F59E0B` | Caution (tint `#1AF59E0B`) |
+| Error | `#EF4444` | Critical (tint `#1AEF4444`) |
+
+### Shape, spacing, elevation
+
+- Major cards/panels: `16dp` radius, `1dp` `#27272A` border on `#18181B`; hierarchy from contrast and borders, not heavy shadows.
+- Action pills / ghost buttons: `12dp` radius, tactile press feedback.
+- Primary buttons: violet gradient `#7C3AED` → `#6D28D9`, `12dp` radius, bold white label.
+- Dialogs / bottom sheets: `#18181B`, `20–24dp` radius, `1dp` border.
+- Spacing scale: `4dp` micro, `8dp` row gap, `12dp` card gap, `16dp` section padding, `20–24dp` screen gutter.
+
+### Typography (`@font/zero_display`)
+
+- Eyebrow: `10sp` uppercase, `0.16` letter spacing, `#A78BFA`.
+- Screen title: `20–24sp` bold `#FFFFFF`.
+- Section title: `13sp` bold `#FFFFFF`, `0.06` letter spacing.
+- Setting title: `15sp` `#FFFFFF`.
+- Summary/helper: `12.5sp` `#A0A5B0`, `2dp` line spacing.
+- Technical/numeric (`-Xmx`, coordinates): monospace `11–12sp` `#A78BFA`.
+
+### Layout and motion
+
+- Landscape-first and portrait-capable: fixed navigation rail + detail pane on large screens; category pills + search + grouped cards on compact screens.
+- All motion respects `MotionSpeed.isEnabled()`; reduced-motion mode settles directly into the final alpha/scale state with no off-screen clipping.
