@@ -150,9 +150,19 @@ public final class DiscordSdkBridge {
     }
 
     /**
-     * Pushes a full activity to the Discord app. Images are public https URLs (Discord
-     * proxies them), buttons are optional (both label and url needed), {@code detailsUrl}
-     * makes the details line clickable and {@code largeUrl} makes the big image clickable.
+     * Pushes a full activity to the Discord app. The leading {@code name} is the
+     * "Playing &lt;name&gt;" line; the next six strings follow Discord's C++ activity
+     * blueprint exactly: {@code details}, {@code state}, {@code largeImage},
+     * {@code largeText}, {@code smallImage}, {@code smallText}.
+     *
+     * <p>{@code statusDisplayType} is <b>not</b> {@code ActivityType}. The native
+     * bridge always sets {@code Discord_ActivityTypes_Playing} (0); this integer
+     * selects which line is shown after "Playing" (0 = name, 1 = state,
+     * 2 = details).</p>
+     *
+     * <p>Images are public https URLs (Discord proxies them), buttons are optional
+     * (both label and url needed), {@code detailsUrl} makes the details line
+     * clickable and {@code largeUrl} makes the big image clickable.</p>
      */
     public static boolean updateRichPresence(
             @Nullable String name,
@@ -170,6 +180,8 @@ public final class DiscordSdkBridge {
             @Nullable String button2Label, @Nullable String button2Url) {
         if (!sSdkInitialized) return false;
         try {
+            // Strict JNI order: name, details, state, largeImage, largeText,
+            // smallImage, smallText, startTimestampMs, statusDisplayType, ...
             return nativeUpdateRichPresence(name, details, state, largeImage, largeText,
                     smallImage, smallText, startTimestampMs, statusDisplayType,
                     largeUrl, detailsUrl,
@@ -200,6 +212,10 @@ public final class DiscordSdkBridge {
     }
 
     // Native JNI declarations -- must match the exported symbols exactly.
+    // nativeUpdateRichPresence's parameter order mirrors discord_bridge.cpp:
+    // (jName, jDetails, jState, jLargeImage, jLargeText, jSmallImage, jSmallText,
+    //  jLong, jInt, jLargeUrl, jDetailsUrl, jButton1Label, jButton1Url,
+    //  jButton2Label, jButton2Url).
     private static native boolean nativeInit(long applicationId);
     private static native void nativeShutdown();
     private static native void nativeRunCallbacks();
