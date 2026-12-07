@@ -69,6 +69,7 @@ import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
 import net.kdt.pojavlaunch.tasks.AsyncVersionList;
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
 import net.kdt.pojavlaunch.utils.DateUtils;
+import net.kdt.pojavlaunch.utils.DiscordRPC;
 import net.kdt.pojavlaunch.utils.NotificationUtils;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
@@ -993,6 +994,23 @@ public class LauncherActivity extends BaseActivity {
         } else {
             maybeShowRuntimeWizard();
         }
+
+        // Discord Rich Presence: announce the launcher as soon as it is up. Best
+        // effort only — a missing Discord app must never affect startup.
+        try {
+            String presenceVersion = MinecraftProfile.DEFAULT_VERSION;
+            try {
+                MinecraftProfile current = LauncherProfiles.getCurrentProfile();
+                presenceVersion = DiscordRPC.versionLabel(current.lastVersionId);
+            } catch (Throwable ignored) {
+                // No profile yet (first run) — keep the pinned default version.
+            }
+            // onCreate runs before ContextExecutor.setActivity(this) in onResume,
+            // so pass the activity explicitly or init() would see null.
+            DiscordRPC.init(this, DiscordRPC.DEFAULT_APP_ID);
+            DiscordRPC.updatePresence("In Launcher", "Version: " + presenceVersion,
+                    "zero_logo", "Zero Launcher");
+        } catch (Throwable ignored) {}
     }
 
     /** Cinematic Zero Launcher startup reveal animation (skippable on tap). */
@@ -1323,6 +1341,10 @@ public class LauncherActivity extends BaseActivity {
         net.kdt.pojavlaunch.launch.LaunchTracker.removeListener(mLaunchPhaseListener);
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
+
+        try {
+            DiscordRPC.clear();
+        } catch (Throwable ignored) {}
     }
 
     /** Custom implementation to feel more natural when a backstack isn't present */

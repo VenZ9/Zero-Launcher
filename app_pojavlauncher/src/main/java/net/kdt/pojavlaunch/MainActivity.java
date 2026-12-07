@@ -1042,7 +1042,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // Discord Rich Presence: best effort, must never block or crash the launch.
         try {
             DiscordRPC.init(DiscordRPC.DEFAULT_APP_ID);
-            DiscordRPC.updatePresence("Playing Minecraft", "On Zero Launcher");
+            String presenceVersion = DiscordRPC.versionLabel(
+                    minecraftProfile != null ? minecraftProfile.lastVersionId : versionId);
+            DiscordRPC.updatePresence("Playing Minecraft", "Version: " + presenceVersion,
+                    "zero_logo", "Zero Launcher");
         } catch (Throwable ignored) {}
         Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
         //Note that we actually stall in the above function, even if the game crashes. But let's be safe.

@@ -5,6 +5,7 @@ import android.util.Log;
 
 import net.kdt.pojavlaunch.discord.DiscordSdkBridge;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -35,6 +36,8 @@ public final class DiscordRPC {
     private static volatile boolean sInitialized = false;
     private static volatile String sState;
     private static volatile String sDetails;
+    private static volatile String sLargeImageKey;
+    private static volatile String sLargeImageText;
     private static volatile long sStartTimestampMs;
 
     private static ScheduledExecutorService sPresenceTicker;
@@ -77,12 +80,20 @@ public final class DiscordRPC {
     }
 
     /**
-     * Updates the presence lines. {@code state} is the first line under the app name,
-     * {@code details} the second one.
+     * Updates the presence lines. {@code details} is the first line under the app
+     * name, {@code state} the second one.
+     *
+     * @param details        primary activity line
+     * @param state          secondary activity line
+     * @param largeImageKey  art-asset key, or {@code null} for no large image
+     * @param largeImageText hover text for the large image, may be {@code null}
      */
-    public static void updatePresence(String state, String details) {
-        sState = state;
+    public static void updatePresence(String details, String state,
+                                      String largeImageKey, String largeImageText) {
         sDetails = details;
+        sState = state;
+        sLargeImageKey = largeImageKey;
+        sLargeImageText = largeImageText;
         if (sStartTimestampMs == 0) {
             sStartTimestampMs = System.currentTimeMillis();
         }
@@ -92,6 +103,32 @@ public final class DiscordRPC {
         }
         if (!sInitialized || !DiscordSdkBridge.isInitialized()) return;
         startTicker();
+    }
+
+    /**
+     * Turns a profile's {@code lastVersionId} into a short display version, e.g.
+     * {@code "fabric-loader-0.15.11-1.21.11"} becomes {@code "1.21.11"}.
+     *
+     * @return the extracted Minecraft version, or the pinned default when the id
+     *         is missing or is a "latest" alias.
+     */
+    public static String versionLabel(String lastVersionId) {
+        if (lastVersionId == null) return MinecraftProfile.DEFAULT_VERSION;
+        String id = lastVersionId.trim();
+        if (id.isEmpty()
+                || MinecraftProfile.LATEST_RELEASE.equalsIgnoreCase(id)
+                || MinecraftProfile.LATEST_SNAPSHOT.equalsIgnoreCase(id)) {
+            return MinecraftProfile.DEFAULT_VERSION;
+        }
+        for (String part : id.split("[-_+ ]")) {
+            // Loader versions look like "0.15.11" or "47.2.0"; Minecraft releases
+            // are 1.x / 2.x, so the first such token is the game version.
+            if (part.matches("\\d+\\.\\d+(\\.\\d+)?")
+                    && (part.startsWith("1.") || part.startsWith("2."))) {
+                return part;
+            }
+        }
+        return id;
     }
 
     private static synchronized void startTicker() {
@@ -115,7 +152,8 @@ public final class DiscordRPC {
                     APP_NAME,
                     sDetails,
                     sState,
-                    null, null, null, null,           // largeImage, largeText, smallImage, smallText
+                    sLargeImageKey, sLargeImageText,  // largeImage, largeText
+                    null, null,                       // smallImage, smallText (must stay null)
                     sStartTimestampMs,
                     DiscordSdkBridge.DISPLAY_NAME,
                     null, null,                       // largeUrl, detailsUrl
@@ -137,6 +175,8 @@ public final class DiscordRPC {
         sInitialized = false;
         sState = null;
         sDetails = null;
+        sLargeImageKey = null;
+        sLargeImageText = null;
         sStartTimestampMs = 0;
         try {
             DiscordSdkBridge.clearRichPresence();
