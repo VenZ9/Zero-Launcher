@@ -1289,6 +1289,10 @@ public final class Tools {
     }
 
     public static String[] generateLibClasspath(JMinecraftVersionList.Version info) {
+        // This is a static field and one process can launch several profiles. Without
+        // the reset, a previous 3.3.3 launch leaves iLwjglVersion in range, the scan
+        // below is skipped, and a 3.4.1 version keeps the 3.3.3 natives.
+        iLwjglVersion = 0;
         List<String> libDir = new ArrayList<>();
         for (DependentLibrary libItem: info.libraries) {
             // Look for LWJGL version

@@ -103,8 +103,9 @@ public class AsyncAssetManager {
             ProgressLayout.clearProgress(ProgressLayout.EXTRACT_COMPONENTS);
         });
     }
-    // Piggybacks off of the java modules extracting later to use their version files for update checks
-    // This is indeed prone to breaking.
+    // The natives keep their own marker (.natives-version). They must not share lwjgl3/<ver>/version
+    // with the Java jars: unpackComponent() treats that file as "this folder is up to date", so sharing
+    // it lets whichever task finishes first make the other skip its update.
     private static void unpackLwjglNatives(Context ctx) throws IOException {
         AssetManager am = ctx.getAssets();
         String rootDir = Tools.DIR_DATA;
@@ -112,45 +113,58 @@ public class AsyncAssetManager {
 
         String[] lwjglVersions = {"3.3.3", "3.4.1"};
         for (String lwjglVer : lwjglVersions) {
-            File versionFile = new File(Tools.DIR_GAME_HOME + String.format("/lwjgl3/%s/version", lwjglVer));
             String pathToLwjglNatives = String.format("lwjgl-%s-natives/", lwjglVer) + sArch;
+            File nativesTargetDir = new File(rootDir, pathToLwjglNatives);
+            File nativesMarker = new File(nativesTargetDir, ".natives-version");
+            File sentinelFile = new File(nativesTargetDir, "liblwjgl.so");
 
-            boolean shouldUpdate = true;
-            try (InputStream is = am.open("components/lwjgl3/" + lwjglVer + "/version")) {
-                if (versionFile.exists()) {
-                    try (FileInputStream fis = new FileInputStream(versionFile)) {
-                        String release1 = Tools.read(is);
-                        String release2 = Tools.read(fis);
-                        if (release1.equals(release2))
-                            shouldUpdate = false;
-                    }
-                }
+            String[] fileList = am.list("components/" + pathToLwjglNatives);
+            if (fileList == null || fileList.length == 0) {
+                Log.w("UnpackLwjgl", lwjglVer + " has no natives bundled for " + sArch + ", skipping.");
+                continue;
             }
 
-            // Validate that the target natives directory actually contains the expected .so files.
-            // Without this check, a stale/corrupt folder from a previous run would be silently used.
-            if (!shouldUpdate) {
-                File nativesTargetDir = new File(rootDir, pathToLwjglNatives);
-                File sentinelFile = new File(nativesTargetDir, "liblwjgl.so");
-                if (!nativesTargetDir.isDirectory() || !sentinelFile.exists() || sentinelFile.length() == 0) {
-                    Log.w("UnpackLwjgl", lwjglVer + " natives directory is missing or corrupt, forcing re-extraction...");
-                    shouldUpdate = true;
+            String assetVersion;
+            try (InputStream is = am.open("components/lwjgl3/" + lwjglVer + "/version")) {
+                assetVersion = Tools.read(is);
+            }
+
+            // Up to date only when the natives marker matches the bundled version, the sentinel
+            // library exists, and every bundled .so is present. This makes an update that only
+            // adds missing natives (for example LWJGL 3.4.1) re-extract them.
+            boolean shouldUpdate = true;
+            if (nativesMarker.isFile() && sentinelFile.isFile() && sentinelFile.length() > 0) {
+                try (InputStream markerStream = new FileInputStream(nativesMarker)) {
+                    shouldUpdate = !assetVersion.equals(Tools.read(markerStream));
+                }
+                if (!shouldUpdate) {
+                    for (String fileName : fileList) {
+                        File extracted = new File(nativesTargetDir, fileName);
+                        if (!extracted.isFile() || extracted.length() == 0) {
+                            shouldUpdate = true;
+                            break;
+                        }
+                    }
                 }
             }
 
             if (shouldUpdate) {
                 Log.i("UnpackLwjgl", lwjglVer + " was installed manually, or does not exist, unpacking new...");
-                String[] fileList = am.list("components/" + pathToLwjglNatives);
+                // Start from an empty directory so a .so that the new build no longer ships
+                // cannot linger on java.library.path and shadow the new build.
+                if (nativesTargetDir.isDirectory()) {
+                    FileUtils.deleteDirectory(nativesTargetDir);
+                } else if (nativesTargetDir.exists() && !nativesTargetDir.delete()) {
+                    throw new IOException("Could not remove " + nativesTargetDir);
+                }
                 for (String fileName : fileList) {
                     Tools.copyAssetFile(ctx, "components/" + pathToLwjglNatives + "/" + fileName, rootDir + "/" + pathToLwjglNatives, true);
                 }
-                // After extraction, update the version file so future checks are faster
-                try (InputStream is = am.open("components/lwjgl3/" + lwjglVer + "/version")) {
-                    String versionContent = Tools.read(is);
-                    FileUtils.writeStringToFile(versionFile, versionContent, "UTF-8");
-                } catch (IOException e) {
-                    Log.w("UnpackLwjgl", "Failed to write version file for " + lwjglVer, e);
+                if (!sentinelFile.isFile() || sentinelFile.length() == 0) {
+                    throw new IOException("liblwjgl.so was not extracted for " + lwjglVer);
                 }
+                // Written last, so an interrupted extraction is retried on the next launch.
+                FileUtils.writeStringToFile(nativesMarker, assetVersion, "UTF-8");
             } else {
                 Log.i("UnpackLwjgl", lwjglVer + " is up-to-date with the launcher, continuing...");
             }

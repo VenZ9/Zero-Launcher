@@ -202,7 +202,9 @@ public class JREUtils {
         if (Tools.lwjglNativesDir != null) {
             ldLibraryPath.append(":").append(Tools.lwjglNativesDir);
         } else {
-            ldLibraryPath.append(String.format(":%s/lwjgl-3.3.3-natives/%s", Tools.DIR_DATA, archAsStringAndroid(getDeviceArchitecture())));
+            String lwjglVersion = Tools.sLwjglVersion != null ? Tools.sLwjglVersion : "3.3.3";
+            ldLibraryPath.append(String.format(":%s/lwjgl-%s-natives/%s",
+                    Tools.DIR_DATA, lwjglVersion, archAsStringAndroid(getDeviceArchitecture())));
         }
         LD_LIBRARY_PATH = ldLibraryPath.toString();
     }
@@ -557,6 +559,10 @@ public class JREUtils {
             Log.i("ProfileLaunch", "Performance policy " + perfPolicy.mode.key + " JVM flags: " + perfPolicy.jvmFlags());
         }
         userArgs.add("-Dlog4j2.formatMsgNoLookups=true");
+        // OSHI probes /proc and the termios API while Minecraft builds a crash report.
+        // On Android that path hits the missing setutxent symbol and turns a crash
+        // report into a second crash, so keep OSHI out of the way entirely.
+        userArgs.add("-Doshi.ignore=true");
         userArgs.add("-Dsodium.checks.issue2561=false");
 
         if(LOCAL_RENDERER != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
