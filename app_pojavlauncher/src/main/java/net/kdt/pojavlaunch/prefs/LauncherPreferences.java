@@ -30,11 +30,14 @@ public class LauncherPreferences {
     public static SharedPreferences DEFAULT_PREF;
 
     /** Settings the launcher used to act on and no longer reads. */
-    private static final String[] OBSOLETE_PERFORMANCE_KEYS = {
+    private static final String[] OBSOLETE_KEYS = {
             "bigCoreAffinity", "cs_perf_boost", "cs_perf_big_cores", "thermalTelemetry", "low_pause_gc",
             // A stored true here used to mean "hold the display at its sustained rate" — on many panels
             // that is a 60 FPS ceiling, so the key is retired rather than inherited.
-            "sustainedPerformance"
+            "sustainedPerformance",
+            // The live log console now always streams raw Logger output, so the
+            // old Smart/Raw switch has nothing left to control.
+            "game_log_display_mode"
     };
 
 	public static boolean PREF_IGNORE_NOTCH = false;
@@ -76,7 +79,6 @@ public class LauncherPreferences {
     
     public static boolean PREF_VERIFY_MANIFEST = true;
     public static String PREF_DOWNLOAD_SOURCE = "default";
-    public static String PREF_GAME_LOG_DISPLAY_MODE = "animated_smart";
     public static boolean PREF_SKIP_NOTIFICATION_PERMISSION_CHECK = false;
 
     public static boolean PREF_VSYNC_IN_ZINK = true;
@@ -190,14 +192,13 @@ public class LauncherPreferences {
         // (Android confines the process through cpusets), and the boost switches that used to drive it
         // are now expressed by the performance profile. Dropping the keys stops an old install from
         // carrying a setting nothing reads.
-        for (String obsoleteKey : OBSOLETE_PERFORMANCE_KEYS) {
+        for (String obsoleteKey : OBSOLETE_KEYS) {
             if (DEFAULT_PREF.contains(obsoleteKey)) {
                 DEFAULT_PREF.edit().remove(obsoleteKey).apply();
             }
         }
         PREF_ZINK_PREFER_SYSTEM_DRIVER = DEFAULT_PREF.getBoolean("zinkPreferSystemDriver", false);
         PREF_DOWNLOAD_SOURCE = DEFAULT_PREF.getString("downloadSource", "default");
-        PREF_GAME_LOG_DISPLAY_MODE = DEFAULT_PREF.getString("game_log_display_mode", "animated_smart");
         PREF_VERIFY_MANIFEST = DEFAULT_PREF.getBoolean("verifyManifest", true);
         PREF_SKIP_NOTIFICATION_PERMISSION_CHECK = DEFAULT_PREF.getBoolean(PREF_KEY_SKIP_NOTIFICATION_CHECK, false);
         PREF_VSYNC_IN_ZINK = DEFAULT_PREF.getBoolean("vsync_in_zink", true); // TRUE (env present) = zink obeys the game's swapInterval → uncapped when MC vsync is off; absent env = driver-forced vsync lock

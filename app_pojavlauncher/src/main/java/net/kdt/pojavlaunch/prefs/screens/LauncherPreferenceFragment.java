@@ -105,7 +105,7 @@ public class LauncherPreferenceFragment extends Fragment
     /** Keys shown on the four simple pages (filtered out of Advanced so nothing appears twice). */
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
-            "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
+            "downloadSource", "force_english", "verifyManifest", "notification_permission_request",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "renderer", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -764,10 +764,6 @@ public class LauncherPreferenceFragment extends Fragment
                 items.add(new SettingItem("downloadSource", SettingItem.TYPE_DROPDOWN,
                         "Download server", "Where game files are downloaded from", "default")
                         .setDropdownOptions(new String[]{"Default", "Mirror (China)"}, new String[]{"default", "china"}));
-                items.add(new SettingItem("game_log_display_mode", SettingItem.TYPE_DROPDOWN,
-                        "Game launch logs", "Smart Boot Log trims startup noise cleanly; Full Raw shows all lines", "animated_smart")
-                        .setDropdownOptions(new String[]{"Smart Boot Log (Default)", "Full Raw Logs"},
-                                new String[]{"animated_smart", "full_raw"}));
                 items.add(new SettingItem("force_english", SettingItem.TYPE_SWITCH,
                         "Force English", "Override system language to English", false));
                 items.add(new SettingItem("verifyManifest", SettingItem.TYPE_SWITCH,
@@ -1002,13 +998,6 @@ public class LauncherPreferenceFragment extends Fragment
                     launcherItems.add(new SettingItem("microphone_permission_request", SettingItem.TYPE_SWITCH, getString(R.string.preference_ask_for_microphone_title), getString(R.string.preference_ask_for_microphone_description), false));
                     launcherItems.add(new SettingItem("downloadSource", SettingItem.TYPE_DROPDOWN, getString(R.string.preference_download_source_title), getString(R.string.preference_download_source_description), "default").setDropdownOptions(new String[]{"Default", "Mirror (China)"}, new String[]{"default", "china"}));
                     launcherItems.add(new SettingItem("verifyManifest", SettingItem.TYPE_SWITCH, getString(R.string.preference_verify_manifest_title), getString(R.string.preference_verify_manifest_description), true));
-                    launcherItems.add(new SettingItem("game_log_display_mode", SettingItem.TYPE_DROPDOWN,
-                            "Game Launch Logs",
-                            "Smart Boot Log trims startup noise cleanly; Full Raw shows every line.",
-                            "animated_smart")
-                            .setDropdownOptions(
-                                    new String[]{"Smart Boot Log (Default)", "Full Raw Logs"},
-                                    new String[]{"animated_smart", "full_raw"}));
                     // A9: global animation speed (in-house concept). One
                     // slider retimes every UiMotion animation via MotionSpeed.
                     launcherItems.add(new SettingItem("launcher_animate_speed", SettingItem.TYPE_SLIDER,
