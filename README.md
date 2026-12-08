@@ -32,6 +32,12 @@ The launcher inspects the device's CPU cores, RAM, and thermal profile and deriv
 ### Renderer Safe Mode
 Every renderer choice is tracked per profile. If Minecraft fails twice in a row with the same renderer, Zero Launcher offers a one-tap switch to a compatible fallback (`opengles2` → `opengles3_KW` → `opengles3_ltw` → `opengles_mobileglues`). Native EGL/JVM bootstrap failures are caught before they can hard-crash the process, the profile is updated automatically, and the player is told to reopen the game. The crash streak clears on a clean exit or a deliberate renderer change.
 
+### Discord Rich Presence
+Show off your game status with dynamic Rich Presence, including the Minecraft version, playtime timer, and community links.
+
+### Premium UI
+A completely redesigned Obsidian and Electric Violet interface, including a dedicated Skin Studio.
+
 ### e4mc LAN Hosting
 Enable **e4mc** per profile to host a Minecraft LAN world without port forwarding or router setup. The bundled e4mc agent is copied into the launcher data directory and injected at launch with `-javaagent`. Injection failures are non-fatal — the game still launches normally.
 
@@ -85,7 +91,7 @@ cd Zero-Launcher
 
 Release signing is optional for local builds. Set `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` to sign with your own keystore; CI does the same from GitHub Secrets.
 
-The GitHub Actions workflow (`.github/workflows/build.yml`) builds both a debug APK and a signed release APK and uploads them as the `ZeroLauncher-APKs` artifact.
+The GitHub Actions workflow (`.github/workflows/build.yml`) builds **only a signed release APK**, runs R8/ProGuard minification, and uploads it as the `ZeroLauncher-Release` artifact.
 
 ---
 
