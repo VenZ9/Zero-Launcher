@@ -256,9 +256,21 @@ public class MinecraftDownloader {
 
     private JSONArray nativeSourceFingerprint() throws Exception {
         JSONArray array=new JSONArray();
-        java.util.ArrayList<File> sorted=new java.util.ArrayList<>(mDeclaredNatives);
+        java.util.ArrayList<File> sorted=availableNativeSources();
         sorted.sort((a,b)->a.getAbsolutePath().compareTo(b.getAbsolutePath()));
         for(File source:sorted){JSONObject o=new JSONObject();o.put("path",source.getAbsolutePath());o.put("size",source.length());o.put("mtime",source.lastModified());array.put(o);}return array;
+    }
+
+    /**
+     * Native archives that were actually downloaded. Extraction is best-effort, so an
+     * optional AAR that was skipped (offline, 404, mirror miss) must never be opened.
+     */
+    private java.util.ArrayList<File> availableNativeSources() {
+        java.util.ArrayList<File> available=new java.util.ArrayList<>(mDeclaredNatives.size());
+        for(File source:mDeclaredNatives){
+            if(source.isFile() && source.length() > 0) available.add(source);
+        }
+        return available;
     }
 
     private boolean isNativeCacheValid(File target,String versionName){
@@ -282,7 +294,14 @@ public class MinecraftDownloader {
 
     private void extractNatives(String versionName) throws IOException {
         if(mDeclaredNatives.isEmpty()) return;
-        int totalCount=mDeclaredNatives.size();
+        java.util.ArrayList<File> nativeSources=availableNativeSources();
+        if(nativeSources.isEmpty()){
+            // The AAR download is best-effort. Keep any existing cache and let JNA use
+            // the launcher's bundled dispatch instead of crashing on a missing file.
+            Log.w("NativeCache","No native archives available for "+versionName+"; skipping extraction");
+            return;
+        }
+        int totalCount=nativeSources.size();
         File targetDirectory=new File(Tools.DIR_CACHE,"natives/"+versionName);
         if(isNativeCacheValid(targetDirectory,versionName)){
             Log.i("NativeCache","Verified cache hit for "+versionName);return;
@@ -294,7 +313,7 @@ public class MinecraftDownloader {
         org.apache.commons.io.FileUtils.deleteDirectory(tempDirectory);FileUtils.ensureDirectory(tempDirectory);
         try{
             NativesExtractor extractor=new NativesExtractor(tempDirectory);int count=0;
-            for(File source:mDeclaredNatives){extractor.extractFromAar(source);count++;ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT,count*100/totalCount,R.string.newdl_extracting_native_libraries,count,totalCount);}
+            for(File source:nativeSources){extractor.extractFromAar(source);count++;ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT,count*100/totalCount,R.string.newdl_extracting_native_libraries,count,totalCount);}
             writeNativeManifest(tempDirectory,versionName);
             org.apache.commons.io.FileUtils.deleteDirectory(backupDirectory);
             if(targetDirectory.exists()&&!targetDirectory.renameTo(backupDirectory))throw new IOException("Could not stage old native cache");
@@ -600,6 +619,21 @@ public class MinecraftDownloader {
     }
 
     /**
+     * JNA publishes its Android natives as a separate AAR on Maven Central. Mojang
+     * builds carry a vendor suffix (for example 5.19.1-mojang) that only exists as a
+     * jar; the matching Android natives live under the plain upstream version.
+     * @return the version whose AAR holds the Android natives, or null if this is not
+     *         the JNA core artifact.
+     */
+    private static String jnaAarVersion(DependentLibrary dependentLibrary) {
+        String[] parts = dependentLibrary.name.split(":");
+        if(parts.length < 3 || !parts[0].equals("net.java.dev.jna") || !parts[1].equals("jna")) return null;
+        String version = parts[2];
+        int qualifier = version.indexOf('-');
+        return qualifier > 0 ? version.substring(0, qualifier) : version;
+    }
+
+    /**
      * Schedule the download of an AAR library containing the required natives, for later extraction
      * and adding to the library path.
      * @param baseRepository the source Maven repository to download from.
@@ -607,7 +641,11 @@ public class MinecraftDownloader {
      * @throws IOException in case if download scheduling fails.
      */
     private void scheduleNativeLibraryDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
-        String path = FileUtils.removeExtension(Tools.artifactToPath(dependentLibrary)) + ".aar";
+        String aarVersion = jnaAarVersion(dependentLibrary);
+        if(aarVersion == null) return;
+        // Do not derive this from artifactToPath(): a "-mojang" build points at a jar
+        // path whose .aar sibling does not exist on Maven Central.
+        String path = "net/java/dev/jna/jna/" + aarVersion + "/jna-" + aarVersion + ".aar";
         String downloadUrl = baseRepository + path;
         File targetPath = new File(Tools.DIR_HOME_LIBRARY, path);
         mDeclaredNatives.add(targetPath);
@@ -648,7 +686,20 @@ public class MinecraftDownloader {
                 skipIfFailed = true;
             }
             if(!LauncherPreferences.PREF_CHECK_LIBRARY_SHA) sha1 = null;
-            scheduleDownload(new File(Tools.DIR_HOME_LIBRARY, libArtifactPath),
+            File libraryTarget = new File(Tools.DIR_HOME_LIBRARY, libArtifactPath);
+            // Version manifests may ship natives directly as .aar artifacts. Download them
+            // like any library and remember them for extraction.
+            if(libArtifactPath.endsWith(".aar")) {
+                if(!mDeclaredNatives.contains(libraryTarget)) {
+                    mDeclaredNatives.add(libraryTarget);
+                    scheduleDownload(libraryTarget,
+                            DownloadMirror.DOWNLOAD_CLASS_LIBRARIES,
+                            url, sha1, size, skipIfFailed
+                    );
+                }
+                continue;
+            }
+            scheduleDownload(libraryTarget,
                     DownloadMirror.DOWNLOAD_CLASS_LIBRARIES,
                     url, sha1, size, skipIfFailed
             );

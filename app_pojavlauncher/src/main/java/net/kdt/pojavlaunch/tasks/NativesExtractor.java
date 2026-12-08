@@ -31,6 +31,7 @@ public class NativesExtractor {
      */
     private static ArrayList<String> createLibraryBlacklist() {
         String[] includedLibraryNames = new File(Tools.NATIVE_LIB_DIR).list();
+        if(includedLibraryNames == null) return new ArrayList<>();
         ArrayList<String> blacklist = new ArrayList<>(includedLibraryNames.length);
         for(String libraryName : includedLibraryNames) {
             // allow overriding jnidispatch (as the integrated version may be too old)
@@ -57,6 +58,9 @@ public class NativesExtractor {
     }
 
     public void extractFromAar(File source) throws IOException {
+        if(source == null || !source.isFile() || source.length() == 0) {
+            throw new IOException("Native archive is missing or empty: " + source);
+        }
         byte[] buffer = new byte[8192];
         try (FileInputStream fileInputStream = new FileInputStream(source);
              ZipInputStream zipInputStream = new ZipInputStream(fileInputStream)) {
