@@ -599,6 +599,20 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="log_view_button_output_off">LOG</string>
     <string name="log_view_button_output_on">LOG</string>
     <string name="log_view_label_log_output">ZERO LAUNCHER • LIVE GAME LOG</string>
+
+    <!-- Zero Launcher live game log console -->
+    <string name="zero_log_title" translatable="false">ZERO LAUNCHER // LIVE LOG</string>
+    <string name="zero_log_live" translatable="false">LIVE</string>
+    <string name="zero_log_scroll" translatable="false">SCROLL</string>
+    <string name="zero_log_clear" translatable="false">CLEAR</string>
+    <string name="zero_log_copy" translatable="false">COPY</string>
+    <string name="zero_log_share" translatable="false">SHARE</string>
+    <string name="zero_log_filter_hint" translatable="false">Filter logs…  e.g. Exception</string>
+    <string name="zero_log_count_empty" translatable="false">0 lines • LIVE</string>
+    <string name="zero_log_crash" translatable="false">CRASH · %1$s</string>
+    <string name="zero_log_crash_unknown" translatable="false">Game crashed</string>
+    <string name="zero_log_close" translatable="false">Close log</string>
+    <string name="zero_log_clear_filter" translatable="false">Clear filter</string>
     <string name="cs_cli_ascii_logo" translatable="false">   ██████╗ ███████╗\n  ██╔════╝ ██╔════╝\n  ██║      ███████╗\n  ╚██████╗ ███████║\n   ╚═════╝ ╚══════╝</string>
     <string name="execute_jar_failed_to_read_file">Failed to read the .jar file</string>
     <string name="execute_jar_incompatible_runtime">Execute .jar feature is not compatible with Java %d</string>

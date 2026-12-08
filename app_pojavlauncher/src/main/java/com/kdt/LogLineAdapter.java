@@ -35,14 +35,14 @@ public class LogLineAdapter extends RecyclerView.Adapter<LogLineAdapter.LineVH> 
         }
     }
 
-    private static final int MAX_LINES = 400;
+    private static final int MAX_LINES = 2000;
     private final List<LogLine> mRaw = new ArrayList<>();
     private final List<LogLine> mVisible = new ArrayList<>();
     @Nullable private String mFilter;
 
     public void appendLine(LogLine line) {
         if (mRaw.size() >= MAX_LINES) {
-            int remove = Math.min(40, mRaw.size());
+            int remove = Math.min(200, mRaw.size());
             mRaw.subList(0, remove).clear();
             refilter();
             // Continue and append the newest event. The previous implementation
@@ -98,12 +98,11 @@ public class LogLineAdapter extends RecyclerView.Adapter<LogLineAdapter.LineVH> 
         notifyDataSetChanged();
     }
 
-    /** All lines (or the filtered view) as one plain-text blob for share/copy. */
+    /** Every line in the session as one plain-text blob for copy/share. */
     @NonNull
     public String dumpText() {
         StringBuilder sb = new StringBuilder();
-        List<LogLine> src = mFilter == null ? mRaw : mVisible;
-        for (LogLine l : src) sb.append(l.raw).append('\n');
+        for (LogLine l : mRaw) sb.append(l.raw).append('\n');
         return sb.toString();
     }
 
