@@ -40,6 +40,7 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -79,6 +80,10 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
 
         mTouchPad = findViewById(R.id.main_touchpad);
         mLoggerView = findViewById(R.id.launcherLoggerView);
+        // The console is hidden until the user taps "View output". Keep it
+        // attached in the background so a JVM crash that happens before it is
+        // opened still reaches the adapter instead of only latestlog.txt.
+        mLoggerView.beginBackgroundCapture();
         mMousePointerImageView = findViewById(R.id.main_mouse_pointer);
         mTextureView = findViewById(R.id.installmod_surfaceview);
         mGestureDetector = new GestureDetector(this, new SingleTapConfirm());
@@ -169,7 +174,10 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             if (javaArgs != null) {
                 startModInstaller(null, javaArgs);
             }else if(jarPath != null) {
-                startModInstaller(new File(jarPath), null);
+                // View.post() runs after onAttachedToWindow(), which is where
+                // beginBackgroundCapture() installs the native log listener.
+                // Starting the JVM from there guarantees the first line is captured.
+                mLoggerView.post(() -> startModInstaller(new File(jarPath), null, true));
             }else if(resourceUri != null) {
                 ProgressDialog barrierDialog = Tools.getWaitingDialog(this, R.string.multirt_progress_caching);
                 PojavApplication.sExecutorService.execute(()->{
@@ -206,10 +214,24 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     }
 
     public Runtime selectRuntime(File modFile) {
-        int javaVersion = getJavaVersion(modFile);
+        return selectRuntime(modFile, false);
+    }
+
+    /**
+     * @param directJar true when the user picked an arbitrary .jar through the
+     *                  "Run .jar" entry point. Such archives (e.g. the OptiFine
+     *                  1.21.11 installer) ship their UI as Java 8 bytecode but
+     *                  also contain Java 21 classes, so the whole archive must
+     *                  be scanned and Java 21 must be allowed.
+     */
+    public Runtime selectRuntime(File modFile, boolean directJar) {
+        int javaVersion = getJavaVersion(modFile, directJar);
         if(javaVersion == -1) {
             finalErrorDialog(getString(R.string.execute_jar_failed_to_read_file));
             return null;
+        }
+        if (directJar) {
+            return selectRuntimeForDirectJar(javaVersion);
         }
         String nearestRuntime = MultiRTUtils.getNearestJreName(javaVersion);
         if(nearestRuntime == null) {
@@ -248,6 +270,42 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
         return selectedRuntime;
     }
 
+    /**
+     * Direct .jar execution is not limited by the <=17 installer cap: the same
+     * caciocavallo 17 shim is what runs Minecraft on Java 21, so a jar that
+     * actually needs 21 (OptiFine 1.21.11) can use the Java 21 runtime.
+     * Prefer the smallest runtime >= the required version (21 when available),
+     * and only fall back above 21 with an explicit warning.
+     */
+    private Runtime selectRuntimeForDirectJar(int javaVersion) {
+        Runtime bestUpTo21 = null;
+        Runtime bestNewer = null;
+        for (Runtime candidate : MultiRTUtils.getInstalledRuntimes()) {
+            if (candidate == null || candidate.javaVersion < javaVersion) continue;
+            if (candidate.javaVersion <= 21) {
+                if (bestUpTo21 == null || candidate.javaVersion < bestUpTo21.javaVersion) {
+                    bestUpTo21 = candidate;
+                }
+            } else if (bestNewer == null || candidate.javaVersion < bestNewer.javaVersion) {
+                bestNewer = candidate;
+            }
+        }
+        Runtime chosen = bestUpTo21 != null ? bestUpTo21 : bestNewer;
+        if (chosen == null) {
+            finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion));
+            return null;
+        }
+        if (chosen.javaVersion > 21) {
+            Logger.appendToLog("Warning: no Java 21 runtime installed; trying "
+                    + chosen.name + " (Java " + chosen.javaVersion
+                    + "). The AWT shim is untested above Java 21.");
+        }
+        Runtime selected = MultiRTUtils.forceReread(chosen.name);
+        Log.i("JavaGUILauncher", "Direct .jar needs Java " + javaVersion
+                + "; selected " + selected.name + " (Java " + selected.javaVersion + ")");
+        return selected;
+    }
+
     private File findModPath(List<String> argList) {
         int argsSize = argList.size();
         for(int i = 0; i < argsSize; i++) {
@@ -263,25 +321,37 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     }
 
     private void startModInstaller(File modFile, String javaArgs) {
+        startModInstaller(modFile, javaArgs, false);
+    }
+
+    private void startModInstaller(File modFile, String javaArgs, boolean directJar) {
         new Thread(() -> {
-            // Maybe replace with more advanced arg parsing logic later
-            List<String> argList = javaArgs != null ? Arrays.asList(javaArgs.split(" ")) : null;
-            File selectedMod = modFile;
-            if(selectedMod == null && argList != null) {
-                // If modFile is not specified directly, try to extract the -jar argument from the javaArgs
-                selectedMod = findModPath(argList);
+            try {
+                // Maybe replace with more advanced arg parsing logic later
+                List<String> argList = javaArgs != null ? Arrays.asList(javaArgs.split(" ")) : null;
+                File selectedMod = modFile;
+                if(selectedMod == null && argList != null) {
+                    // If modFile is not specified directly, try to extract the -jar argument from the javaArgs
+                    selectedMod = findModPath(argList);
+                }
+                Runtime selectedRuntime;
+                if(selectedMod == null || DEFAULT_PREF.getBoolean("disable_autojre_select", false)) {
+                    // If we are unable to find out the path to the mod or the user explicitly desires so, we use the default runtime
+                    selectedRuntime = MultiRTUtils.forceReread(LauncherPreferences.PREF_DEFAULT_RUNTIME);
+                }else {
+                    // Autoselect it properly in the other case.
+                    selectedRuntime = selectRuntime(selectedMod, directJar);
+                    // If the selection failed, just return. The autoselect function has already shown the dialog.
+                    if(selectedRuntime == null) return;
+                }
+                Logger.appendToLog("=== JAR RUNTIME: " + selectedRuntime.name
+                        + " (Java " + selectedRuntime.javaVersion + ") ===");
+                launchJavaRuntime(selectedRuntime, modFile, argList);
+            } catch (Throwable th) {
+                Logger.appendToLog("=== START MOD INSTALLER FAILED ===");
+                Logger.appendToLog(Log.getStackTraceString(th));
+                runOnUiThread(() -> Tools.showError(this, th, true));
             }
-            Runtime selectedRuntime;
-            if(selectedMod == null || DEFAULT_PREF.getBoolean("disable_autojre_select", false)) {
-                // If we are unable to find out the path to the mod or the user explicitly desires so, we use the default runtime
-                selectedRuntime = MultiRTUtils.forceReread(LauncherPreferences.PREF_DEFAULT_RUNTIME);
-            }else {
-                // Autoselect it properly in the other case.
-                selectedRuntime = selectRuntime(selectedMod);
-                // If the selection failed, just return. The autoselect function has already shown the dialog.
-                if(selectedRuntime == null) return;
-            }
-            launchJavaRuntime(selectedRuntime, modFile, argList);
         }, "JREMainThread").start();
     }
 
@@ -405,8 +475,17 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
 
             Logger.appendToLog("Info: Java arguments: " + Arrays.toString(javaArgList.toArray(new String[0])));
 
+            File launchedJar = modFile;
+            if (launchedJar == null && javaArgs != null) launchedJar = findModPath(javaArgs);
+            Logger.appendToLog("=== LAUNCHING JAR: "
+                    + (launchedJar != null ? launchedJar.getAbsolutePath() : "(no -jar)") + " ===");
+            Logger.appendToLog("Using JVM: "
+                    + MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath());
+
             JREUtils.launchJavaVM(this, runtime,null,javaArgList, LauncherPreferences.PREF_CUSTOM_JAVA_ARGS);
         } catch (Throwable th) {
+            Logger.appendToLog("=== JVM LAUNCH FAILED ===");
+            Logger.appendToLog(Log.getStackTraceString(th));
             Tools.showError(this, th, true);
         }
     }
@@ -427,6 +506,19 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     }
 
     public int getJavaVersion(File modFile) {
+        return getJavaVersion(modFile, false);
+    }
+
+    /**
+     * @param scanEveryClass when true, returns the highest class-file version
+     *                       present in the archive rather than only the version
+     *                       of the manifest's Main-Class. OptiFine 1.21.11 is
+     *                       the motivating case: its installer UI is Java 8
+     *                       bytecode, but the jar also carries Java 21 classes
+     *                       that the installer can load, so main-class-only
+     *                       detection picked a runtime that was too old.
+     */
+    public int getJavaVersion(File modFile, boolean scanEveryClass) {
         try (ZipFile zipFile = new ZipFile(modFile)){
             ZipEntry manifest = zipFile.getEntry("META-INF/MANIFEST.MF");
             if(manifest == null) return -1;
@@ -439,23 +531,46 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             ZipEntry mainClassFile = zipFile.getEntry(mainClass);
             if(mainClassFile == null) return -1;
 
-            InputStream classStream = zipFile.getInputStream(mainClassFile);
-            byte[] bytesWeNeed = new byte[8];
-            int readCount = classStream.read(bytesWeNeed);
-            classStream.close();
-            if(readCount < 8) return -1;
+            int mainVersion = readClassVersion(zipFile, mainClassFile);
+            if(mainVersion < 46) return -1;
+            int requiredVersion = mainVersion;
 
-            ByteBuffer byteBuffer = ByteBuffer.wrap(bytesWeNeed);
-            if(byteBuffer.getInt() != 0xCAFEBABE) return -1;
-            short minorVersion = byteBuffer.getShort();
-            short majorVersion = byteBuffer.getShort();
-            Log.i("JavaGUILauncher", majorVersion+","+minorVersion);
-            return classVersionToJavaVersion(majorVersion);
+            if (scanEveryClass) {
+                Enumeration<? extends ZipEntry> entries = zipFile.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry entry = entries.nextElement();
+                    if (!entry.getName().endsWith(".class")) continue;
+                    int version = readClassVersion(zipFile, entry);
+                    if (version > requiredVersion) requiredVersion = version;
+                }
+            }
+
+            Log.i("JavaGUILauncher", "main class Java " + classVersionToJavaVersion(mainVersion)
+                    + ", required Java " + classVersionToJavaVersion(requiredVersion)
+                    + (scanEveryClass ? " (scanned every class)" : ""));
+            return classVersionToJavaVersion(requiredVersion);
         }catch (Exception e) {
             Log.e("JavaVersion", "Exception thrown", e);
             return -1;
         }
     }
+
+    /** Reads the major class-file version from an archive entry, or -1. */
+    private static int readClassVersion(ZipFile zipFile, ZipEntry entry) {
+        try (InputStream classStream = zipFile.getInputStream(entry)) {
+            byte[] bytesWeNeed = new byte[8];
+            int readCount = classStream.read(bytesWeNeed);
+            if(readCount < 8) return -1;
+
+            ByteBuffer byteBuffer = ByteBuffer.wrap(bytesWeNeed);
+            if(byteBuffer.getInt() != 0xCAFEBABE) return -1;
+            byteBuffer.getShort(); // minor version
+            return byteBuffer.getShort() & 0xFFFF;
+        } catch (IOException e) {
+            return -1;
+        }
+    }
+
     public static int classVersionToJavaVersion(int majorVersion) {
         if(majorVersion < 46) return 2; // there isn't even an arm64 port of jre 1.1 (or anything before 1.8 in fact)
         return majorVersion - 44;

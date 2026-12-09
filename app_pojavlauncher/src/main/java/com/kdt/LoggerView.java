@@ -66,6 +66,7 @@ public class LoggerView extends ConstraintLayout {
     private final ArrayDeque<String> mPendingLines = new ArrayDeque<>();
     private boolean mFlushScheduled = false;
     private boolean mListening = false;
+    private boolean mBackgroundCapture = false;
     private boolean mAutoScroll = true;
     private boolean mCrashed = false;
     private String mCrashReason;
@@ -183,12 +184,25 @@ public class LoggerView extends ConstraintLayout {
         updateLivePulse();
     }
 
+    /**
+     * Keep the live log attached even while the console is hidden. The
+     * Java GUI launcher calls this before starting a .jar, because a crash
+     * that happens before the user taps "View output" would otherwise only
+     * reach latestlog.txt and the console would open completely blank.
+     */
+    public void beginBackgroundCapture() {
+        mBackgroundCapture = true;
+        updateListening();
+    }
+
     @Override
     public void setVisibility(int visibility) {
         super.setVisibility(visibility);
         if (mAdapter == null) return;
         if (visibility == View.VISIBLE) {
             updateListening();
+            updateStatus();
+            if (mAutoScroll) scrollToEnd(false);
         } else {
             updateListening();
             clearForHide();
@@ -238,7 +252,8 @@ public class LoggerView extends ConstraintLayout {
 
     private void updateListening() {
         if (mLogListener == null) return;
-        boolean shouldListen = getVisibility() == View.VISIBLE && isAttachedToWindow();
+        boolean shouldListen = isAttachedToWindow()
+                && (mBackgroundCapture || getVisibility() == View.VISIBLE);
         if (shouldListen == mListening) return;
         mListening = shouldListen;
 
@@ -257,6 +272,12 @@ public class LoggerView extends ConstraintLayout {
     }
 
     private void clearForHide() {
+        if (mBackgroundCapture) {
+            // Keep the captured history: the console is hidden but the JVM is
+            // still running, and reopening it must show what happened meanwhile.
+            updateStatus();
+            return;
+        }
         if (mFlushRunnable != null) removeCallbacks(mFlushRunnable);
         mFlushScheduled = false;
         synchronized (mPendingLines) {
