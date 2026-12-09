@@ -559,10 +559,15 @@ public class JREUtils {
             Log.i("ProfileLaunch", "Performance policy " + perfPolicy.mode.key + " JVM flags: " + perfPolicy.jvmFlags());
         }
         userArgs.add("-Dlog4j2.formatMsgNoLookups=true");
-        // OSHI probes /proc and the termios API while Minecraft builds a crash report.
-        // On Android that path hits the missing setutxent symbol and turns a crash
-        // report into a second crash, so keep OSHI out of the way entirely.
+        // OSHI probes /proc, udev and the utmp/termios API while Minecraft builds a
+        // crash report. Android bionic has no setutxent(), and the FFM call fails
+        // with an Error rather than an Exception, so the report becomes a second
+        // crash. whocommand=true makes OSHI parse `who` instead of calling
+        // setutxent(); allowudev=false stops it from loading libudev on bionic.
         userArgs.add("-Doshi.ignore=true");
+        userArgs.add("-Doshi.os.linux.allowudev=false");
+        userArgs.add("-Doshi.os.unix.whocommand=true");
+        userArgs.add("-Dfullscreen=false");
         userArgs.add("-Dsodium.checks.issue2561=false");
 
         if(LOCAL_RENDERER != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);

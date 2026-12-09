@@ -543,7 +543,9 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         // This never changes Minecraft's FPS limit or VSync choice.
         MCOptionUtils.load();
         applySurfaceFrameRate(surface);
-        MCOptionUtils.set("fullscreen", "off");
+        // Minecraft's option parser expects a boolean here; "off" makes it log
+        // "Error parsing option value off" and ignore the value.
+        MCOptionUtils.set("fullscreen", "false");
         MCOptionUtils.set("overrideWidth", String.valueOf(windowWidth));
         MCOptionUtils.set("overrideHeight", String.valueOf(windowHeight));
         MCOptionUtils.save();
