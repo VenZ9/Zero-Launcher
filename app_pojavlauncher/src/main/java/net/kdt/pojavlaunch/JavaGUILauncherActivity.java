@@ -46,6 +46,9 @@ import java.util.zip.ZipFile;
 
 public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouchListener {
 
+    /** Absolute path of a .jar to execute directly (the launcher caches the picked document first). */
+    public static final String INTENT_EXTRA_JAR_PATH = "jarPath";
+
     private AWTCanvasView mTextureView;
     private LoggerView mLoggerView;
     private TouchCharInput mTouchCharInput;
@@ -161,9 +164,12 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             }
             final String javaArgs = extras.getString("javaArgs");
             final Uri resourceUri = (Uri) extras.getParcelable("modUri");
+            final String jarPath = extras.getString(INTENT_EXTRA_JAR_PATH);
             if(extras.getBoolean("openLogOutput", false)) openLogOutput(null);
             if (javaArgs != null) {
                 startModInstaller(null, javaArgs);
+            }else if(jarPath != null) {
+                startModInstaller(new File(jarPath), null);
             }else if(resourceUri != null) {
                 ProgressDialog barrierDialog = Tools.getWaitingDialog(this, R.string.multirt_progress_caching);
                 PojavApplication.sExecutorService.execute(()->{

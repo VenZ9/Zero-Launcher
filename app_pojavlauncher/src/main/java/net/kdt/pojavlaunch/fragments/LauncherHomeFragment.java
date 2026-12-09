@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.fragments;
 
 import android.app.Activity;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -8,10 +9,12 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Base64;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -20,6 +23,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.widget.NestedScrollView;
@@ -32,6 +37,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.kdt.mcgui.mcAccountSpinner;
 import net.kdt.pojavlaunch.PojavProfile;
 
+import net.kdt.pojavlaunch.JavaGUILauncherActivity;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.ProfileLogActivity;
 import net.kdt.pojavlaunch.R;
@@ -54,6 +60,9 @@ import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import android.widget.ProgressBar;
 
 import com.kdt.mcgui.ProgressLayout;
@@ -155,6 +164,10 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private android.animation.ValueAnimator mDlShimmer;
     private int mDlLastProgress = 0;
     private final Runnable mDlHideRunnable = () -> showDlPill(false);
+
+    // ── "Run .jar" picker (standalone installers / server tools) ──
+    private final ActivityResultLauncher<String[]> mRunJarPicker =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onRunJarPicked);
 
     public LauncherHomeFragment() {
         super(R.layout.fragment_launcher_home);
@@ -292,6 +305,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         View qPerf = view.findViewById(R.id.lh_quick_perf);
         View qOptions = view.findViewById(R.id.lh_quick_options);
         View qServers = view.findViewById(R.id.lh_quick_servers);
+        View qRunJar = view.findViewById(R.id.lh_quick_runjar);
         if (qRenderer != null) qRenderer.setOnClickListener(v -> showQuickRendererPicker());
         if (qPerf != null) qPerf.setOnClickListener(v -> cyclePerformanceModeQuick());
         if (qOptions != null) qOptions.setOnClickListener(v -> openQuickMcOptions());
@@ -300,7 +314,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 startActivity(new Intent(getActivity(), net.kdt.pojavlaunch.servers.ServerHubActivity.class));
             }
         });
-        UiMotion.pressFeedback(qRenderer, qPerf, qOptions, qServers);
+        if (qRunJar != null) {
+            qRunJar.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                pickJarToRun();
+            });
+        }
+        UiMotion.pressFeedback(qRenderer, qPerf, qOptions, qServers, qRunJar);
 
         // One pass of elastic press feedback for everything on the stage.
         UiMotion.attachTouchFeedback(view.findViewById(R.id.lh_content));
@@ -1792,6 +1812,45 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             return;
         }
         MinecraftOptionsDialog.show(this, p);
+    }
+
+    /** Open the system picker for a standalone executable .jar. */
+    private void pickJarToRun() {
+        mRunJarPicker.launch(new String[]{"application/java-archive", "*/*"});
+    }
+
+    private void onRunJarPicked(@Nullable Uri uri) {
+        if (uri == null || !isAdded()) return;
+        final Context appContext = requireContext().getApplicationContext();
+        final Activity activity = requireActivity();
+        final ProgressDialog waiting = Tools.getWaitingDialog(activity, R.string.multirt_progress_caching);
+        PojavApplication.sExecutorService.execute(() -> {
+            File output = new File(Tools.DIR_CACHE, "temp_execute.jar");
+            boolean copied = false;
+            try (InputStream in = appContext.getContentResolver().openInputStream(uri);
+                 FileOutputStream out = new FileOutputStream(output)) {
+                if (in == null) throw new IOException("No content stream for " + uri);
+                byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                copied = true;
+            } catch (IOException e) {
+                Log.w(TAG, "Could not cache the selected .jar", e);
+            }
+            final boolean didCopy = copied;
+            activity.runOnUiThread(() -> {
+                waiting.dismiss();
+                if (!didCopy) {
+                    Toast.makeText(appContext, R.string.execute_jar_failed_to_read_file,
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Intent intent = new Intent(appContext, JavaGUILauncherActivity.class);
+                intent.putExtra(JavaGUILauncherActivity.INTENT_EXTRA_JAR_PATH, output.getAbsolutePath());
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                appContext.startActivity(intent);
+            });
+        });
     }
 
     private void showQuickRendererPicker() {

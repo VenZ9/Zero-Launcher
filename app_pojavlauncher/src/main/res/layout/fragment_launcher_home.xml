@@ -867,6 +867,7 @@
                             android:id="@+id/lh_quick_servers"
                             android:layout_width="wrap_content"
                             android:layout_height="38dp"
+                            android:layout_marginEnd="8dp"
                             android:background="@drawable/bg_zero_pill_1px"
                             android:clickable="true"
                             android:focusable="true"
@@ -887,6 +888,35 @@
                                 android:layout_marginStart="8dp"
                                 android:fontFamily="@font/zero_display"
                                 android:text="Server Hub"
+                                android:textColor="@color/zero_text_primary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Run a standalone .jar (installer, server tool, ...) -->
+                        <LinearLayout
+                            android:id="@+id/lh_quick_runjar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_zero_pill_1px"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_jar_import"
+                                app:tint="@color/zero_accent_light" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:fontFamily="@font/zero_display"
+                                android:text="@string/zero_home_run_jar"
                                 android:textColor="@color/zero_text_primary"
                                 android:textSize="12sp" />
                         </LinearLayout>
