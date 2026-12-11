@@ -144,6 +144,13 @@
             android:exported="false"
             android:screenOrientation="sensorLandscape" />
 
+        <!-- In-app clip player: local files only, black full-screen, no permissions. -->
+        <activity
+            android:name=".VideoPlayerActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation|uiMode"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
         <activity android:name=".ShowErrorActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:theme="@style/Theme.AppCompat.DayNight.Dialog" />

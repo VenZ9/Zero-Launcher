@@ -61,4 +61,11 @@
     <string name="zero_shot_delete">Delete screenshot</string>
     <string name="zero_shot_delete_title">Delete screenshot?</string>
     <string name="zero_shot_no_viewer">No app can open this image</string>
+
+    <!-- In-app capture viewers -->
+    <string name="zero_shot_viewer_close">Close screenshot</string>
+    <string name="zero_shot_viewer_hint">Tap anywhere to close</string>
+    <string name="zero_shot_viewer_error">Could not open this screenshot</string>
+    <string name="zero_video_back">Back</string>
+    <string name="zero_video_error">Could not play this video</string>
 </resources>

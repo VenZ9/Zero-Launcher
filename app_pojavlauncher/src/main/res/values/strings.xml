@@ -1295,11 +1295,11 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="zero_capture_hide_controls">Hide/Show Settings</string>
     <string name="zero_controls_kicker">GAME HUD</string>
     <string name="zero_controls_title">On-Screen Controls</string>
-    <string name="zero_controls_subtitle">Hide the overlay or lower its opacity.</string>
-    <string name="zero_controls_hide">Hide Controls</string>
+    <string name="zero_controls_subtitle">Hide the floating HUD or lower its opacity. Game controls stay usable.</string>
+    <string name="zero_controls_hide">Hide In-Game HUD</string>
     <string name="zero_controls_opacity">OPACITY</string>
     <string name="zero_controls_percent">%1$d%%</string>
     <string name="zero_controls_percent_default">100%</string>
-    <string name="zero_controls_hint">Controls fade but keep their tap targets.</string>
+    <string name="zero_controls_hint">Hidden HUD keeps an invisible tap target. Reset it in Launcher Settings → Controls.</string>
     <string name="zero_controls_done">Done</string>
 </resources>

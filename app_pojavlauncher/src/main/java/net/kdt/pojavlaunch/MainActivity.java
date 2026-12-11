@@ -72,6 +72,7 @@ import net.kdt.pojavlaunch.customcontrols.mouse.HotbarView;
 import net.kdt.pojavlaunch.customcontrols.mouse.Touchpad;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.prefs.SharedSettings;
 import android.content.SharedPreferences;
 import android.widget.TextView;
 import net.kdt.pojavlaunch.prefs.QuickSettingSideDialog;
@@ -1242,7 +1243,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         TextView opacityValue = content.findViewById(R.id.text_opacity_value);
 
         final SharedPreferences prefs = getSharedPreferences(PREFS_CONTROLS, MODE_PRIVATE);
-        boolean hidden = prefs.getBoolean(KEY_HIDE_CONTROLS, false);
+        boolean hidden = readHudHidden();
         int opacity = Math.max(10, Math.min(100, prefs.getInt(KEY_CONTROL_OPACITY, 100)));
 
         hideSwitch.setChecked(hidden);
@@ -1255,7 +1256,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
 
         hideSwitch.setOnCheckedChangeListener((button, checked) -> {
-            prefs.edit().putBoolean(KEY_HIDE_CONTROLS, checked).apply();
+            setHudHidden(checked);
             opacityBar.setEnabled(!checked);
             applyControlVisibilityPrefs();
         });
@@ -1296,7 +1297,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     /** Re-applies the saved hide flag and opacity to the floating HUD only. */
     private void applyControlVisibilityPrefs() {
         SharedPreferences prefs = getSharedPreferences(PREFS_CONTROLS, MODE_PRIVATE);
-        boolean hidden = prefs.getBoolean(KEY_HIDE_CONTROLS, false);
+        boolean hidden = readHudHidden();
         int opacity = Math.max(10, Math.min(100, prefs.getInt(KEY_CONTROL_OPACITY, 100)));
 
         // Game controls (joystick, buttons, touchpad) are deliberately untouched:
@@ -1307,19 +1308,49 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         if (mDrawerPullButton != null) {
             boolean drawerHasButton = mControlLayout != null && mControlLayout.hasMenuButton();
-            mDrawerPullButton.setVisibility(hidden || drawerHasButton
-                    ? View.GONE : View.VISIBLE);
+            if (drawerHasButton) {
+                mDrawerPullButton.setVisibility(View.GONE);
+            } else {
+                // Never GONE/INVISIBLE while hidden: ViewGroup touch dispatch skips
+                // non-VISIBLE children, which would make the drawer unreachable and
+                // trap the player in game. Alpha 0 hides it but keeps it tappable.
+                mDrawerPullButton.setVisibility(View.VISIBLE);
+            }
         }
         // Let the diagnostic chips pick up the new flag immediately.
         refreshDiagnosticHudTicker();
     }
 
     private void applyControlOpacity(float alpha) {
-        if (mDrawerPullButton != null) mDrawerPullButton.setAlpha(alpha);
+        // The hidden HUD keeps a transparent but fully clickable handle.
+        float drawerAlpha = mHudHidden ? 0f : alpha;
+        if (mDrawerPullButton != null) mDrawerPullButton.setAlpha(drawerAlpha);
         if (mFpsChip != null) mFpsChip.setAlpha(alpha);
         if (mMemChip != null) mMemChip.setAlpha(alpha);
         if (mThermalChip != null) mThermalChip.setAlpha(alpha);
         if (mKeystrokesOverlay != null) mKeystrokesOverlay.setAlpha(alpha);
+    }
+
+    /**
+     * The HUD hide flag can be written from the in-game dialog and from Launcher
+     * Settings → Controls. The launcher file wins as soon as it holds the key so
+     * the launcher switch always remains a working escape hatch.
+     */
+    private boolean readHudHidden() {
+        SharedPreferences launcher =
+                getSharedPreferences(LauncherPreferences.PREFS_NAME, MODE_PRIVATE);
+        if (launcher.contains(KEY_HIDE_CONTROLS)) {
+            return launcher.getBoolean(KEY_HIDE_CONTROLS, false);
+        }
+        return getSharedPreferences(PREFS_CONTROLS, MODE_PRIVATE)
+                .getBoolean(KEY_HIDE_CONTROLS, false);
+    }
+
+    /** Writes the hide flag to both files and mirrors it across processes. */
+    private void setHudHidden(boolean hidden) {
+        getSharedPreferences(PREFS_CONTROLS, MODE_PRIVATE)
+                .edit().putBoolean(KEY_HIDE_CONTROLS, hidden).apply();
+        SharedSettings.putBoolean(this, KEY_HIDE_CONTROLS, hidden);
     }
 
     private void startRecordingOverlayTicker() {

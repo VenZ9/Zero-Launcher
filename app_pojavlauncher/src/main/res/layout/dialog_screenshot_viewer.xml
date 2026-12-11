@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-app screenshot viewer: full-bleed dark stage, image letterboxed, tap to close. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FA050508"
+    android:clickable="true"
+    android:focusable="true">
+
+    <ImageView
+        android:id="@+id/shot_viewer_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="12dp"
+        android:contentDescription="@string/zero_shot_open"
+        android:scaleType="fitCenter" />
+
+    <ProgressBar
+        android:id="@+id/shot_viewer_progress"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="@color/zero_accent_light" />
+
+    <ImageButton
+        android:id="@+id/shot_viewer_close"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="14dp"
+        android:background="@drawable/aur_btn_back"
+        android:contentDescription="@string/zero_shot_viewer_close"
+        android:padding="10dp"
+        android:src="@drawable/ic_close" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="18dp"
+        android:text="@string/zero_shot_viewer_hint"
+        android:textColor="@color/zero_text_muted"
+        android:textSize="11sp" />
+</FrameLayout>

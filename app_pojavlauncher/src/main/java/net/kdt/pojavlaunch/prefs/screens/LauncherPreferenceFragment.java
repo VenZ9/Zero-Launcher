@@ -716,6 +716,14 @@ public class LauncherPreferenceFragment extends Fragment
         } catch (Throwable ignored) {}
         SharedPreferences mainPrefs = context.getSharedPreferences("zero_launcher_settings", Context.MODE_PRIVATE);
         SharedPreferences draftPrefs = SettingsSaveManager.getDraftPrefs(context);
+        // Older builds stored the in-game HUD hide flag only in the game's own
+        // file. Seed the launcher switch from it once, so the escape hatch shows
+        // the real state the first time Settings is opened after updating.
+        if (!mainPrefs.contains("zero_hide_controls")) {
+            boolean legacyHidden = context.getSharedPreferences("zero_controls", Context.MODE_PRIVATE)
+                    .getBoolean("zero_hide_controls", false);
+            if (legacyHidden) mainPrefs.edit().putBoolean("zero_hide_controls", true).commit();
+        }
         SharedPreferences.Editor editor = draftPrefs.edit();
         editor.clear();
         for (Map.Entry<String, ?> entry : mainPrefs.getAll().entrySet()) {
@@ -1078,6 +1086,10 @@ public class LauncherPreferenceFragment extends Fragment
                     controlsItems.add(new SettingItem("gamepadPassthru", SettingItem.TYPE_SWITCH, "Gamepad SDL Passthrough", "Route controller input directly through SDL", true));
                     controlsItems.add(new SettingItem("gamepadPassthruForced", SettingItem.TYPE_SWITCH, "Force Gamepad SDL Passthrough", "Detect unsupported controllers", false));
                     controlsItems.add(new SettingItem("forceEnableTouchController", SettingItem.TYPE_SWITCH, "Force Touch Controls", "Force visual control pads", false));
+                    controlsItems.add(new SettingItem("zero_hide_controls", SettingItem.TYPE_SWITCH,
+                            "Hide In-Game HUD",
+                            "Hides the floating HUD while playing. The drawer handle keeps an invisible tap target, and this switch turns the HUD back on from here.",
+                            false));
                     controlsItems.add(new SettingItem("touchControllerVibrateLength", SettingItem.TYPE_SLIDER, "Vibration length", "Haptic duration on touch presses", 100).setSliderConfig(0, 500, 10, " ms"));
                     controlsItems.add(new SettingItem("open_cursor_studio_action", SettingItem.TYPE_ACTION,
                             "Open Zero Cursor Studio", "Customize pointer style, live hotspot crosshair, violet glow & PNG packs", null)

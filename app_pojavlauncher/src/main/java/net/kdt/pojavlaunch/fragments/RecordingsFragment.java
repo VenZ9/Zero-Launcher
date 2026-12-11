@@ -1,14 +1,24 @@
 package net.kdt.pojavlaunch.fragments;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -23,6 +33,7 @@ import com.google.android.material.tabs.TabLayout;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.VideoPlayerActivity;
 import net.kdt.pojavlaunch.capture.CapturePaths;
 import net.kdt.pojavlaunch.recordings.RecordingAdapter;
 import net.kdt.pojavlaunch.recordings.RecordingItem;
@@ -210,10 +221,12 @@ public class RecordingsFragment extends Fragment
 
     @Override
     public void onPlay(RecordingItem item) {
-        Intent intent = new Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uriFor(item.file), "video/mp4")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        launch(intent, item.file.getName(), R.string.zero_rec_no_player);
+        // Local clips play in-app: no chooser, no MIME negotiation, no gallery app needed.
+        try {
+            startActivity(VideoPlayerActivity.intentFor(requireContext(), item.file));
+        } catch (Throwable t) {
+            Toast.makeText(requireContext(), R.string.zero_video_error, Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
@@ -237,10 +250,73 @@ public class RecordingsFragment extends Fragment
 
     @Override
     public void onOpen(ScreenshotItem item) {
-        Intent intent = new Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uriFor(item.file), "image/png")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        launch(intent, item.file.getName(), R.string.zero_shot_no_viewer);
+        showScreenshotViewer(item.file);
+    }
+
+    /** Full-screen, in-app PNG viewer: no external gallery app required. */
+    private void showScreenshotViewer(@NonNull File file) {
+        final Context context = getContext();
+        if (context == null) return;
+
+        final Dialog dialog = new Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        View content = LayoutInflater.from(context)
+                .inflate(R.layout.dialog_screenshot_viewer, null);
+        final ImageView image = content.findViewById(R.id.shot_viewer_image);
+        final View progress = content.findViewById(R.id.shot_viewer_progress);
+        content.findViewById(R.id.shot_viewer_close).setOnClickListener(v -> dialog.dismiss());
+        content.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setContentView(content);
+        dialog.show();
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(0xFF050508));
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+
+        // Decode off the UI thread; a full 1440p PNG is far too slow to block on.
+        final String path = file.getAbsolutePath();
+        final int maxEdge = Math.max(1280,
+                context.getResources().getDisplayMetrics().widthPixels * 2);
+        new Thread(() -> {
+            final Bitmap bitmap = decodeScreenshot(path, maxEdge);
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (!dialog.isShowing()) {
+                    if (bitmap != null) bitmap.recycle();
+                    return;
+                }
+                if (progress != null) progress.setVisibility(View.GONE);
+                if (bitmap == null) {
+                    dialog.dismiss();
+                    Toast.makeText(context, R.string.zero_shot_viewer_error,
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                image.setImageBitmap(bitmap);
+            });
+        }, "zero-shot-viewer").start();
+    }
+
+    /** Sampled decode: keeps peak memory near one screen's worth of pixels. */
+    private static Bitmap decodeScreenshot(String path, int maxEdge) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+
+            int sample = 1;
+            while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxEdge) {
+                sample *= 2;
+            }
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = sample;
+            return BitmapFactory.decodeFile(path, options);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     @Override

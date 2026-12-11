@@ -46,6 +46,8 @@ public final class SharedSettings {
             "fpsChipTx", "fpsChipTy",
             "memChipTx", "memChipTy",
             "thermalChipTx", "thermalChipTy",
+            // in-game HUD hide switch — also editable from Launcher Settings → Controls
+            "zero_hide_controls",
             // in-game quick settings
             "enableGyro",
             "gyroInvertX",
