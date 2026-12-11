@@ -123,6 +123,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private View mBottomRow;
     private View mActionBrowse;
     private View mActionManager;
+    private View mActionRecordings;
     private View mBtnNotifications;
     private View mBtnLogs;
     private View mPlayer;
@@ -190,6 +191,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mBottomRow = view.findViewById(R.id.lh_bottom_row);
         mActionBrowse = view.findViewById(R.id.lh_action_browse);
         mActionManager = view.findViewById(R.id.lh_action_manager);
+        mActionRecordings = view.findViewById(R.id.lh_action_recordings);
         mBtnNotifications = view.findViewById(R.id.lh_btn_notifications);
         mBtnLogs = view.findViewById(R.id.lh_btn_logs);
         mHeroName = view.findViewById(R.id.lh_hero_name);
@@ -279,6 +281,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             mActionManager.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 showManagerMenu(v);
+            });
+        }
+        if (mActionRecordings != null) {
+            UiMotion.pressFeedback(mActionRecordings);
+            mActionRecordings.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                navigateTo(RecordingsFragment.class, RecordingsFragment.TAG, null);
             });
         }
 

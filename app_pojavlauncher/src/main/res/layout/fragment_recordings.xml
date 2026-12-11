@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/zero_bg"
+    android:orientation="vertical">
+
+    <!-- ── COMMAND BAR ──────────────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/rec_header"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@drawable/md_topbar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <ImageButton
+            android:id="@+id/rec_back"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:contentDescription="@string/global_back"
+            android:padding="10dp"
+            android:src="@drawable/ic_chevron_left"
+            app:tint="@color/zero_text_primary" />
+
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/md_icon_ring">
+
+            <ImageView
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_zero_recordings"
+                app:tint="@color/zero_accent" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.2"
+                android:text="@string/zero_rec_kicker"
+                android:textColor="@color/zero_accent"
+                android:textSize="7.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/rec_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/zero_display"
+                android:includeFontPadding="false"
+                android:text="@string/zero_rec_title"
+                android:textColor="@color/zero_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/rec_open_folder"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:contentDescription="@string/zero_rec_open_folder"
+            android:padding="9dp"
+            android:src="@drawable/ic_zero_action_folder"
+            app:tint="@color/zero_accent_light" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/rec_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="2dp"
+        android:textColor="@color/zero_text_secondary"
+        android:textSize="11sp" />
+
+    <!-- ── GRID ─────────────────────────────────────────────────────── -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rec_recycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="10dp"
+        android:scrollbars="none" />
+
+    <!-- ── EMPTY STATE ──────────────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/rec_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_zero_icon_circle">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_zero_recordings"
+                app:tint="@color/zero_accent_light" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="@font/zero_display"
+            android:gravity="center"
+            android:text="@string/zero_rec_empty_title"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/zero_rec_empty_hint"
+            android:textColor="@color/zero_text_secondary"
+            android:textSize="12.5sp" />
+
+        <TextView
+            android:id="@+id/rec_empty_action"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_zero_btn_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="20dp"
+            android:text="@string/zero_rec_empty_action"
+            android:textColor="@color/zero_text_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

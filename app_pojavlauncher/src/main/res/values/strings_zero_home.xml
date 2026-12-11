@@ -17,6 +17,8 @@
     <string name="zero_home_browse_sub">Mods, packs, shaders</string>
     <string name="zero_home_manager_title">Manager</string>
     <string name="zero_home_manager_sub">Mods, packs, worlds</string>
+    <string name="zero_home_recordings_title">Recordings</string>
+    <string name="zero_home_recordings_sub">Clips &amp; captures</string>
     <string name="zero_home_run_jar">Run .jar</string>
     <string name="zero_home_not_played">Not played yet</string>
     <string name="zero_home_vanilla">Vanilla</string>

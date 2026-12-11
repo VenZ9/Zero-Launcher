@@ -22,6 +22,7 @@ import android.content.ServiceConnection;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -38,6 +39,8 @@ import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
@@ -46,6 +49,8 @@ import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.kdt.LoggerView;
 
+import net.kdt.pojavlaunch.capture.ScreenCaptureService;
+import net.kdt.pojavlaunch.capture.ScreenshotHelper;
 import net.kdt.pojavlaunch.customcontrols.ControlButtonMenuListener;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
@@ -116,6 +121,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private GameService.LocalBinder mServiceBinder;
 
     private QuickSettingSideDialog mQuickSettingSideDialog;
+    /** MediaProjection consent launcher; the service starts when the user accepts. */
+    private ActivityResultLauncher<Intent> mProjectionLauncher;
     private net.kdt.pojavlaunch.performance.AndroidGameStateController mGameStateController;
     private boolean mFirstGameFramePresented;
     private final Runnable mFirstFrameWatcher=new Runnable(){@Override public void run(){if(isFinishing()||isDestroyed()||mFirstGameFramePresented)return;long frames=net.kdt.pojavlaunch.utils.FpsCounter.getTotalPresents();if(frames>0){mFirstGameFramePresented=true;if(mGameStateController!=null)mGameStateController.playing();if(mBootLog!=null)mBootLog.onGameVisible();return;}Tools.MAIN_HANDLER.postDelayed(this,250L);}};
@@ -123,6 +130,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        registerCaptureLaunchers();
         net.kdt.pojavlaunch.performance.GameSessionState.markActive(this);
         mGameStateController=new net.kdt.pojavlaunch.performance.AndroidGameStateController(this);mGameStateController.loading();
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionCreate(this);
@@ -311,11 +319,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Type a key the on-screen pad lacks",
                             "Resolution, gyro, mouse, gestures",
                             "Edit / move / resize on-screen controls",
-                            "Resource packs & shaders without leaving"
+                            "Resource packs & shaders without leaving",
+                            "Save a PNG of the game screen",
+                            "Record gameplay with a Stop button"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
-                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs
+                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
+                            R.drawable.ic_igm_screenshot, R.drawable.ic_igm_record
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -328,6 +339,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
+                    case 6: takeScreenshot(); break;
+                    case 7: toggleRecording(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -467,6 +480,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // A destroyed game activity must not leave a projection running over a black screen.
+        if (ScreenCaptureService.isRecording()) {
+            stopService(new Intent(this, ScreenCaptureService.class));
+        }
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
         Tools.MAIN_HANDLER.removeCallbacks(mFirstFrameWatcher);
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionEnd(this);
@@ -1122,6 +1139,55 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mDrawerPullButton.setVisibility(View.VISIBLE);
         isInEditor = true;
         setDrawerKicker("CONTROL EDITOR");
+    }
+
+    private void registerCaptureLaunchers() {
+        mProjectionLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                        Toast.makeText(this, R.string.zero_capture_permission_denied,
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    ScreenCaptureService.start(this, result.getResultCode(), result.getData());
+                });
+    }
+
+    /** In-game menu → Screenshot. Captures the game surface, never the control overlay. */
+    private void takeScreenshot() {
+        if (minecraftGLView == null || minecraftGLView.getSurfaceView() == null) {
+            Toast.makeText(this, R.string.zero_capture_not_ready, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ScreenshotHelper.capture(this, minecraftGLView.getSurfaceView(), (file, error) -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (file != null) {
+                Toast.makeText(this, R.string.zero_capture_saved_shot, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, error != null ? error
+                        : getString(R.string.zero_capture_failed), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** In-game menu → Record. Asks for consent when idle, stops the service when live. */
+    private void toggleRecording() {
+        if (ScreenCaptureService.isRecording()) {
+            ScreenCaptureService.stop(this);
+            return;
+        }
+        MediaProjectionManager manager =
+                (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        if (manager == null) {
+            Toast.makeText(this, R.string.zero_capture_unsupported, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            mProjectionLauncher.launch(manager.createScreenCaptureIntent());
+        } catch (Throwable t) {
+            Toast.makeText(this, R.string.zero_capture_start_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void openLogOutput() {

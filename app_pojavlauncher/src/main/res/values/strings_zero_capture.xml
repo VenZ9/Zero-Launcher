@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In-game menu rows -->
+    <string name="zero_capture_screenshot">Screenshot</string>
+    <string name="zero_capture_record">Record</string>
+
+    <!-- Screenshots -->
+    <string name="zero_capture_saved_shot">Screenshot saved</string>
+    <string name="zero_capture_no_surface">The game surface is not available yet</string>
+    <string name="zero_capture_not_ready">The game is still starting</string>
+    <string name="zero_capture_needs_android7">Screenshot requires Android 7.0+</string>
+    <string name="zero_capture_unsupported">This device cannot capture the screen</string>
+    <string name="zero_capture_failed">Capture failed</string>
+
+    <!-- Recording -->
+    <string name="zero_capture_started">Recording started</string>
+    <string name="zero_capture_saved">Saved %1$s</string>
+    <string name="zero_capture_no_space">Not enough free space (150 MB required)</string>
+    <string name="zero_capture_permission_denied">Screen capture permission denied</string>
+    <string name="zero_capture_start_failed">Could not start recording</string>
+    <string name="zero_capture_stop">Stop</string>
+    <string name="zero_capture_notif_channel">Screen recording</string>
+    <string name="zero_capture_notif_title">Recording screen</string>
+    <string name="zero_capture_notif_text">Tap Stop to finish and save the clip.</string>
+
+    <!-- Recordings manager -->
+    <string name="zero_rec_title">Recordings</string>
+    <string name="zero_rec_kicker">CAPTURES</string>
+    <string name="zero_rec_open_folder">Open recordings folder</string>
+    <string name="zero_rec_badge">CLIP</string>
+    <string name="zero_rec_count">%1$d clip(s)</string>
+    <string name="zero_rec_empty_title">No recordings yet</string>
+    <string name="zero_rec_empty_hint">Clips you record from the in-game menu land here.</string>
+    <string name="zero_rec_empty_action">Open recordings folder</string>
+    <string name="zero_rec_thumbnail">Recording thumbnail</string>
+    <string name="zero_rec_play">Play recording</string>
+    <string name="zero_rec_share">Share recording</string>
+    <string name="zero_rec_delete">Delete recording</string>
+    <string name="zero_rec_delete_title">Delete recording?</string>
+    <string name="zero_rec_delete_message">This permanently deletes %1$s.</string>
+    <string name="zero_rec_delete_confirm">Delete</string>
+    <string name="zero_rec_cancel">Cancel</string>
+    <string name="zero_rec_no_player">No app can open this video</string>
+    <string name="zero_rec_no_folder_app">No file manager available</string>
+</resources>
