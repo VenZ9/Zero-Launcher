@@ -32,6 +32,8 @@ public class RecordingAdapter extends RecyclerView.Adapter<RecordingAdapter.Hold
     }
 
     private static final int THUMB_CACHE = 12;
+    /** Cards are ~160 dp wide, so decoding full 1080p frames would waste buckets of heap. */
+    private static final int THUMB_WIDTH = 360;
     /** Shared so navigating in and out of the manager never leaks worker threads. */
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2);
 
@@ -111,6 +113,16 @@ public class RecordingAdapter extends RecyclerView.Adapter<RecordingAdapter.Hold
                 retriever.setDataSource(path);
                 frame = retriever.getFrameAtTime(0L,
                         MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                if (frame == null) frame = retriever.getFrameAtTime();
+                if (frame != null && frame.getWidth() > THUMB_WIDTH) {
+                    int height = Math.max(1,
+                            Math.round(frame.getHeight() * (THUMB_WIDTH / (float) frame.getWidth())));
+                    Bitmap scaled = Bitmap.createScaledBitmap(frame, THUMB_WIDTH, height, true);
+                    if (scaled != frame) {
+                        frame.recycle();
+                        frame = scaled;
+                    }
+                }
                 String raw = retriever.extractMetadata(
                         MediaMetadataRetriever.METADATA_KEY_DURATION);
                 if (raw != null) duration = Long.parseLong(raw);
