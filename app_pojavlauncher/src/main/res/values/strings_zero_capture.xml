@@ -19,9 +19,13 @@
     <string name="zero_capture_permission_denied">Screen capture permission denied</string>
     <string name="zero_capture_start_failed">Could not start recording</string>
     <string name="zero_capture_stop">Stop</string>
+    <string name="zero_capture_pause">Pause</string>
+    <string name="zero_capture_resume">Resume</string>
     <string name="zero_capture_notif_channel">Screen recording</string>
     <string name="zero_capture_notif_title">Recording screen</string>
-    <string name="zero_capture_notif_text">Tap Stop to finish and save the clip.</string>
+    <string name="zero_capture_notif_text">Use the floating pill or tap Stop to save the clip.</string>
+    <string name="zero_capture_notif_title_paused">Recording paused</string>
+    <string name="zero_capture_notif_text_paused">Tap Resume or Stop.</string>
 
     <!-- Recordings manager -->
     <string name="zero_rec_title">Recordings</string>
@@ -42,4 +46,19 @@
     <string name="zero_rec_cancel">Cancel</string>
     <string name="zero_rec_no_player">No app can open this video</string>
     <string name="zero_rec_no_folder_app">No file manager available</string>
+
+    <!-- Screenshots tab -->
+    <string name="zero_rec_tab_recordings">Recordings</string>
+    <string name="zero_rec_tab_screenshots">Screenshots</string>
+    <string name="zero_shot_title">Screenshots</string>
+    <string name="zero_shot_badge">PNG</string>
+    <string name="zero_shot_count">%1$d screenshot(s)</string>
+    <string name="zero_shot_empty_title">No screenshots yet</string>
+    <string name="zero_shot_empty_hint">Press F2 in game or use the Screenshot menu row.</string>
+    <string name="zero_shot_empty_action">Open screenshots folder</string>
+    <string name="zero_shot_open">Open screenshot</string>
+    <string name="zero_shot_share">Share screenshot</string>
+    <string name="zero_shot_delete">Delete screenshot</string>
+    <string name="zero_shot_delete_title">Delete screenshot?</string>
+    <string name="zero_shot_no_viewer">No app can open this image</string>
 </resources>

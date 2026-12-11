@@ -26,7 +26,12 @@ import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.os.IBinder;
 import android.util.Log;
@@ -59,7 +64,6 @@ import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
 import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.CustomControls;
-import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 import net.kdt.pojavlaunch.customcontrols.EditorExitable;
 import net.kdt.pojavlaunch.customcontrols.keyboard.LwjglCharSender;
 import net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput;
@@ -86,6 +90,7 @@ import org.lwjgl.glfw.CallbackBridge;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Objects;
 
 public class MainActivity extends BaseActivity implements ControlButtonMenuListener, EditorExitable, ServiceConnection {
@@ -103,6 +108,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private static final String PREFS_CONTROLS = "zero_controls";
     private static final String KEY_HIDE_CONTROLS = "zero_hide_controls";
     private static final String KEY_CONTROL_OPACITY = "zero_control_opacity";
+    /** Mirrors the hide pref so the HUD tickers can respect it without re-reading disk. */
+    private boolean mHudHidden;
 
     volatile public static boolean isInputStackCall;
 
@@ -118,6 +125,20 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
+
+    /** Floating capture pill, added above the game surface only while recording. */
+    private View mRecordingOverlay;
+    private TextView mRecordingTimer;
+    private ImageButton mRecordingPause;
+    private final Handler mRecordingOverlayHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mRecordingOverlayTicker = new Runnable() {
+        @Override
+        public void run() {
+            updateRecordingOverlay();
+            // One tick per second: enough for a second-accurate timer, cheap on the UI thread.
+            mRecordingOverlayHandler.postDelayed(this, 1000L);
+        }
+    };
 
     MinecraftProfile minecraftProfile;
     private String mLaunchAccountName;
@@ -446,6 +467,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(true);
         if (minecraftGLView != null) minecraftGLView.onHostResume();
+        startRecordingOverlayTicker();
         if(mGameStateController!=null){if(mFirstGameFramePresented)mGameStateController.playing();else mGameStateController.loading();}
         if(PREF_ENABLE_GYRO) mGyroControl.enable();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, 1);
@@ -455,6 +477,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onPause() {
         net.kdt.pojavlaunch.performance.PerformanceEngine.onBackground(this);
+        stopRecordingOverlayTicker();
         stopFpsTicker();
         if(mGameStateController!=null)mGameStateController.paused();
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
@@ -491,6 +514,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        stopRecordingOverlayTicker();
         // A destroyed game activity must not leave a projection running over a black screen.
         if (ScreenCaptureService.isRecording()) {
             stopService(new Intent(this, ScreenCaptureService.class));
@@ -702,10 +726,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (mMemChip != null) armFpsChipDrag(mMemChip, "memChipTx", "memChipTy");
         if (mThermalChip != null) armFpsChipDrag(mThermalChip, "thermalChipTx", "thermalChipTy");
         Tools.MAIN_HANDLER.removeCallbacks(mFpsTicker);
-        boolean showFps = isDiagnosticHudEnabled("showFpsCounter");
-        boolean showMem = isDiagnosticHudEnabled("showMemoryChip");
-        boolean showThermal = isDiagnosticHudEnabled("hud_thermal_enabled");
-        boolean showKeystrokes = isDiagnosticHudEnabled("hud_keystrokes_enabled");
+        boolean showFps = !mHudHidden && isDiagnosticHudEnabled("showFpsCounter");
+        boolean showMem = !mHudHidden && isDiagnosticHudEnabled("showMemoryChip");
+        boolean showThermal = !mHudHidden && isDiagnosticHudEnabled("hud_thermal_enabled");
+        boolean showKeystrokes = !mHudHidden && isDiagnosticHudEnabled("hud_keystrokes_enabled");
         if (mKeystrokesOverlay != null) {
             mKeystrokesOverlay.setVisibility(showKeystrokes ? View.VISIBLE : View.GONE);
             CallbackBridge.setInputHudListener(showKeystrokes
@@ -834,6 +858,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             showMem = p.getBoolean("showMemoryChip", false);
             showThermal = p.getBoolean("hud_thermal_enabled", false);
         } catch (Throwable ignored) {}
+        // The floating HUD preference gates every diagnostic chip, not just the handle.
+        if (mHudHidden) {
+            showFps = false;
+            showMem = false;
+            showThermal = false;
+        }
 
         if (!showFps) {
             if (chip.getVisibility() != View.GONE) chip.setVisibility(View.GONE);
@@ -1263,28 +1293,109 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         dialog.show();
     }
 
-    /** Re-applies the saved hide flag and opacity to the in-game HUD. */
+    /** Re-applies the saved hide flag and opacity to the floating HUD only. */
     private void applyControlVisibilityPrefs() {
-        if (mControlLayout == null) return;
         SharedPreferences prefs = getSharedPreferences(PREFS_CONTROLS, MODE_PRIVATE);
         boolean hidden = prefs.getBoolean(KEY_HIDE_CONTROLS, false);
         int opacity = Math.max(10, Math.min(100, prefs.getInt(KEY_CONTROL_OPACITY, 100)));
 
-        // ControlLayout hosts the game SurfaceView, so never hide the layout itself:
-        // hide its ControlInterface children through the built-in visibility path.
-        mControlLayout.setControlVisible(!hidden);
+        // Game controls (joystick, buttons, touchpad) are deliberately untouched:
+        // this preference only hides/fades the floating HUD affordances.
+        if (mControlLayout != null) mControlLayout.setControlVisible(true);
+        mHudHidden = hidden;
         applyControlOpacity(opacity / 100f);
-        if (touchpad != null) touchpad.setSuppressed(hidden);
+
+        if (mDrawerPullButton != null) {
+            boolean drawerHasButton = mControlLayout != null && mControlLayout.hasMenuButton();
+            mDrawerPullButton.setVisibility(hidden || drawerHasButton
+                    ? View.GONE : View.VISIBLE);
+        }
+        // Let the diagnostic chips pick up the new flag immediately.
+        refreshDiagnosticHudTicker();
     }
 
     private void applyControlOpacity(float alpha) {
-        if (mControlLayout != null) {
-            for (ControlInterface control : mControlLayout.getButtonChildren()) {
-                View view = control.getControlView();
-                if (view != null) view.setAlpha(alpha);
-            }
+        if (mDrawerPullButton != null) mDrawerPullButton.setAlpha(alpha);
+        if (mFpsChip != null) mFpsChip.setAlpha(alpha);
+        if (mMemChip != null) mMemChip.setAlpha(alpha);
+        if (mThermalChip != null) mThermalChip.setAlpha(alpha);
+        if (mKeystrokesOverlay != null) mKeystrokesOverlay.setAlpha(alpha);
+    }
+
+    private void startRecordingOverlayTicker() {
+        mRecordingOverlayHandler.removeCallbacks(mRecordingOverlayTicker);
+        mRecordingOverlayHandler.post(mRecordingOverlayTicker);
+    }
+
+    private void stopRecordingOverlayTicker() {
+        mRecordingOverlayHandler.removeCallbacks(mRecordingOverlayTicker);
+    }
+
+    private void updateRecordingOverlay() {
+        if (!ScreenCaptureService.isRecording()) {
+            if (mRecordingOverlay != null) mRecordingOverlay.setVisibility(View.GONE);
+            return;
         }
-        if (touchpad != null) touchpad.setAlpha(alpha);
+
+        ensureRecordingOverlay();
+        if (mRecordingOverlay == null) return;
+        mRecordingOverlay.setVisibility(View.VISIBLE);
+
+        if (mRecordingTimer != null) {
+            mRecordingTimer.setText(formatDuration(ScreenCaptureService.getElapsedMs()));
+        }
+        boolean paused = ScreenCaptureService.isPaused();
+        if (mRecordingPause != null) {
+            mRecordingPause.setImageResource(paused
+                    ? R.drawable.ic_play_arrow : R.drawable.ic_pause);
+            mRecordingPause.setContentDescription(getString(paused
+                    ? R.string.zero_capture_resume : R.string.zero_capture_pause));
+        }
+    }
+
+    private void ensureRecordingOverlay() {
+        if (mRecordingOverlay != null || isFinishing() || isDestroyed()) return;
+        ViewGroup host = findViewById(R.id.content_frame);
+        if (host == null) return;
+
+        View overlay = getLayoutInflater().inflate(R.layout.overlay_recording, host, false);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.gravity = Gravity.TOP | Gravity.END;
+        int margin = Math.round(12f * getResources().getDisplayMetrics().density);
+        params.topMargin = margin;
+        params.rightMargin = margin;
+        host.addView(overlay, params);
+
+        mRecordingOverlay = overlay;
+        mRecordingTimer = overlay.findViewById(R.id.rec_overlay_timer);
+        mRecordingPause = overlay.findViewById(R.id.rec_overlay_pause);
+        ImageButton stop = overlay.findViewById(R.id.rec_overlay_stop);
+
+        if (mRecordingPause != null) {
+            mRecordingPause.setOnClickListener(v -> {
+                ScreenCaptureService.togglePause(MainActivity.this);
+                updateRecordingOverlay();
+            });
+        }
+        if (stop != null) {
+            stop.setOnClickListener(v -> {
+                ScreenCaptureService.stop(MainActivity.this);
+                updateRecordingOverlay();
+            });
+        }
+        overlay.setVisibility(View.GONE);
+    }
+
+    private static String formatDuration(long millis) {
+        long totalSeconds = Math.max(0L, millis / 1000L);
+        long hours = totalSeconds / 3600L;
+        long minutes = (totalSeconds % 3600L) / 60L;
+        long seconds = totalSeconds % 60L;
+        if (hours > 0L) {
+            return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
+        }
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
     }
 
     private void openLogOutput() {
@@ -1346,6 +1457,19 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 return true;
             }
             return super.dispatchKeyEvent(event);
+        }
+        // F2: desktop-style screenshot shortcut. Only consume the key once the
+        // game has actually presented a frame, so an early press cannot capture
+        // a half-built surface or fight the boot sequence.
+        if (event.getKeyCode() == KeyEvent.KEYCODE_F2
+                && mFirstGameFramePresented
+                && minecraftGLView != null
+                && minecraftGLView.getSurfaceView() != null
+                && !isFinishing() && !isDestroyed()) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                takeScreenshot();
+            }
+            return true;
         }
         boolean handleEvent;
         if(!(handleEvent = minecraftGLView.processKeyEvent(event))) {
@@ -1446,6 +1570,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             ? LauncherPreferences.PREF_DEFAULTCTRL_PATH
                             : Tools.CTRLMAP_PATH + "/" + minecraftProfile.controlFile);
             mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
+            applyControlVisibilityPrefs();
         } catch (IOException e) {
             Tools.showError(this,e);
         }

@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
@@ -35,6 +36,8 @@ import java.io.File;
 public class ScreenCaptureService extends Service {
     public static final String ACTION_START = "net.kdt.pojavlaunch.capture.action.START";
     public static final String ACTION_STOP = "net.kdt.pojavlaunch.capture.action.STOP";
+    public static final String ACTION_PAUSE = "net.kdt.pojavlaunch.capture.action.PAUSE";
+    public static final String ACTION_RESUME = "net.kdt.pojavlaunch.capture.action.RESUME";
     public static final String EXTRA_RESULT_CODE = "result_code";
     public static final String EXTRA_RESULT_DATA = "result_data";
 
@@ -43,9 +46,27 @@ public class ScreenCaptureService extends Service {
     private static final int NOTIFICATION_ID = 41;
 
     private static volatile boolean sRecording;
+    private static volatile boolean sPaused;
+    private static volatile long sStartedAt;
+    private static volatile long sPausedAt;
+    private static volatile long sPausedTotal;
 
     public static boolean isRecording() {
         return sRecording;
+    }
+
+    public static boolean isPaused() {
+        return sPaused;
+    }
+
+    /** Elapsed recording time, excluding the time spent paused. */
+    public static long getElapsedMs() {
+        long startedAt = sStartedAt;
+        if (!sRecording || startedAt <= 0L) return 0L;
+        long now = SystemClock.elapsedRealtime();
+        long paused = sPausedTotal;
+        if (sPaused && sPausedAt > 0L) paused += Math.max(0L, now - sPausedAt);
+        return Math.max(0L, now - startedAt - paused);
     }
 
     public static void start(Context context, int resultCode, Intent data) {
@@ -59,6 +80,23 @@ public class ScreenCaptureService extends Service {
     public static void stop(Context context) {
         context.startService(new Intent(context, ScreenCaptureService.class)
                 .setAction(ACTION_STOP));
+    }
+
+    public static void pause(Context context) {
+        if (!sRecording || sPaused) return;
+        context.startService(new Intent(context, ScreenCaptureService.class)
+                .setAction(ACTION_PAUSE));
+    }
+
+    public static void resume(Context context) {
+        if (!sRecording || !sPaused) return;
+        context.startService(new Intent(context, ScreenCaptureService.class)
+                .setAction(ACTION_RESUME));
+    }
+
+    public static void togglePause(Context context) {
+        if (sPaused) resume(context);
+        else pause(context);
     }
 
     private ScreenRecorder recorder;
@@ -77,6 +115,10 @@ public class ScreenCaptureService extends Service {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
             stopRecording(true);
+        } else if (ACTION_PAUSE.equals(action)) {
+            pauseRecording();
+        } else if (ACTION_RESUME.equals(action)) {
+            resumeRecording();
         } else if (ACTION_START.equals(action)) {
             startRecording(intent);
         }
@@ -131,12 +173,34 @@ public class ScreenCaptureService extends Service {
             recorder = new ScreenRecorder(projection, plan, CapturePaths.newRecording(this));
             recorder.start();
             sRecording = true;
+            sPaused = false;
+            sStartedAt = SystemClock.elapsedRealtime();
+            sPausedAt = 0L;
+            sPausedTotal = 0L;
             toast(getString(R.string.zero_capture_started));
         } catch (Throwable t) {
             android.util.Log.e(TAG, "Unable to start recording", t);
             toast(getString(R.string.zero_capture_start_failed));
             stopRecording(false);
         }
+    }
+
+    private void pauseRecording() {
+        if (!sRecording || sPaused) return;
+        sPaused = true;
+        sPausedAt = SystemClock.elapsedRealtime();
+        if (recorder != null) recorder.pause();
+        updateNotification();
+    }
+
+    private void resumeRecording() {
+        if (!sRecording || !sPaused) return;
+        long now = SystemClock.elapsedRealtime();
+        if (sPausedAt > 0L) sPausedTotal += Math.max(0L, now - sPausedAt);
+        sPausedAt = 0L;
+        sPaused = false;
+        if (recorder != null) recorder.resume();
+        updateNotification();
     }
 
     private void stopRecording(boolean fromUser) {
@@ -151,13 +215,21 @@ public class ScreenCaptureService extends Service {
         projectionCallback = null;
 
         final boolean wasRecording = sRecording;
+        final boolean wasPaused = sPaused;
         sRecording = false;
+        sPaused = false;
+        sPausedAt = 0L;
+        sPausedTotal = 0L;
+        sStartedAt = 0L;
 
         // Finalising the muxer joins the drain thread, so keep it off the main thread.
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             File saved = null;
-            if (active != null) saved = active.stop();
+            if (active != null) {
+                if (wasPaused) active.resume();
+                saved = active.stop();
+            }
 
             if (activeProjection != null) {
                 if (activeCallback != null) {
@@ -197,20 +269,38 @@ public class ScreenCaptureService extends Service {
         ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), type);
     }
 
+    private void updateNotification() {
+        NotificationManager manager =
+                (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.notify(NOTIFICATION_ID, buildNotification());
+    }
+
     private Notification buildNotification() {
-        Intent stopIntent = new Intent(this, ScreenCaptureService.class).setAction(ACTION_STOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+
+        Intent stopIntent = new Intent(this, ScreenCaptureService.class).setAction(ACTION_STOP);
         PendingIntent stop = PendingIntent.getService(this, 1, stopIntent, flags);
+
+        Intent pauseIntent = new Intent(this, ScreenCaptureService.class)
+                .setAction(sPaused ? ACTION_RESUME : ACTION_PAUSE);
+        PendingIntent pause = PendingIntent.getService(this, 2, pauseIntent, flags);
 
         return new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_zero_recordings)
-                .setContentTitle(getString(R.string.zero_capture_notif_title))
-                .setContentText(getString(R.string.zero_capture_notif_text))
+                .setContentTitle(getString(sPaused
+                        ? R.string.zero_capture_notif_title_paused
+                        : R.string.zero_capture_notif_title))
+                .setContentText(getString(sPaused
+                        ? R.string.zero_capture_notif_text_paused
+                        : R.string.zero_capture_notif_text))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
+                .addAction(0, getString(sPaused
+                        ? R.string.zero_capture_resume
+                        : R.string.zero_capture_pause), pause)
                 .addAction(0, getString(R.string.zero_capture_stop), stop)
                 .build();
     }

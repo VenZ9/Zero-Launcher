@@ -17,7 +17,8 @@ public final class RecordingPlan {
     private static final String MIME_HEVC = "video/hevc";
 
     private static final int TARGET_FPS = 30;
-    private static final int[] TARGET_LONG_EDGES = {1920, 1280, 854, 640};
+    /** 720p ceiling: 1080p encoding was the main cause of in-game stutter. */
+    private static final int[] TARGET_LONG_EDGES = {1280, 854, 640};
 
     public final String mimeType;
     public final String encoderName;
@@ -55,9 +56,11 @@ public final class RecordingPlan {
             int[] size = pickSize(video, screenWidth, screenHeight);
             if (size == null) continue;
 
-            int fps = pickFrameRate(video, size[0], size[1]);
+            // 30 fps is fixed: the encoder is asked for exactly this rate and the
+            // chosen size rung is verified against it below.
+            int fps = TARGET_FPS;
             Range<Integer> bitrates = video.getBitrateRange();
-            long wanted = (long) (size[0] * (double) size[1] * fps * 0.12d);
+            long wanted = (long) (size[0] * (double) size[1] * fps * 0.08d);
             int bitrate = (int) Math.max(1_000_000L,
                     Math.min(wanted, bitrates.getUpper()));
             bitrate = Math.max(bitrate, bitrates.getLower());
@@ -85,7 +88,9 @@ public final class RecordingPlan {
             int width = align((int) (screenWidth * scale), video.getWidthAlignment());
             int height = align((int) (screenHeight * scale), video.getHeightAlignment());
             try {
-                if (video.isSizeSupported(width, height)) return new int[]{width, height};
+                if (video.areSizeAndRateSupported(width, height, TARGET_FPS)) {
+                    return new int[]{width, height};
+                }
             } catch (Throwable ignored) {
                 // Encoder rejects this pair; try a smaller rung.
             }
@@ -100,18 +105,6 @@ public final class RecordingPlan {
             return new int[]{width, height};
         } catch (Throwable ignored) {
             return null;
-        }
-    }
-
-    private static int pickFrameRate(MediaCodecInfo.VideoCapabilities video, int width, int height) {
-        try {
-            Range<Double> range = video.getSupportedFrameRatesFor(width, height);
-            if (range == null) return TARGET_FPS;
-            double fps = Math.min(TARGET_FPS, range.getUpper());
-            fps = Math.max(fps, range.getLower());
-            return Math.max(1, (int) Math.round(fps));
-        } catch (Throwable ignored) {
-            return TARGET_FPS;
         }
     }
 

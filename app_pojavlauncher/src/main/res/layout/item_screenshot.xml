@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:background="@drawable/bg_zero_card"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:background="@drawable/bg_zero_icon_well"
+        android:clipToOutline="true">
+
+        <ImageView
+            android:id="@+id/shot_thumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/zero_shot_open"
+            android:scaleType="centerCrop" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|top"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_zero_pill_subtle"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="@string/zero_shot_badge"
+            android:textColor="@color/zero_accent_light"
+            android:textSize="8sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/shot_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ellipsize="middle"
+        android:fontFamily="@font/zero_display"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textColor="@color/zero_text_primary"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/shot_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textColor="@color/zero_text_secondary"
+        android:textSize="10sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/shot_open"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:contentDescription="@string/zero_shot_open"
+            android:padding="9dp"
+            android:src="@android:drawable/ic_menu_gallery"
+            app:tint="@color/zero_accent_light" />
+
+        <ImageButton
+            android:id="@+id/shot_share"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:contentDescription="@string/zero_shot_share"
+            android:padding="9dp"
+            android:src="@drawable/ic_menu_share"
+            app:tint="@color/zero_text_secondary" />
+
+        <ImageButton
+            android:id="@+id/shot_delete"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:contentDescription="@string/zero_shot_delete"
+            android:padding="9dp"
+            android:src="@drawable/ic_menu_delete_forever"
+            app:tint="@color/zero_danger" />
+    </LinearLayout>
+</LinearLayout>

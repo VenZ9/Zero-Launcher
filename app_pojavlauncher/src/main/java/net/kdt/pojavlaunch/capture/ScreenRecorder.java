@@ -39,6 +39,7 @@ public final class ScreenRecorder {
     private volatile boolean muxerStarted;
     private volatile int videoTrack = -1;
     private volatile Throwable lastError;
+    private volatile boolean paused;
 
     public ScreenRecorder(MediaProjection projection, RecordingPlan plan, File target) {
         this.projection = projection;
@@ -74,7 +75,35 @@ public final class ScreenRecorder {
         drainThread.start();
     }
 
+    /** Stops new frames reaching the encoder without tearing down the muxer. */
+    public void pause() {
+        paused = true;
+        VirtualDisplay active = display;
+        if (active == null) return;
+        try {
+            active.setSurface(null);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Re-attaches the encoder surface so the next frames continue the clip. */
+    public void resume() {
+        if (!paused) return;
+        paused = false;
+        VirtualDisplay active = display;
+        if (active == null || inputSurface == null) return;
+        try {
+            active.setSurface(inputSurface);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void drain() {
+        // Keep draining ahead of ordinary UI work: a late buffer here is recorded lag.
+        try {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY);
+        } catch (Throwable ignored) {
+        }
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         while (true) {
             int index;
@@ -131,6 +160,7 @@ public final class ScreenRecorder {
      * nothing usable was written.
      */
     public File stop() {
+        resume();
         if (display != null) {
             try {
                 display.setSurface(null);
