@@ -32,6 +32,8 @@ import net.kdt.pojavlaunch.extra.ExtraListener;
 public class Touchpad extends View implements GrabListener, AbstractTouchpad, ExtraListener {
     /* Whether the Touchpad should be displayed */
     private boolean mDisplayState;
+    /* Hard-hidden by the in-game "Hide Controls" preference. */
+    private boolean mSuppressed;
     /* Mouse pointer icon used by the touchpad */
     private Drawable mMousePointerDrawable;
     private float mMouseX, mMouseY;
@@ -67,6 +69,10 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad, Ex
 
     /** Enable the touchpad */
     private void _enable(){
+        if (mSuppressed) {
+            setVisibility(GONE);
+            return;
+        }
         setVisibility(VISIBLE);
         placeMouseAt(currentDisplayMetrics.widthPixels / 2f, currentDisplayMetrics.heightPixels / 2f);
     }
@@ -74,6 +80,19 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad, Ex
     /** Disable the touchpad and hides the mouse */
     private void _disable(){
         setVisibility(GONE);
+    }
+
+    /**
+     * Hard-hides the touchpad while the user's "Hide Controls" preference is on,
+     * so grab-state changes and the virtual-mouse path cannot bring it back.
+     */
+    public void setSuppressed(boolean suppressed) {
+        mSuppressed = suppressed;
+        if (suppressed) {
+            setVisibility(GONE);
+        } else if (mDisplayState && !CallbackBridge.isGrabbing()) {
+            _enable();
+        }
     }
 
     /** @return The new state, enabled or disabled */

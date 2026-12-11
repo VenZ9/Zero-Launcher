@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.util.Base64;
@@ -30,8 +29,10 @@ public class DrawerPullButton extends View {
     public DrawerPullButton(Context context, @Nullable AttributeSet attrs) { super(context, attrs); init(); }
 
     private void init() {
-        mDrawable = VectorDrawableCompat.create(getResources(), R.drawable.ic_sharp_settings_24, null);
-        if (mDrawable != null) mDrawable.setTint(Color.WHITE);
+        // The in-game drawer handle is the only settings affordance on screen, so it
+        // now carries the Zero Launcher mark instead of a generic system gear.
+        // No tint: the logo is two-tone (#E6E9EE ring + #A78BFA beam).
+        mDrawable = VectorDrawableCompat.create(getResources(), R.drawable.ic_zero_handle, null);
         setAlpha(0.95f); setClickable(true); setFocusable(true);
         mBackgroundPaint.setColor(0xFF1F212B);
         loadImage();

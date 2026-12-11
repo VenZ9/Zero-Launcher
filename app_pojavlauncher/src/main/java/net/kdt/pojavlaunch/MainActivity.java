@@ -37,6 +37,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.SeekBar;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -47,6 +48,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.kdt.LoggerView;
 
 import net.kdt.pojavlaunch.capture.ScreenCaptureService;
@@ -57,6 +59,7 @@ import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
 import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.CustomControls;
+import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 import net.kdt.pojavlaunch.customcontrols.EditorExitable;
 import net.kdt.pojavlaunch.customcontrols.keyboard.LwjglCharSender;
 import net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput;
@@ -95,6 +98,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public static final String EXTRA_AUTO_SHOW_LOGS = "cs_auto_show_logs";
     /** One-shot flag armed by the shortcut router for the next game start. */
     public static volatile boolean sAutoShowLogsOnce = false;
+
+    /** In-game HUD preferences: hide flag + overlay opacity (10-100). */
+    private static final String PREFS_CONTROLS = "zero_controls";
+    private static final String KEY_HIDE_CONTROLS = "zero_hide_controls";
+    private static final String KEY_CONTROL_OPACITY = "zero_control_opacity";
 
     volatile public static boolean isInputStackCall;
 
@@ -321,12 +329,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Edit / move / resize on-screen controls",
                             "Resource packs & shaders without leaving",
                             "Save a PNG of the game screen",
-                            "Record gameplay with a Stop button"
+                            "Record gameplay with a Stop button",
+                            "Toggle controls & opacity"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
                             R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
-                            R.drawable.ic_igm_screenshot, R.drawable.ic_igm_record
+                            R.drawable.ic_igm_screenshot, R.drawable.ic_igm_record,
+                            R.drawable.ic_igm_visibility
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -341,6 +351,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
                     case 6: takeScreenshot(); break;
                     case 7: toggleRecording(); break;
+                    case 8: openHideShowSettings(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -394,7 +405,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.showError(this, th);
         }
         mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
-        mControlLayout.toggleControlVisible();
+        applyControlVisibilityPrefs();
     }
 
     @Override
@@ -1188,6 +1199,92 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable t) {
             Toast.makeText(this, R.string.zero_capture_start_failed, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * In-game menu → Hide/Show Settings. One dialog for both the hide toggle and
+     * the overlay opacity, applied live and persisted in {@code zero_controls}.
+     */
+    private void openHideShowSettings() {
+        View content = getLayoutInflater().inflate(R.layout.dialog_control_visibility, null);
+        MaterialSwitch hideSwitch = content.findViewById(R.id.switch_hide_controls);
+        SeekBar opacityBar = content.findViewById(R.id.seekbar_transparency);
+        TextView opacityValue = content.findViewById(R.id.text_opacity_value);
+
+        final SharedPreferences prefs = getSharedPreferences(PREFS_CONTROLS, MODE_PRIVATE);
+        boolean hidden = prefs.getBoolean(KEY_HIDE_CONTROLS, false);
+        int opacity = Math.max(10, Math.min(100, prefs.getInt(KEY_CONTROL_OPACITY, 100)));
+
+        hideSwitch.setChecked(hidden);
+        opacityBar.setMax(100);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) opacityBar.setMin(10);
+        opacityBar.setProgress(opacity);
+        opacityBar.setEnabled(!hidden);
+        if (opacityValue != null) {
+            opacityValue.setText(getString(R.string.zero_controls_percent, opacity));
+        }
+
+        hideSwitch.setOnCheckedChangeListener((button, checked) -> {
+            prefs.edit().putBoolean(KEY_HIDE_CONTROLS, checked).apply();
+            opacityBar.setEnabled(!checked);
+            applyControlVisibilityPrefs();
+        });
+
+        opacityBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int value = Math.max(10, Math.min(100, progress));
+                if (value != progress) {
+                    seekBar.setProgress(value);
+                    return;
+                }
+                prefs.edit().putInt(KEY_CONTROL_OPACITY, value).apply();
+                if (opacityValue != null) {
+                    opacityValue.setText(getString(R.string.zero_controls_percent, value));
+                }
+                applyControlOpacity(value / 100f);
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(content)
+                .setPositiveButton(R.string.zero_controls_done, null)
+                .create();
+        dialog.setOnShowListener(shown -> {
+            if (dialog.getWindow() == null) return;
+            float density = getResources().getDisplayMetrics().density;
+            int width = (int) Math.min(360 * density,
+                    getResources().getDisplayMetrics().widthPixels * 0.86f);
+            dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        });
+        dialog.show();
+    }
+
+    /** Re-applies the saved hide flag and opacity to the in-game HUD. */
+    private void applyControlVisibilityPrefs() {
+        if (mControlLayout == null) return;
+        SharedPreferences prefs = getSharedPreferences(PREFS_CONTROLS, MODE_PRIVATE);
+        boolean hidden = prefs.getBoolean(KEY_HIDE_CONTROLS, false);
+        int opacity = Math.max(10, Math.min(100, prefs.getInt(KEY_CONTROL_OPACITY, 100)));
+
+        // ControlLayout hosts the game SurfaceView, so never hide the layout itself:
+        // hide its ControlInterface children through the built-in visibility path.
+        mControlLayout.setControlVisible(!hidden);
+        applyControlOpacity(opacity / 100f);
+        if (touchpad != null) touchpad.setSuppressed(hidden);
+    }
+
+    private void applyControlOpacity(float alpha) {
+        if (mControlLayout != null) {
+            for (ControlInterface control : mControlLayout.getButtonChildren()) {
+                View view = control.getControlView();
+                if (view != null) view.setAlpha(alpha);
+            }
+        }
+        if (touchpad != null) touchpad.setAlpha(alpha);
     }
 
     private void openLogOutput() {
