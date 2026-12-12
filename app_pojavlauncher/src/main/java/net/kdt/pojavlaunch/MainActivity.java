@@ -57,7 +57,6 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.kdt.LoggerView;
 
 import net.kdt.pojavlaunch.capture.ScreenCaptureService;
-import net.kdt.pojavlaunch.capture.ScreenshotHelper;
 import net.kdt.pojavlaunch.customcontrols.ControlButtonMenuListener;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
@@ -70,6 +69,7 @@ import net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput;
 import net.kdt.pojavlaunch.customcontrols.mouse.GyroControl;
 import net.kdt.pojavlaunch.customcontrols.mouse.HotbarView;
 import net.kdt.pojavlaunch.customcontrols.mouse.Touchpad;
+import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.SharedSettings;
@@ -91,6 +91,7 @@ import org.lwjgl.glfw.CallbackBridge;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -131,6 +132,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private View mRecordingOverlay;
     private TextView mRecordingTimer;
     private ImageButton mRecordingPause;
+    /** True while MediaProjection mirrors the display; all launcher-drawn UI is faded out. */
+    private boolean mCaptureUiHidden;
+    /** Start is asynchronous; keep the UI hidden until the service reports recording. */
+    private boolean mCaptureStartPending;
+    private long mCaptureStartDeadline;
+    /** Original alphas of every view we fade for the capture, restored when it stops. */
+    private final HashMap<View, Float> mCaptureViewAlphas = new HashMap<>();
     private final Handler mRecordingOverlayHandler = new Handler(Looper.getMainLooper());
     private final Runnable mRecordingOverlayTicker = new Runnable() {
         @Override
@@ -727,10 +735,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (mMemChip != null) armFpsChipDrag(mMemChip, "memChipTx", "memChipTy");
         if (mThermalChip != null) armFpsChipDrag(mThermalChip, "thermalChipTx", "thermalChipTy");
         Tools.MAIN_HANDLER.removeCallbacks(mFpsTicker);
-        boolean showFps = !mHudHidden && isDiagnosticHudEnabled("showFpsCounter");
-        boolean showMem = !mHudHidden && isDiagnosticHudEnabled("showMemoryChip");
-        boolean showThermal = !mHudHidden && isDiagnosticHudEnabled("hud_thermal_enabled");
-        boolean showKeystrokes = !mHudHidden && isDiagnosticHudEnabled("hud_keystrokes_enabled");
+        boolean showFps = !mHudHidden && !mCaptureUiHidden && isDiagnosticHudEnabled("showFpsCounter");
+        boolean showMem = !mHudHidden && !mCaptureUiHidden && isDiagnosticHudEnabled("showMemoryChip");
+        boolean showThermal = !mHudHidden && !mCaptureUiHidden && isDiagnosticHudEnabled("hud_thermal_enabled");
+        boolean showKeystrokes = !mHudHidden && !mCaptureUiHidden && isDiagnosticHudEnabled("hud_keystrokes_enabled");
         if (mKeystrokesOverlay != null) {
             mKeystrokesOverlay.setVisibility(showKeystrokes ? View.VISIBLE : View.GONE);
             CallbackBridge.setInputHudListener(showKeystrokes
@@ -859,8 +867,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             showMem = p.getBoolean("showMemoryChip", false);
             showThermal = p.getBoolean("hud_thermal_enabled", false);
         } catch (Throwable ignored) {}
-        // The floating HUD preference gates every diagnostic chip, not just the handle.
-        if (mHudHidden) {
+        // The floating HUD preference gates every diagnostic chip, not just the
+        // handle. A live capture also hides them so they never enter the MP4.
+        if (mHudHidden || mCaptureUiHidden) {
             showFps = false;
             showMem = false;
             showThermal = false;
@@ -1192,33 +1201,35 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    // Hide the touch controls/HUD before the projection mirrors the
+                    // display, so the very first recorded frame is already clean.
+                    mCaptureStartPending = true;
+                    mCaptureStartDeadline = android.os.SystemClock.uptimeMillis() + 4000L;
+                    setCaptureUiHidden(true);
                     ScreenCaptureService.start(this, result.getResultCode(), result.getData());
                     // The consent dialog pauses this activity and the service may
-                    // take a moment to flip its state; make sure the pill poll is
-                    // running the instant recording starts.
+                    // take a moment to flip its state; keep polling so a failed
+                    // start restores the overlay.
                     startRecordingOverlayTicker();
                 });
     }
 
     /**
-     * In-game menu → Screenshot. Grabs the raw game surface (no touch controls,
-     * no HUD) and writes a PNG into the active instance's screenshots folder,
-     * which is exactly what the launcher's Screenshot tab scans.
+     * In-game menu → Screenshot. Behaves exactly like a desktop F2 press so
+     * Minecraft's own screenshot handler runs: it grabs the framebuffer (no
+     * touch controls or HUD are composited into it) and saves the PNG into the
+     * instance's {@code screenshots} folder, which is the folder the launcher's
+     * Screenshot tab scans.
      */
     private void takeScreenshot() {
-        if (minecraftGLView == null || minecraftGLView.getSurfaceView() == null) {
+        if (minecraftGLView == null || minecraftGLView.getSurfaceView() == null
+                || !mFirstGameFramePresented) {
             Toast.makeText(this, R.string.zero_capture_not_ready, Toast.LENGTH_SHORT).show();
             return;
         }
-        ScreenshotHelper.capture(this, minecraftGLView.getSurfaceView(), (file, error) -> {
-            if (isFinishing() || isDestroyed()) return;
-            if (file != null) {
-                Toast.makeText(this, R.string.zero_capture_saved_shot, Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, error != null ? error
-                        : getString(R.string.zero_capture_failed), Toast.LENGTH_LONG).show();
-            }
-        });
+        // sendKeyPress() sends a down+up pair through the GLFW callback bridge,
+        // which is the same path the on-screen keyboard/controls use.
+        sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F2);
     }
 
     /** In-game menu → Record. Asks for consent when idle, stops the service when live. */
@@ -1330,13 +1341,17 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void applyControlOpacity(float alpha) {
+        // A live capture has to stay clean even if the user changes the opacity
+        // sliders mid-recording, so force every launcher overlay to fully
+        // transparent while MediaProjection is mirroring the display.
+        float effective = mCaptureUiHidden ? 0f : alpha;
         // The hidden HUD keeps a transparent but fully clickable handle.
-        float drawerAlpha = mHudHidden ? 0f : alpha;
+        float drawerAlpha = mHudHidden ? 0f : effective;
         if (mDrawerPullButton != null) mDrawerPullButton.setAlpha(drawerAlpha);
-        if (mFpsChip != null) mFpsChip.setAlpha(alpha);
-        if (mMemChip != null) mMemChip.setAlpha(alpha);
-        if (mThermalChip != null) mThermalChip.setAlpha(alpha);
-        if (mKeystrokesOverlay != null) mKeystrokesOverlay.setAlpha(alpha);
+        if (mFpsChip != null) mFpsChip.setAlpha(effective);
+        if (mMemChip != null) mMemChip.setAlpha(effective);
+        if (mThermalChip != null) mThermalChip.setAlpha(effective);
+        if (mKeystrokesOverlay != null) mKeystrokesOverlay.setAlpha(effective);
     }
 
     /**
@@ -1371,25 +1386,80 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void updateRecordingOverlay() {
-        if (!ScreenCaptureService.isRecording()) {
+        boolean recording = ScreenCaptureService.isRecording();
+        if (recording) {
+            mCaptureStartPending = false;
+        } else if (mCaptureStartPending
+                && android.os.SystemClock.uptimeMillis() >= mCaptureStartDeadline) {
+            // The service never flipped to recording (permission/space failure).
+            mCaptureStartPending = false;
+        }
+        boolean hideUi = recording || mCaptureStartPending;
+        setCaptureUiHidden(hideUi);
+        if (!hideUi) {
             if (mRecordingOverlay != null) mRecordingOverlay.setVisibility(View.GONE);
             return;
         }
+        // The pill is deliberately never shown: MediaProjection mirrors the whole
+        // display, so any in-app pill would be baked into the MP4. Pause/Stop stay
+        // reachable through the foreground notification actions.
+        if (mRecordingOverlay != null) mRecordingOverlay.setVisibility(View.GONE);
+    }
 
-        ensureRecordingOverlay();
-        if (mRecordingOverlay == null) return;
-        mRecordingOverlay.setVisibility(View.VISIBLE);
-        mRecordingOverlay.bringToFront();
+    /**
+     * MediaProjection records everything that is drawn on top of the game
+     * surface, including the launcher's own touch controls and diagnostic HUD.
+     * Fade those views to alpha 0 for the duration of the capture: they stay
+     * laid out and touchable (so gameplay can continue), but the encoder only
+     * sees the game framebuffer. The notification still carries Pause/Stop.
+     */
+    private void setCaptureUiHidden(boolean hidden) {
+        if (mCaptureUiHidden == hidden) return;
+        mCaptureUiHidden = hidden;
 
-        if (mRecordingTimer != null) {
-            mRecordingTimer.setText(formatDuration(ScreenCaptureService.getElapsedMs()));
+        if (mControlLayout != null) {
+            for (ControlInterface control : mControlLayout.getButtonChildren()) {
+                if (control == null) continue;
+                fadeViewForCapture(control.getControlView(), hidden);
+            }
         }
-        boolean paused = ScreenCaptureService.isPaused();
-        if (mRecordingPause != null) {
-            mRecordingPause.setImageResource(paused
-                    ? R.drawable.ic_play_arrow : R.drawable.ic_pause);
-            mRecordingPause.setContentDescription(getString(paused
-                    ? R.string.zero_capture_resume : R.string.zero_capture_pause));
+        fadeViewForCapture(touchpad, hidden);
+        fadeViewForCapture(mDrawerPullButton, hidden);
+        fadeViewForCapture(mHotbarView, hidden);
+        fadeViewForCapture(mFpsChip, hidden);
+        fadeViewForCapture(mMemChip, hidden);
+        fadeViewForCapture(mThermalChip, hidden);
+        fadeViewForCapture(mKeystrokesOverlay, hidden);
+
+        if (hidden) {
+            if (mRecordingOverlay != null) mRecordingOverlay.setVisibility(View.GONE);
+        } else {
+            // Restore each faded view first (control buttons included), then let
+            // the saved HUD preferences re-apply their own opacity and visibility.
+            restoreCaptureAlphas();
+            applyControlVisibilityPrefs();
+        }
+    }
+
+    /** Puts back every alpha recorded by {@link #fadeViewForCapture(View, boolean)}. */
+    private void restoreCaptureAlphas() {
+        for (HashMap.Entry<View, Float> entry : mCaptureViewAlphas.entrySet()) {
+            View view = entry.getKey();
+            if (view != null && entry.getValue() != null) view.setAlpha(entry.getValue());
+        }
+        mCaptureViewAlphas.clear();
+    }
+
+    private void fadeViewForCapture(View view, boolean hidden) {
+        if (view == null) return;
+        if (hidden) {
+            if (!mCaptureViewAlphas.containsKey(view)) {
+                mCaptureViewAlphas.put(view, view.getAlpha());
+            }
+            view.setAlpha(0f);
+        } else {
+            Float alpha = mCaptureViewAlphas.remove(view);
+            if (alpha != null) view.setAlpha(alpha);
         }
     }
 
