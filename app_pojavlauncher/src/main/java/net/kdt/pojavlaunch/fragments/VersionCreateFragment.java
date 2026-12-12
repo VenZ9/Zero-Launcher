@@ -83,6 +83,9 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
 
     public static final String TAG = "VersionCreateFragment";
 
+    /** When true, the page opens with OptiFine already selected (creation chooser). */
+    public static final String ARG_START_OPTIFINE = "start_optifine";
+
     // ── Loader definitions ──
     private static final int LDR_NONE      = -1;
     private static final int LDR_VANILLA   = 0;
@@ -248,6 +251,12 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         // pick still overrides this exactly as before.
         mMinecraftVersion = MinecraftProfile.DEFAULT_VERSION;
         applyLoaderSelection(LDR_VANILLA, true);
+        // Entry point from the "+ → OptiFine" chooser row: open ready to install
+        // OptiFine with the pinned default Minecraft version pre-selected.
+        Bundle startArgs = getArguments();
+        if (startArgs != null && startArgs.getBoolean(ARG_START_OPTIFINE, false)) {
+            applyLoaderSelection(LDR_OPTIFINE, true);
+        }
         if (mMinecraftVersionValue != null) {
             mMinecraftVersionValue.setText(MinecraftProfile.DEFAULT_VERSION + "  \u00b7  default");
             mMinecraftVersionValue.setTextColor(0xFFF2F3F5);

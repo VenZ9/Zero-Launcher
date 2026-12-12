@@ -36,6 +36,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.VideoPlayerActivity;
 import net.kdt.pojavlaunch.capture.CapturePaths;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 import net.kdt.pojavlaunch.recordings.RecordingAdapter;
 import net.kdt.pojavlaunch.recordings.RecordingItem;
 import net.kdt.pojavlaunch.recordings.ScreenshotAdapter;
@@ -155,10 +156,7 @@ public class RecordingsFragment extends Fragment
 
         if (screenshots) {
             List<ScreenshotItem> found = new ArrayList<>();
-            for (File file : sortedFiles(screenshotsDir())) {
-                if (!file.isFile()) continue;
-                String name = file.getName().toLowerCase(Locale.US);
-                if (!name.endsWith(".png")) continue;
+            for (File file : screenshotFiles()) {
                 found.add(new ScreenshotItem(file));
             }
             screenshotAdapter.submit(found);
@@ -197,17 +195,60 @@ public class RecordingsFragment extends Fragment
     }
 
     /**
-     * Minecraft writes F2 screenshots into the active profile's game directory.
-     * {@link Tools#getGameDirPath} is what MainActivity uses: it resolves
-     * profile-relative paths against DIR_GAME_HOME and returns DIR_GAME_NEW when
-     * {@code gameDir} is null, so this is the same directory the game writes to.
+     * Minecraft (and the launcher's own capture) write F2 PNGs into the game
+     * directory of whichever instance is running. To make every screenshot
+     * visible regardless of which profile is "current" when the gallery opens,
+     * scan the global {@code .minecraft/screenshots}, the active profile's
+     * folder, and every instance folder, de-duplicated by absolute path.
      */
-    private File screenshotsDir() {
+    private List<File> screenshotFiles() {
+        java.util.LinkedHashMap<String, File> unique = new java.util.LinkedHashMap<>();
+        File global = new File(Tools.DIR_GAME_NEW, "screenshots");
+        collectScreenshots(global, unique);
+
+        File active = screenshotsDirForCurrentProfile();
+        if (active != null) collectScreenshots(active, unique);
+
+        try {
+            if (LauncherProfiles.mainProfileJson == null) LauncherProfiles.load();
+            if (LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles != null) {
+                for (MinecraftProfile profile
+                        : LauncherProfiles.mainProfileJson.profiles.values()) {
+                    if (profile == null) continue;
+                    try {
+                        collectScreenshots(
+                                new File(Tools.getGameDirPath(profile), "screenshots"), unique);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+
+        List<File> files = new ArrayList<>(unique.values());
+        files.sort((a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+        return files;
+    }
+
+    private static void collectScreenshots(File dir,
+                                           java.util.LinkedHashMap<String, File> out) {
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            if (!file.isFile()) continue;
+            if (!file.getName().toLowerCase(Locale.US).endsWith(".png")) continue;
+            out.put(file.getAbsolutePath(), file);
+        }
+    }
+
+    /** The folder the game is actually writing to for the active profile. */
+    private File screenshotsDirForCurrentProfile() {
         try {
             return new File(Tools.getGameDirPath(LauncherProfiles.getCurrentProfile()),
                     "screenshots");
         } catch (Throwable ignored) {
-            return new File(Tools.DIR_GAME_NEW, "screenshots");
+            return null;
         }
     }
 
@@ -219,9 +260,17 @@ public class RecordingsFragment extends Fragment
     }
 
     private void openFolder() {
-        File dir = currentTab == TAB_SCREENSHOTS
-                ? screenshotsDir()
-                : CapturePaths.recordingsDir(requireContext());
+        File dir;
+        if (currentTab == TAB_SCREENSHOTS) {
+            dir = screenshotsDirForCurrentProfile();
+            if (dir == null) dir = new File(Tools.DIR_GAME_NEW, "screenshots");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+        } else {
+            dir = CapturePaths.recordingsDir(requireContext());
+        }
         try {
             Tools.openPath(requireContext(), dir, false);
         } catch (Throwable t) {

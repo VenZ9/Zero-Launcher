@@ -487,6 +487,7 @@ public class JREUtils {
             Logger.appendToLog("=== OFFLINE SKIN SYSTEM: PRE-LAUNCH COMPLETE ===");
         }
 
+        Logger.appendToLog("=== LAUNCH: resolving runtime home ===");
         String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();
 
         JREUtils.relocateLibPath(runtime, runtimeHome);
@@ -496,15 +497,34 @@ public class JREUtils {
         // its Mesa variables active even after falling back to Krypton.
         // GPU-aware default: Adreno -> Zink, Mali -> GL4ES/ANGLE, unless the
         // user explicitly chose a global or per-profile renderer.
+        Logger.appendToLog("=== LAUNCH: resolving renderer ===");
         applySmartRendererDefault(activity);
-        final String graphicsLib = loadGraphicsLibrary(activity);
-        if (graphicsLib == null) {
-            // loadGraphicsLibrary already routed an unrecoverable renderer
-            // failure through RendererSafety.
-            return;
+        String graphicsLib = null;
+        if (LOCAL_RENDERER != null) {
+            graphicsLib = loadGraphicsLibrary(activity);
+            if (graphicsLib == null) {
+                if (gameDirectory != null) {
+                    // loadGraphicsLibrary already routed an unrecoverable renderer
+                    // failure through RendererSafety for a real game launch.
+                    Logger.appendToLog("=== LAUNCH ABORTED: no graphics library ===");
+                    return;
+                }
+                // Installer / direct-jar launches pass a null game directory and
+                // run in their own process, where LOCAL_RENDERER is never set up
+                // and no GL context is created. Continue without a renderer
+                // override instead of silently returning here — that silent
+                // return was why the OptiFine/Forge installer looked stalled
+                // forever right after the offline-skin log.
+                Logger.appendToLog("=== LAUNCH: installer has no renderer, continuing ===");
+            }
+        } else {
+            Logger.appendToLog("=== LAUNCH: no renderer selected, continuing ===");
         }
+        Logger.appendToLog("=== LAUNCH: applying Java environment ===");
         setJavaEnvironment(activity, runtimeHome);
+        Logger.appendToLog("=== LAUNCH: Java environment ready ===");
         List<String> userArgs = getJavaArgs(activity, runtimeHome, userArgsString);
+        Logger.appendToLog("=== LAUNCH: Java args parsed ===");
 
         // A -Xmx supplied by the profile/user is authoritative. Detect it before the
         // purge below so the smart hardware heap never overwrites an explicit choice.
@@ -592,7 +612,7 @@ public class JREUtils {
         userArgs.add("-Dfullscreen=false");
         userArgs.add("-Dsodium.checks.issue2561=false");
 
-        if(LOCAL_RENDERER != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
+        if (graphicsLib != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one
         // that we ship with Java (since it may be older than what's needed)

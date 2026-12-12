@@ -205,9 +205,14 @@
 
         <service android:name=".services.ProgressService"
             android:foregroundServiceType="dataSync"/>
+        <!-- Must live in the :game process: MainActivity (the in-game menu and
+             the floating recording pill) reads ScreenCaptureService's static
+             recording/pause/elapsed state. In a separate process that state was
+             always idle, so the STOP/pause pill never appeared. -->
         <service
             android:name=".capture.ScreenCaptureService"
             android:exported="false"
+            android:process=":game"
             android:foregroundServiceType="mediaProjection" />
         <service android:name=".services.GameService" android:process=":game"
             android:foregroundServiceType="specialUse">

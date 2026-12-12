@@ -381,6 +381,75 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- OptiFine -->
+        <LinearLayout
+            android:id="@+id/creation_opt_optifine"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_zero_ripple_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/pe_zero_icon_well">
+
+                <ImageView
+                    android:id="@+id/creation_icon_optifine"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_optifine" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans"
+                    android:includeFontPadding="false"
+                    android:text="OptiFine"
+                    android:textColor="@color/zero_text_primary"
+                    android:textSize="13.5sp"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Shaders · Performance · Zoom"
+                    android:textColor="@color/zero_text_secondary"
+                    android:textSize="10.5sp"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_zero_pill_1px"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="›"
+                android:textColor="@color/zero_text_secondary"
+                android:textSize="17sp"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+
         <!-- Modpack -->
         <LinearLayout
             android:id="@+id/creation_opt_modpack"
@@ -458,7 +527,7 @@
             android:layout_marginTop="10dp"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:text="Select Vanilla, Fabric, Forge, NeoForge, Quilt, or import a modpack"
+            android:text="Select Vanilla, Fabric, Forge, NeoForge, Quilt, OptiFine, or import a modpack"
             android:textColor="@color/zero_text_secondary"
             android:textSize="9.5sp"
             tools:ignore="HardcodedText,SmallSp" />

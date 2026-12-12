@@ -41,8 +41,24 @@ public final class CapturePaths {
     }
 
     public static File newScreenshot(Context context) {
-        return new File(ensure(new File(Tools.DIR_GAME_NEW, "screenshots")),
-                "Zero_" + timestamp() + ".png");
+        return new File(screenshotsDir(context), "Zero_" + timestamp() + ".png");
+    }
+
+    /**
+     * The folder the Screenshot tab reads and the folder the PNG is written to.
+     * Resolved exactly like the game's working directory so instance screenshots
+     * and launcher screenshots never end up in different trees.
+     */
+    public static File screenshotsDir(Context context) {
+        File dir;
+        try {
+            dir = new File(Tools.getGameDirPath(
+                    net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.getCurrentProfile()),
+                    "screenshots");
+        } catch (Throwable ignored) {
+            dir = new File(Tools.DIR_GAME_NEW, "screenshots");
+        }
+        return ensure(dir);
     }
 
     public static long usableBytes(Context context) {

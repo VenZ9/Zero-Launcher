@@ -63,13 +63,16 @@ public class CreationTypeDialog extends DialogFragment {
         final View optForge    = dialog.findViewById(R.id.creation_opt_forge);
         final View optNeoForge = dialog.findViewById(R.id.creation_opt_neoforge);
         final View optQuilt    = dialog.findViewById(R.id.creation_opt_quilt);
+        final View optOptiFine = dialog.findViewById(R.id.creation_opt_optifine);
         final View optModpack  = dialog.findViewById(R.id.creation_opt_modpack);
         final View close       = dialog.findViewById(R.id.creation_close);
         final View footer      = dialog.findViewById(R.id.creation_footer);
         final View title       = dialog.findViewById(R.id.creation_title);
 
-        final View[] options = {optNormal, optFabric, optForge, optNeoForge, optQuilt, optModpack};
-        UiMotion.pressFeedback(optNormal, optFabric, optForge, optNeoForge, optQuilt, optModpack, close);
+        final View[] options = {optNormal, optFabric, optForge, optNeoForge, optQuilt,
+                optOptiFine, optModpack};
+        UiMotion.pressFeedback(optNormal, optFabric, optForge, optNeoForge, optQuilt,
+                optOptiFine, optModpack, close);
 
         Anime.in(mSheet, Anime.Fx.SCALE_IN, 0, 360, Anime.OUT_BACK);
         if (title instanceof android.widget.TextView) {
@@ -98,6 +101,14 @@ public class CreationTypeDialog extends DialogFragment {
         if (optQuilt != null) optQuilt.setOnClickListener(v -> pickAndGo(v, options, () ->
                 tryLoader(QuiltInstallFragment.class, QuiltInstallFragment.TAG)));
 
+        if (optOptiFine != null) optOptiFine.setOnClickListener(v -> pickAndGo(v, options, () -> {
+            // Open the full create page with OptiFine already selected, so the
+            // user gets the same name/icon/version flow as every other loader.
+            Bundle args = new Bundle();
+            args.putBoolean(VersionCreateFragment.ARG_START_OPTIFINE, true);
+            tryLoader(VersionCreateFragment.class, VersionCreateFragment.TAG, args);
+        }));
+
         if (optModpack != null) optModpack.setOnClickListener(v -> pickAndGo(v, options, () ->
                 tryLoader(ModpackCreateFragment.class, ModpackCreateFragment.TAG)));
 
@@ -105,12 +116,16 @@ public class CreationTypeDialog extends DialogFragment {
     }
 
     private void tryLoader(Class<? extends Fragment> cls, String tag) {
+        tryLoader(cls, tag, null);
+    }
+
+    private void tryLoader(Class<? extends Fragment> cls, String tag, @Nullable Bundle args) {
         if (!Tools.hasOnlineProfile()) {
             FragmentActivity a = getActivity();
             if (a != null) Tools.hasNoOnlineProfileDialog(a);
             return;
         }
-        navigate(cls, tag);
+        navigate(cls, tag, args);
     }
 
     private void pickAndGo(View chosen, View[] rows, Runnable action) {
@@ -162,6 +177,10 @@ public class CreationTypeDialog extends DialogFragment {
     }
 
     private void navigate(Class<? extends Fragment> cls, String tag) {
+        navigate(cls, tag, null);
+    }
+
+    private void navigate(Class<? extends Fragment> cls, String tag, @Nullable Bundle args) {
         FragmentActivity activity = getActivity();
         if (activity == null) return;
 
@@ -170,9 +189,9 @@ public class CreationTypeDialog extends DialogFragment {
             host = host.getParentFragment();
         }
         if (host instanceof MainMenuFragment) {
-            ((MainMenuFragment) host).openChildPane(cls, tag, null);
+            ((MainMenuFragment) host).openChildPane(cls, tag, args);
         } else {
-            Tools.swapFragment(activity, cls, tag, null);
+            Tools.swapFragment(activity, cls, tag, args);
         }
     }
 }

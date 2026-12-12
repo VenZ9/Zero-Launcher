@@ -57,6 +57,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.kdt.LoggerView;
 
 import net.kdt.pojavlaunch.capture.ScreenCaptureService;
+import net.kdt.pojavlaunch.capture.ScreenshotHelper;
 import net.kdt.pojavlaunch.customcontrols.ControlButtonMenuListener;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
@@ -1192,15 +1193,32 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                         return;
                     }
                     ScreenCaptureService.start(this, result.getResultCode(), result.getData());
+                    // The consent dialog pauses this activity and the service may
+                    // take a moment to flip its state; make sure the pill poll is
+                    // running the instant recording starts.
+                    startRecordingOverlayTicker();
                 });
     }
 
     /**
-     * In-game menu → Screenshot. Forward a real F2 press so Minecraft itself
-     * writes the PNG into .minecraft/screenshots (press + release).
+     * In-game menu → Screenshot. Grabs the raw game surface (no touch controls,
+     * no HUD) and writes a PNG into the active instance's screenshots folder,
+     * which is exactly what the launcher's Screenshot tab scans.
      */
     private void takeScreenshot() {
-        sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F2);
+        if (minecraftGLView == null || minecraftGLView.getSurfaceView() == null) {
+            Toast.makeText(this, R.string.zero_capture_not_ready, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ScreenshotHelper.capture(this, minecraftGLView.getSurfaceView(), (file, error) -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (file != null) {
+                Toast.makeText(this, R.string.zero_capture_saved_shot, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, error != null ? error
+                        : getString(R.string.zero_capture_failed), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     /** In-game menu → Record. Asks for consent when idle, stops the service when live. */
@@ -1482,6 +1500,20 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 return true;
             }
             return super.dispatchKeyEvent(event);
+        }
+        // F2: desktop-style screenshot shortcut. The launcher captures the raw
+        // game surface itself so the PNG is guaranteed to land in the folder the
+        // Screenshot tab scans. Only once the game has actually presented a frame,
+        // so an early press cannot capture a half-built surface.
+        if (event.getKeyCode() == KeyEvent.KEYCODE_F2
+                && mFirstGameFramePresented
+                && minecraftGLView != null
+                && minecraftGLView.getSurfaceView() != null
+                && !isFinishing() && !isDestroyed()) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                takeScreenshot();
+            }
+            return true;
         }
         boolean handleEvent;
         if(!(handleEvent = minecraftGLView.processKeyEvent(event))) {
