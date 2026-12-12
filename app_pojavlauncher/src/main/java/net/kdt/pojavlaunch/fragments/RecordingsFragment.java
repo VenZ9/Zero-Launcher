@@ -154,7 +154,7 @@ public class RecordingsFragment extends Fragment
 
         if (screenshots) {
             List<ScreenshotItem> found = new ArrayList<>();
-            for (File file : sortedFiles(CapturePaths.screenshotsDir(requireContext()))) {
+            for (File file : sortedFiles(new File(Tools.DIR_GAME_NEW, "screenshots"))) {
                 if (!file.isFile()) continue;
                 String name = file.getName().toLowerCase(Locale.US);
                 if (!name.endsWith(".png")) continue;
@@ -204,7 +204,7 @@ public class RecordingsFragment extends Fragment
 
     private void openFolder() {
         File dir = currentTab == TAB_SCREENSHOTS
-                ? CapturePaths.screenshotsDir(requireContext())
+                ? new File(Tools.DIR_GAME_NEW, "screenshots")
                 : CapturePaths.recordingsDir(requireContext());
         try {
             Tools.openPath(requireContext(), dir, false);

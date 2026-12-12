@@ -11,6 +11,7 @@ import net.kdt.pojavlaunch.modloaders.ModloaderListenerProxy;
 import net.kdt.pojavlaunch.modloaders.OptiFineDownloadTask;
 import net.kdt.pojavlaunch.modloaders.OptiFineUtils;
 import net.kdt.pojavlaunch.modloaders.OptiFineVersionListAdapter;
+import net.kdt.pojavlaunch.utils.OptiFineDownloader;
 
 import java.io.File;
 import java.io.IOException;
@@ -49,5 +50,10 @@ public class OptiFineInstallFragment extends ModVersionListFragment<OptiFineUtil
         Intent modInstallerStartIntent = new Intent(context, JavaGUILauncherActivity.class);
         OptiFineUtils.addAutoInstallArgs(modInstallerStartIntent, downloadedFile);
         context.startActivity(modInstallerStartIntent);
+    }
+
+    @Override
+    protected Object pickLatest(OptiFineUtils.OptiFineVersions versionList) {
+        return OptiFineDownloader.latest(versionList);
     }
 }

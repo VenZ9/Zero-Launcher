@@ -36,16 +36,13 @@ public final class CapturePaths {
         return ensure(new File(root(context), "recordings"));
     }
 
-    public static File screenshotsDir(Context context) {
-        return ensure(new File(root(context), "screenshots"));
-    }
-
     public static File newRecording(Context context) {
         return new File(recordingsDir(context), "Zero_" + timestamp() + ".mp4");
     }
 
     public static File newScreenshot(Context context) {
-        return new File(screenshotsDir(context), "Zero_" + timestamp() + ".png");
+        return new File(ensure(new File(Tools.DIR_GAME_NEW, "screenshots")),
+                "Zero_" + timestamp() + ".png");
     }
 
     public static long usableBytes(Context context) {

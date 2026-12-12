@@ -429,6 +429,14 @@ public final class Tools {
 
         JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
 
+        if (isUnsupportedMinecraftVersion(versionId, versionInfo)) {
+            activity.runOnUiThread(() -> new AlertDialog.Builder(activity)
+                    .setTitle(R.string.global_error)
+                    .setMessage(R.string.zero_mc264_blocked)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show());
+            return;
+        }
 
         // Pre-process specific files
         disableSplash(gamedir);
@@ -1345,6 +1353,32 @@ public final class Tools {
             // We can't recover here (no Context to re-extract), but at least log clearly.
         }
         return libDir.toArray(new String[0]);
+    }
+
+    /**
+     * MC 26.4+ needs SDL3, which the Android LWJGL bridge does not ship yet.
+     *
+     * <p>Only the base Minecraft version is inspected. Loader versions must not
+     * be mistaken for game versions: Forge builds are numbered 47.x-67.x, which
+     * would trip a naive "major > 26" test. For loader profiles the resolved
+     * {@code inheritsFrom} is the Minecraft version; vanilla profiles fall back
+     * to the profile id.
+     */
+    private static boolean isUnsupportedMinecraftVersion(
+            String versionId, JMinecraftVersionList.Version info) {
+        String baseVersion = (info != null && info.inheritsFrom != null)
+                ? info.inheritsFrom : versionId;
+        if (baseVersion == null) return false;
+        java.util.regex.Matcher m =
+                java.util.regex.Pattern.compile("(\\d+)\\.(\\d+)").matcher(baseVersion);
+        while (m.find()) {
+            int major = Integer.parseInt(m.group(1));
+            int minor = Integer.parseInt(m.group(2));
+            // Year-based Minecraft versions are 26.x and up. Restrict to the 2x
+            // range so Forge loader builds (47.x, 52.x, 67.x) are never matched.
+            if (major >= 26 && major < 30 && (major > 26 || minor >= 4)) return true;
+        }
+        return false;
     }
 
     public static JMinecraftVersionList.Version getVersionInfo(String versionName) {

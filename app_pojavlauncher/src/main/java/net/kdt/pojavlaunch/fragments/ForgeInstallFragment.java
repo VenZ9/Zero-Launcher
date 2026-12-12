@@ -14,6 +14,7 @@ import net.kdt.pojavlaunch.modloaders.ForgeDownloadTask;
 import net.kdt.pojavlaunch.modloaders.ForgeUtils;
 import net.kdt.pojavlaunch.modloaders.ForgeVersionListAdapter;
 import net.kdt.pojavlaunch.modloaders.ModloaderListenerProxy;
+import net.kdt.pojavlaunch.utils.ModloaderDownloader;
 
 import java.io.File;
 import java.io.IOException;
@@ -60,5 +61,10 @@ public class ForgeInstallFragment extends ModVersionListFragment<List<String>> {
         Intent modInstallerStartIntent = new Intent(context, JavaGUILauncherActivity.class);
         ForgeUtils.addAutoInstallArgs(modInstallerStartIntent, downloadedFile, true);
         context.startActivity(modInstallerStartIntent);
+    }
+
+    @Override
+    protected Object pickLatest(List<String> versionList) {
+        return ModloaderDownloader.latestForgeVersion(versionList);
     }
 }

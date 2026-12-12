@@ -22,6 +22,7 @@ import net.kdt.pojavlaunch.modloaders.ModloaderListenerProxy;
 import net.kdt.pojavlaunch.modloaders.NeoForgeDownloadTask;
 import net.kdt.pojavlaunch.modloaders.NeoForgeVersionListAdapter;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
+import net.kdt.pojavlaunch.utils.ModloaderDownloader;
 
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -111,5 +112,10 @@ public class NeoForgeInstallFragment extends ModVersionListFragment<List<String>
                 .putExtra("javaArgs", "-jar "+downloadedFile.getAbsolutePath()+" --install-client")
                 .putExtra("openLogOutput", true);
         context.startActivity(modInstallerStartIntent);
+    }
+
+    @Override
+    protected Object pickLatest(List<String> versionList) {
+        return ModloaderDownloader.latestNeoForgeVersion(versionList);
     }
 }

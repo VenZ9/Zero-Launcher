@@ -35,6 +35,7 @@ import net.kdt.pojavlaunch.modloaders.ModloaderDownloadListener;
 import net.kdt.pojavlaunch.modloaders.ModloaderListenerProxy;
 import net.kdt.pojavlaunch.modloaders.modpacks.SelfReferencingFuture;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.utils.ModloaderDownloader;
 
 import java.io.File;
 import java.io.IOException;
@@ -127,6 +128,9 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         mOnlyStableCheckbox = view.findViewById(R.id.fabric_installer_only_stable_checkbox);
         mOnlyStableCheckbox.setOnCheckedChangeListener(this);
         view.findViewById(R.id.fabric_installer_retry_button).setOnClickListener(this::onClickRetry);
+
+        Button latestButton = view.findViewById(R.id.fabric_installer_latest_button);
+        if (latestButton != null) latestButton.setOnClickListener(v -> downloadLatest());
 
         // ViewFlipper and lists
         mStepFlipper = view.findViewById(R.id.fabric_step_flipper);
@@ -300,17 +304,95 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
 
         Log.d("FabricInstall", "STEP 4: Starting installation");
 
-        // Show install overlay
-        showInstallOverlay();
+        startInstall(mSelectedGameVersion, mSelectedLoaderVersion);
+    }
 
+    /** Shared entry point for the manual install button and "Download Latest". */
+    private void startInstall(String gameVersion, String loaderVersion) {
+        if (!isFragmentUiAvailable() || gameVersion == null || loaderVersion == null) return;
+        showInstallOverlay();
         ModloaderListenerProxy proxy = new ModloaderListenerProxy();
         FabriclikeDownloadTask fabricDownloadTask = new FabriclikeDownloadTask(proxy, mFabriclikeUtils,
-                mSelectedGameVersion, mSelectedLoaderVersion, true);
+                gameVersion, loaderVersion, true);
         proxy.attachListener(this);
         setListenerProxy(proxy);
-        mStartButton.setEnabled(false);
-        Log.d("ZeroLauncher", "Installation Started");
+        if (mStartButton != null) mStartButton.setEnabled(false);
+        Log.d("ZeroLauncher", "Installation Started: " + gameVersion + " / " + loaderVersion);
         new Thread(fabricDownloadTask).start();
+    }
+
+    /**
+     * One tap: use the selected MC version (or the newest stable release),
+     * resolve its newest stable loader, and hand both to the existing
+     * FabriclikeDownloadTask. Fabric/Quilt install a profile JSON, not a jar.
+     */
+    private void downloadLatest() {
+        if (!isFragmentUiAvailable()) return;
+        if (ProgressKeeper.hasOngoingTasks()) {
+            Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (mGameVersionArray == null) {
+            Toast.makeText(requireContext(), R.string.modloader_dl_failed_to_load_list,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String selected = mSelectedGameVersion;
+        if (selected == null || ModloaderDownloader.isBlockedMinecraftVersion(selected)) {
+            selected = newestStableVersion(mGameVersionArray);
+        }
+        final String mc = selected;
+        if (mc == null) {
+            Toast.makeText(requireContext(), R.string.modloader_dl_failed_to_load_list,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (mStartButton != null) mStartButton.setEnabled(false);
+        new Thread(() -> {
+            try {
+                FabricVersion[] loaders = mFabriclikeUtils.downloadLoaderVersions(mc);
+                FabricVersion latest = newestStableLoader(loaders);
+                Tools.runOnUiThread(() -> {
+                    if (!isFragmentUiAvailable()) return;
+                    if (latest == null) {
+                        if (mStartButton != null) mStartButton.setEnabled(true);
+                        Toast.makeText(requireContext(), R.string.modloader_dl_failed_to_load_list,
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    mSelectedGameVersion = mc;
+                    mSelectedLoaderVersion = latest.version;
+                    startInstall(mc, latest.version);
+                });
+            } catch (IOException e) {
+                Tools.runOnUiThread(() -> {
+                    if (!isFragmentUiAvailable() || getContext() == null) return;
+                    if (mStartButton != null) mStartButton.setEnabled(true);
+                    Tools.showError(getContext(), e);
+                });
+            }
+        }, "zero-latest-loader").start();
+    }
+
+    /** Newest stable game version the launcher can actually start (26.4+ is blocked). */
+    private static String newestStableVersion(FabricVersion[] versions) {
+        if (versions == null) return null;
+        for (FabricVersion v : versions) {
+            if (v != null && v.stable
+                    && !ModloaderDownloader.isBlockedMinecraftVersion(v.version)) return v.version;
+        }
+        for (FabricVersion v : versions) {
+            if (v != null && !ModloaderDownloader.isBlockedMinecraftVersion(v.version)) {
+                return v.version;
+            }
+        }
+        return null;
+    }
+
+    private static FabricVersion newestStableLoader(FabricVersion[] versions) {
+        if (versions == null) return null;
+        for (FabricVersion v : versions) if (v != null && v.stable) return v;
+        return versions.length > 0 ? versions[0] : null;
     }
 
     private void showInstallOverlay() {

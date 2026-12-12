@@ -68,4 +68,10 @@
     <string name="zero_shot_viewer_error">Could not open this screenshot</string>
     <string name="zero_video_back">Back</string>
     <string name="zero_video_error">Could not play this video</string>
+
+    <!-- Launch guard -->
+    <string name="zero_mc264_blocked">Minecraft 26.4 requires SDL3, which is not yet supported. Please use 1.21.11 or lower.</string>
+
+    <!-- Modloader download -->
+    <string name="modloader_dl_latest">Download Latest</string>
 </resources>

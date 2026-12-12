@@ -79,6 +79,19 @@
                     android:textColor="#9C9CA8"
                     android:textSize="11sp" />
 
+                <Button
+                    android:id="@+id/mod_dl_latest_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_mp_cta"
+                    android:stateListAnimator="@null"
+                    android:text="@string/modloader_dl_latest"
+                    android:textAllCaps="true"
+                    android:textColor="#0E0E11"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
                 <ProgressBar
                     android:id="@+id/mod_dl_list_progress"
                     style="?android:attr/progressBarStyleHorizontal"

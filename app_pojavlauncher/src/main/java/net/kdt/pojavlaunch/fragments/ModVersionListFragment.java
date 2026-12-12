@@ -33,6 +33,8 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
     private ProgressBar mProgressBar;
     private LayoutInflater mInflater;
     private View mRetryView;
+    private android.widget.Button mLatestButton;
+    private T mVersionList;
 
     public ModVersionListFragment(String mFragmentTag) {
         super(R.layout.fragment_mod_version_list);
@@ -63,6 +65,12 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
         mExpandableListView.setOnChildClickListener(this);
         mRetryView = view.findViewById(R.id.mod_dl_retry_layout);
         view.findViewById(R.id.forge_installer_retry_button).setOnClickListener(this);
+
+        mLatestButton = view.findViewById(R.id.mod_dl_latest_button);
+        if (mLatestButton != null) {
+            mLatestButton.setEnabled(false);
+            mLatestButton.setOnClickListener(v -> downloadLatest());
+        }
 
         android.widget.ViewFlipper stepFlipper = view.findViewById(R.id.mod_dl_step_flipper);
         android.widget.Button startButton = view.findViewById(R.id.mod_dl_start_button);
@@ -130,8 +138,10 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
             T versions = loadVersionList();
             Tools.runOnUiThread(()->{
                 if(versions != null) {
+                    mVersionList = versions;
                     mExpandableListView.setAdapter(createAdapter(versions, mInflater));
                     applyListAnimations(mExpandableListView);
+                    if (mLatestButton != null) mLatestButton.setEnabled(true);
                 }else{
                     mRetryView.setVisibility(View.VISIBLE);
                 }
@@ -150,6 +160,7 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
 
     @Override
     public void onClick(View view) {
+        if (mLatestButton != null) mLatestButton.setEnabled(false);
         mRetryView.setVisibility(View.GONE);
         mProgressBar.setVisibility(View.VISIBLE);
         new Thread(this).start();
@@ -161,14 +172,19 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
             Toast.makeText(expandableListView.getContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return true;
         }
-        Object forgeVersion = expandableListView.getExpandableListAdapter().getChild(i, i1);
-        net.kdt.pojavlaunch.extra.ExtraCore.setValue("SELECTED_MOD_VERSION_" + mExtraTag, forgeVersion);
+        selectVersion(expandableListView.getExpandableListAdapter().getChild(i, i1));
+        return true;
+    }
 
-        String versionStr = "";
-        if (forgeVersion instanceof net.kdt.pojavlaunch.modloaders.OptiFineUtils.OptiFineVersion) {
-            versionStr = ((net.kdt.pojavlaunch.modloaders.OptiFineUtils.OptiFineVersion)forgeVersion).versionName;
+    private void selectVersion(Object selectedVersion) {
+        if (selectedVersion == null) return;
+        ExtraCore.setValue("SELECTED_MOD_VERSION_" + mExtraTag, selectedVersion);
+
+        String versionStr;
+        if (selectedVersion instanceof net.kdt.pojavlaunch.modloaders.OptiFineUtils.OptiFineVersion) {
+            versionStr = ((net.kdt.pojavlaunch.modloaders.OptiFineUtils.OptiFineVersion) selectedVersion).versionName;
         } else {
-            versionStr = forgeVersion.toString();
+            versionStr = selectedVersion.toString();
         }
 
         TextView badge = requireView().findViewById(R.id.mod_dl_label_version);
@@ -184,9 +200,26 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
         android.widget.Button startButton = requireView().findViewById(R.id.mod_dl_start_button);
         if (startButton != null) {
             startButton.setEnabled(true);
-            startButton.startAnimation(android.view.animation.AnimationUtils.loadAnimation(requireContext(), R.anim.pulse_animation));
+            startButton.startAnimation(android.view.animation.AnimationUtils.loadAnimation(
+                    requireContext(), R.anim.pulse_animation));
         }
-        return true;
+    }
+
+    /** One tap: select the newest launchable build and run the existing task. */
+    private void downloadLatest() {
+        if (ProgressKeeper.hasOngoingTasks()) {
+            Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Object latest = pickLatest(mVersionList);
+        if (latest == null) {
+            Toast.makeText(requireContext(), R.string.modloader_dl_failed_to_load_list,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        selectVersion(latest);
+        android.widget.Button start = requireView().findViewById(R.id.mod_dl_start_button);
+        if (start != null) start.performClick();
     }
 
     @Override
@@ -253,4 +286,7 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
     public abstract ExpandableListAdapter createAdapter(T versionList, LayoutInflater layoutInflater);
     public abstract Runnable createDownloadTask(Object selectedVersion, ModloaderListenerProxy listenerProxy);
     public abstract void onDownloadFinished(Context context, File downloadedFile);
+
+    /** Newest launchable entry in the fetched list, or null. Default: no support. */
+    protected Object pickLatest(T versionList) { return null; }
 }

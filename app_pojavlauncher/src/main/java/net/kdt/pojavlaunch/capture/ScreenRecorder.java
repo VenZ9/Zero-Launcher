@@ -23,7 +23,7 @@ import java.nio.ByteBuffer;
 public final class ScreenRecorder {
     private static final String TAG = "ZeroRecorder";
     private static final long DRAIN_TIMEOUT_US = 10_000L;
-    private static final long DRAIN_JOIN_MS = 3_000L;
+    private static final long DRAIN_JOIN_MS = 5_000L;
 
     private final MediaProjection projection;
     private final RecordingPlan plan;

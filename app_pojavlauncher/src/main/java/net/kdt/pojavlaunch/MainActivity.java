@@ -57,7 +57,6 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.kdt.LoggerView;
 
 import net.kdt.pojavlaunch.capture.ScreenCaptureService;
-import net.kdt.pojavlaunch.capture.ScreenshotHelper;
 import net.kdt.pojavlaunch.customcontrols.ControlButtonMenuListener;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
@@ -1196,21 +1195,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 });
     }
 
-    /** In-game menu → Screenshot. Captures the game surface, never the control overlay. */
+    /**
+     * In-game menu → Screenshot. Forward a real F2 press so Minecraft itself
+     * writes the PNG into .minecraft/screenshots (press + release).
+     */
     private void takeScreenshot() {
-        if (minecraftGLView == null || minecraftGLView.getSurfaceView() == null) {
-            Toast.makeText(this, R.string.zero_capture_not_ready, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        ScreenshotHelper.capture(this, minecraftGLView.getSurfaceView(), (file, error) -> {
-            if (isFinishing() || isDestroyed()) return;
-            if (file != null) {
-                Toast.makeText(this, R.string.zero_capture_saved_shot, Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, error != null ? error
-                        : getString(R.string.zero_capture_failed), Toast.LENGTH_LONG).show();
-            }
-        });
+        sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F2);
     }
 
     /** In-game menu → Record. Asks for consent when idle, stops the service when live. */
@@ -1401,7 +1391,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mRecordingOverlay = overlay;
         mRecordingTimer = overlay.findViewById(R.id.rec_overlay_timer);
         mRecordingPause = overlay.findViewById(R.id.rec_overlay_pause);
-        ImageButton stop = overlay.findViewById(R.id.rec_overlay_stop);
+        View stop = overlay.findViewById(R.id.rec_overlay_stop);
 
         if (mRecordingPause != null) {
             mRecordingPause.setOnClickListener(v -> {
@@ -1488,19 +1478,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 return true;
             }
             return super.dispatchKeyEvent(event);
-        }
-        // F2: desktop-style screenshot shortcut. Only consume the key once the
-        // game has actually presented a frame, so an early press cannot capture
-        // a half-built surface or fight the boot sequence.
-        if (event.getKeyCode() == KeyEvent.KEYCODE_F2
-                && mFirstGameFramePresented
-                && minecraftGLView != null
-                && minecraftGLView.getSurfaceView() != null
-                && !isFinishing() && !isDestroyed()) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-                takeScreenshot();
-            }
-            return true;
         }
         boolean handleEvent;
         if(!(handleEvent = minecraftGLView.processKeyEvent(event))) {
