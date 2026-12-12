@@ -244,15 +244,16 @@ public final class GameSurfaceFrameSource {
 
         mFrameInFlight = true;
         mLastCaptureAt = SystemClock.uptimeMillis();
+        final Bitmap frame = bitmap;
         try {
-            PixelCopy.request(view, bitmap, result -> {
+            PixelCopy.request(view, frame, result -> {
                 if (mStopped) {
                     mFrameInFlight = false;
-                    recycleIfTemporary(bitmap);
+                    recycleIfTemporary(frame);
                     return;
                 }
                 if (result == PixelCopy.SUCCESS) {
-                    submitFrame(bitmap);
+                    submitFrame(frame);
                 } else {
                     mFrameInFlight = false;
                     scheduleNext(mFrameIntervalMs);
