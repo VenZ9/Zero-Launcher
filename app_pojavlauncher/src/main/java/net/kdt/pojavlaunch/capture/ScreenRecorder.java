@@ -119,6 +119,7 @@ public final class ScreenRecorder {
                     videoTrack = muxer.addTrack(codec.getOutputFormat());
                     muxer.start();
                     muxerStarted = true;
+                    Log.d(TAG, "Muxer started: " + muxerStarted);
                 } catch (Throwable t) {
                     lastError = t;
                     break;
@@ -182,15 +183,32 @@ public final class ScreenRecorder {
             }
         }
 
+        // The drain thread owns the muxer until it exits. Stop it only after the
+        // join, and only once INFO_OUTPUT_FORMAT_CHANGED has added the track.
+        if (muxer != null) {
+            try {
+                if (muxerStarted) muxer.stop();
+            } catch (Throwable t) {
+                lastError = t;
+            }
+            try {
+                muxer.release();
+            } catch (Throwable ignored) {
+            }
+            muxer = null;
+        }
+
+        // release() resets muxerStarted; remember the real state for the check below.
+        final boolean hadMuxer = muxerStarted;
         release();
 
         if (lastError != null) {
-            Log.w(TAG, "Recording failed", lastError);
+            Log.e(TAG, "Muxer failed", lastError);
             //noinspection ResultOfMethodCallIgnored
             temp.delete();
             return null;
         }
-        if (!muxerStarted || temp.length() <= 0L) {
+        if (!hadMuxer || temp.length() <= 0L) {
             //noinspection ResultOfMethodCallIgnored
             temp.delete();
             return null;
@@ -212,17 +230,7 @@ public final class ScreenRecorder {
             }
             display = null;
         }
-        if (muxer != null) {
-            try {
-                if (muxerStarted) muxer.stop();
-            } catch (Throwable ignored) {
-            }
-            try {
-                muxer.release();
-            } catch (Throwable ignored) {
-            }
-            muxer = null;
-        }
+        // Muxer is finalised in stop() after the drain thread has exited.
         if (codec != null) {
             try {
                 codec.stop();

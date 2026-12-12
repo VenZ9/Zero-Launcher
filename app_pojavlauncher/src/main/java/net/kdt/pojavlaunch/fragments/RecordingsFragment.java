@@ -35,6 +35,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.VideoPlayerActivity;
 import net.kdt.pojavlaunch.capture.CapturePaths;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.recordings.RecordingAdapter;
 import net.kdt.pojavlaunch.recordings.RecordingItem;
 import net.kdt.pojavlaunch.recordings.ScreenshotAdapter;
@@ -154,7 +155,7 @@ public class RecordingsFragment extends Fragment
 
         if (screenshots) {
             List<ScreenshotItem> found = new ArrayList<>();
-            for (File file : sortedFiles(new File(Tools.DIR_GAME_NEW, "screenshots"))) {
+            for (File file : sortedFiles(screenshotsDir())) {
                 if (!file.isFile()) continue;
                 String name = file.getName().toLowerCase(Locale.US);
                 if (!name.endsWith(".png")) continue;
@@ -195,6 +196,21 @@ public class RecordingsFragment extends Fragment
         }
     }
 
+    /**
+     * Minecraft writes F2 screenshots into the active profile's game directory.
+     * {@link Tools#getGameDirPath} is what MainActivity uses: it resolves
+     * profile-relative paths against DIR_GAME_HOME and returns DIR_GAME_NEW when
+     * {@code gameDir} is null, so this is the same directory the game writes to.
+     */
+    private File screenshotsDir() {
+        try {
+            return new File(Tools.getGameDirPath(LauncherProfiles.getCurrentProfile()),
+                    "screenshots");
+        } catch (Throwable ignored) {
+            return new File(Tools.DIR_GAME_NEW, "screenshots");
+        }
+    }
+
     private static File[] sortedFiles(File dir) {
         File[] files = dir.listFiles();
         if (files == null) return new File[0];
@@ -204,7 +220,7 @@ public class RecordingsFragment extends Fragment
 
     private void openFolder() {
         File dir = currentTab == TAB_SCREENSHOTS
-                ? new File(Tools.DIR_GAME_NEW, "screenshots")
+                ? screenshotsDir()
                 : CapturePaths.recordingsDir(requireContext());
         try {
             Tools.openPath(requireContext(), dir, false);

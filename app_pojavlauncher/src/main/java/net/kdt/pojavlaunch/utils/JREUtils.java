@@ -387,6 +387,28 @@ public class JREUtils {
             reader.close();
         }
     }
+    /**
+     * Removes ProGrade SecurityManager flags from a Java argument list.
+     *
+     * <p>Loader installers and direct jars must be able to write into the game
+     * directory. ProGrade blocks filesystem writes, so keeping its flags makes
+     * OptiFine/Forge/NeoForge installation fail with a security exception.
+     */
+    public static void stripSecuritySandboxArgs(List<String> args) {
+        if (args == null) return;
+        Iterator<String> it = args.iterator();
+        while (it.hasNext()) {
+            String arg = it.next();
+            if (arg == null) continue;
+            if (arg.startsWith("-Djava.security.manager")
+                    || arg.startsWith("-Djava.security.policy")
+                    || (arg.startsWith("-Xbootclasspath/a:")
+                        && arg.contains("pro-grade.jar"))) {
+                it.remove();
+            }
+        }
+    }
+
     public static void launchJavaVM(final AppCompatActivity activity, final Runtime runtime,
                                     File gameDirectory, final List<String> JVMArgs,
                                     final String userArgsString) throws Throwable {

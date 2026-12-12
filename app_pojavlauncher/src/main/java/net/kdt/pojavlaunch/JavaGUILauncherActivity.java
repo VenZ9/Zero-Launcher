@@ -473,6 +473,16 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
                 Collections.reverse(javaArgList);
             }
 
+            // Every launch through this activity is an installer or a direct jar
+            // (INTENT_EXTRA_JAR_PATH, modUri, or startModInstaller's -jar args),
+            // and all of them need write access to the instance. ProGrade would
+            // block that, so drop the sandbox flags before the JVM starts.
+            int argCountBeforeStrip = javaArgList.size();
+            JREUtils.stripSecuritySandboxArgs(javaArgList);
+            if (javaArgList.size() != argCountBeforeStrip) {
+                Logger.appendToLog("Info: removed ProGrade sandbox args for installer launch");
+            }
+
             Logger.appendToLog("Info: Java arguments: " + Arrays.toString(javaArgList.toArray(new String[0])));
 
             File launchedJar = modFile;

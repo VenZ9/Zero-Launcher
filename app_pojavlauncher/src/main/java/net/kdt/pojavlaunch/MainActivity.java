@@ -1361,6 +1361,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         ensureRecordingOverlay();
         if (mRecordingOverlay == null) return;
         mRecordingOverlay.setVisibility(View.VISIBLE);
+        mRecordingOverlay.bringToFront();
 
         if (mRecordingTimer != null) {
             mRecordingTimer.setText(formatDuration(ScreenCaptureService.getElapsedMs()));
@@ -1376,6 +1377,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     private void ensureRecordingOverlay() {
         if (mRecordingOverlay != null || isFinishing() || isDestroyed()) return;
+        // content_frame is the root FrameLayout that hosts main_control_layout,
+        // which in turn contains MinecraftGLSurface. Adding the pill as a later
+        // sibling of that layout puts it over the game surface, not behind it.
         ViewGroup host = findViewById(R.id.content_frame);
         if (host == null) return;
 
