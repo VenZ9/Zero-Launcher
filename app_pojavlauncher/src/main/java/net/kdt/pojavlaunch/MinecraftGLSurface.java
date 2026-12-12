@@ -30,6 +30,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
+import net.kdt.pojavlaunch.capture.CaptureSurface;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.gamepad.DefaultDataProvider;
 import net.kdt.pojavlaunch.customcontrols.gamepad.Gamepad;
@@ -162,6 +163,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         if(useSurfaceView){
             SurfaceView surfaceView = new SurfaceView(getContext());
             mSurface = surfaceView;
+            CaptureSurface.set(surfaceView);
             mNativeSurface = surfaceView.getHolder().getSurface();
             setupSDL(getContext(), mNativeSurface, (ViewGroup) getParent());
             surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
@@ -203,6 +205,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
             textureView.setOpaque(true);
             textureView.setAlpha(1.0f);
             mSurface = textureView;
+            CaptureSurface.set(textureView);
 
             textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
                 private boolean isCalled = isAlreadyRunning;
@@ -617,6 +620,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     }
 
     public void releaseHostResources() {
+        CaptureSurface.clear(mSurface);
         clearSurfaceFrameRate(mNativeSurface);
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(false);
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setCursorVisible(false);

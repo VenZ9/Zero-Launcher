@@ -47,12 +47,22 @@ public class ScreenCaptureService extends Service {
 
     private static volatile boolean sRecording;
     private static volatile boolean sPaused;
+    private static volatile boolean sClean;
     private static volatile long sStartedAt;
     private static volatile long sPausedAt;
     private static volatile long sPausedTotal;
 
     public static boolean isRecording() {
         return sRecording;
+    }
+
+    /**
+     * True when the encoder receives only the game view, so the launcher UI
+     * (touch controls, HUD, recording pill) is not part of the MP4. In this
+     * mode the controls must stay visible to the player.
+     */
+    public static boolean isCleanRecording() {
+        return sRecording && sClean;
     }
 
     public static boolean isPaused() {
@@ -172,17 +182,34 @@ public class ScreenCaptureService extends Service {
 
             recorder = new ScreenRecorder(projection, plan, CapturePaths.newRecording(this));
             recorder.start();
+            final ScreenRecorder startedRecorder = recorder;
+            sClean = recorder.isClean();
             sRecording = true;
             sPaused = false;
             sStartedAt = SystemClock.elapsedRealtime();
             sPausedAt = 0L;
             sPausedTotal = 0L;
             toast(getString(R.string.zero_capture_started));
+            scheduleCleanVerification(startedRecorder);
         } catch (Throwable t) {
             android.util.Log.e(TAG, "Unable to start recording", t);
             toast(getString(R.string.zero_capture_start_failed));
             stopRecording(false);
         }
+    }
+
+    /**
+     * Clean capture is set up asynchronously on the encoder thread. If it has
+     * not presented a frame after a short grace period, drop to display
+     * mirroring so the user still gets a usable recording.
+     */
+    private void scheduleCleanVerification(final ScreenRecorder startedRecorder) {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (!sRecording || recorder != startedRecorder || !sClean) return;
+            if (!startedRecorder.ensureCleanStarted()) {
+                sClean = false;
+            }
+        }, 2000L);
     }
 
     private void pauseRecording() {
@@ -218,6 +245,7 @@ public class ScreenCaptureService extends Service {
         final boolean wasPaused = sPaused;
         sRecording = false;
         sPaused = false;
+        sClean = false;
         sPausedAt = 0L;
         sPausedTotal = 0L;
         sStartedAt = 0L;

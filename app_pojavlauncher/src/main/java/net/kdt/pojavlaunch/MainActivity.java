@@ -134,9 +134,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ImageButton mRecordingPause;
     /** True while MediaProjection mirrors the display; all launcher-drawn UI is faded out. */
     private boolean mCaptureUiHidden;
-    /** Start is asynchronous; keep the UI hidden until the service reports recording. */
-    private boolean mCaptureStartPending;
-    private long mCaptureStartDeadline;
     /** Original alphas of every view we fade for the capture, restored when it stops. */
     private final HashMap<View, Float> mCaptureViewAlphas = new HashMap<>();
     private final Handler mRecordingOverlayHandler = new Handler(Looper.getMainLooper());
@@ -1201,11 +1198,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    // Hide the touch controls/HUD before the projection mirrors the
-                    // display, so the very first recorded frame is already clean.
-                    mCaptureStartPending = true;
-                    mCaptureStartDeadline = android.os.SystemClock.uptimeMillis() + 4000L;
-                    setCaptureUiHidden(true);
+                    // The recorder grabs the game view directly whenever the
+                    // device allows it, so the controls never have to be hidden.
                     ScreenCaptureService.start(this, result.getResultCode(), result.getData());
                     // The consent dialog pauses this activity and the service may
                     // take a moment to flip its state; keep polling so a failed
@@ -1387,31 +1381,41 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     private void updateRecordingOverlay() {
         boolean recording = ScreenCaptureService.isRecording();
-        if (recording) {
-            mCaptureStartPending = false;
-        } else if (mCaptureStartPending
-                && android.os.SystemClock.uptimeMillis() >= mCaptureStartDeadline) {
-            // The service never flipped to recording (permission/space failure).
-            mCaptureStartPending = false;
-        }
-        boolean hideUi = recording || mCaptureStartPending;
-        setCaptureUiHidden(hideUi);
-        if (!hideUi) {
+        // Clean recordings encode only the game view; the controls, HUD and the
+        // pill are safe to keep on screen. Display mirroring (the fallback) still
+        // bakes every launcher pixel into the MP4, so only that path hides them.
+        boolean clean = recording && ScreenCaptureService.isCleanRecording();
+        setCaptureUiHidden(recording && !clean);
+
+        if (!recording || !clean) {
             if (mRecordingOverlay != null) mRecordingOverlay.setVisibility(View.GONE);
             return;
         }
-        // The pill is deliberately never shown: MediaProjection mirrors the whole
-        // display, so any in-app pill would be baked into the MP4. Pause/Stop stay
-        // reachable through the foreground notification actions.
-        if (mRecordingOverlay != null) mRecordingOverlay.setVisibility(View.GONE);
+
+        ensureRecordingOverlay();
+        if (mRecordingOverlay == null) return;
+        mRecordingOverlay.setVisibility(View.VISIBLE);
+        mRecordingOverlay.bringToFront();
+
+        if (mRecordingTimer != null) {
+            mRecordingTimer.setText(formatDuration(ScreenCaptureService.getElapsedMs()));
+        }
+        boolean paused = ScreenCaptureService.isPaused();
+        if (mRecordingPause != null) {
+            mRecordingPause.setImageResource(paused
+                    ? R.drawable.ic_play_arrow : R.drawable.ic_pause);
+            mRecordingPause.setContentDescription(getString(paused
+                    ? R.string.zero_capture_resume : R.string.zero_capture_pause));
+        }
     }
 
     /**
-     * MediaProjection records everything that is drawn on top of the game
-     * surface, including the launcher's own touch controls and diagnostic HUD.
-     * Fade those views to alpha 0 for the duration of the capture: they stay
-     * laid out and touchable (so gameplay can continue), but the encoder only
-     * sees the game framebuffer. The notification still carries Pause/Stop.
+     * Fallback path only: when the device cannot encode just the game view, the
+     * service mirrors the whole display, which composites the launcher's own
+     * touch controls and HUD into the MP4. Fade those views to alpha 0 for the
+     * duration of that capture: they stay laid out and touchable (so gameplay
+     * can continue), but the encoder only sees the game framebuffer. The
+     * notification still carries Pause/Stop.
      */
     private void setCaptureUiHidden(boolean hidden) {
         if (mCaptureUiHidden == hidden) return;

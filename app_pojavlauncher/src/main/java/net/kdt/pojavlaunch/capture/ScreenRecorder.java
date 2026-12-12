@@ -8,6 +8,7 @@ import android.media.MediaMuxer;
 import android.media.projection.MediaProjection;
 import android.util.Log;
 import android.view.Surface;
+import android.view.View;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,11 +36,14 @@ public final class ScreenRecorder {
     private MediaMuxer muxer;
     private VirtualDisplay display;
     private Thread drainThread;
+    private GameSurfaceFrameSource surfaceSource;
 
     private volatile boolean muxerStarted;
     private volatile int videoTrack = -1;
     private volatile Throwable lastError;
     private volatile boolean paused;
+    /** True when only the game view is encoded, never the launcher UI. */
+    private volatile boolean clean;
 
     public ScreenRecorder(MediaProjection projection, RecordingPlan plan, File target) {
         this.projection = projection;
@@ -61,6 +65,61 @@ public final class ScreenRecorder {
         muxer = new MediaMuxer(temp.getAbsolutePath(),
                 MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
 
+        // Prefer grabbing the game view itself: the encoder then never receives
+        // the touch controls, HUD or recording pill, so they can stay visible
+        // while the player records. Display mirroring remains the fallback for
+        // devices where the game view cannot be captured directly.
+        View gameView = CaptureSurface.get();
+        GameSurfaceFrameSource candidate = gameView == null ? null
+                : new GameSurfaceFrameSource(inputSurface, plan.width, plan.height, plan.frameRate);
+        if (candidate != null && candidate.isSupported()) {
+            surfaceSource = candidate;
+            clean = true;
+            candidate.start();
+        } else {
+            startDisplayCapture();
+        }
+
+        drainThread = new Thread(this::drain, "zero-rec-video");
+        drainThread.start();
+    }
+
+    /** True when the encoder is fed by {@link GameSurfaceFrameSource}. */
+    public boolean isClean() {
+        return clean;
+    }
+
+    /**
+     * Called shortly after {@link #start()}. If the clean source has not managed
+     * to present a single frame, switch to display mirroring so the user still
+     * gets a recording instead of an empty file.
+     *
+     * @return true when clean recording is (still) active
+     */
+    public boolean ensureCleanStarted() {
+        if (!clean) return false;
+        if (paused) return true;
+        GameSurfaceFrameSource source = surfaceSource;
+        if (source != null && source.getProducedFrames() > 0) return true;
+
+        Log.w(TAG, "Clean capture produced no frames; falling back to display mirroring");
+        if (source != null) {
+            try {
+                source.stop();
+            } catch (Throwable ignored) {
+            }
+            surfaceSource = null;
+        }
+        clean = false;
+        try {
+            startDisplayCapture();
+        } catch (Throwable t) {
+            lastError = t;
+        }
+        return false;
+    }
+
+    private void startDisplayCapture() {
         display = projection.createVirtualDisplay(
                 "ZeroRecorder",
                 plan.width,
@@ -70,14 +129,16 @@ public final class ScreenRecorder {
                 inputSurface,
                 null,
                 null);
-
-        drainThread = new Thread(this::drain, "zero-rec-video");
-        drainThread.start();
     }
 
     /** Stops new frames reaching the encoder without tearing down the muxer. */
     public void pause() {
         paused = true;
+        if (clean) {
+            GameSurfaceFrameSource source = surfaceSource;
+            if (source != null) source.setPaused(true);
+            return;
+        }
         VirtualDisplay active = display;
         if (active == null) return;
         try {
@@ -90,6 +151,11 @@ public final class ScreenRecorder {
     public void resume() {
         if (!paused) return;
         paused = false;
+        if (clean) {
+            GameSurfaceFrameSource source = surfaceSource;
+            if (source != null) source.setPaused(false);
+            return;
+        }
         VirtualDisplay active = display;
         if (active == null || inputSurface == null) return;
         try {
@@ -162,6 +228,15 @@ public final class ScreenRecorder {
      */
     public File stop() {
         resume();
+        GameSurfaceFrameSource source = surfaceSource;
+        if (source != null) {
+            try {
+                source.stop();
+            } catch (Throwable ignored) {
+            }
+            surfaceSource = null;
+        }
+        clean = false;
         if (display != null) {
             try {
                 display.setSurface(null);
