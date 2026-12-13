@@ -211,6 +211,44 @@ public class JREUtils {
     }
 
     public static void setJavaEnvironment(Activity activity, String jreHome) throws Throwable {
+        setJavaEnvironment(activity, jreHome, null);
+    }
+
+    private static boolean isCurrentLaunchSdl() {
+        String versionId = Tools.sLaunchSnapshot != null ? Tools.sLaunchSnapshot.versionId : null;
+        if (versionId == null) {
+            try {
+                MinecraftProfile profile = LauncherProfiles.getCurrentProfile();
+                if (profile != null) versionId = profile.lastVersionId;
+            } catch (Throwable ignored) {}
+        }
+        if (versionId == null) return false;
+        try {
+            JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
+            if (versionInfo != null) {
+                return Tools.isSdlVersion(versionInfo);
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static String resolveSdlGraphicsLibPath(String graphicsLib) {
+        File nativeLib = new File(NATIVE_LIB_DIR, graphicsLib);
+        if (nativeLib.isFile()) {
+            return nativeLib.getAbsolutePath();
+        }
+        if (LD_LIBRARY_PATH != null) {
+            for (String dir : LD_LIBRARY_PATH.split(":")) {
+                File candidate = new File(dir, graphicsLib);
+                if (candidate.isFile()) {
+                    return candidate.getAbsolutePath();
+                }
+            }
+        }
+        return NATIVE_LIB_DIR + "/" + graphicsLib;
+    }
+
+    public static void setJavaEnvironment(Activity activity, String jreHome, @Nullable String graphicsLib) throws Throwable {
         Map<String, String> envMap = new ArrayMap<>();
         envMap.put("POJAV_NATIVEDIR", NATIVE_LIB_DIR);
         envMap.put("JAVA_HOME", jreHome);
@@ -349,6 +387,32 @@ public class JREUtils {
         if(info.isAdreno() && !PREF_ZINK_PREFER_SYSTEM_DRIVER) {
             envMap.put("POJAV_LOAD_TURNIP", "1");
         }
+
+        if (graphicsLib != null && isCurrentLaunchSdl()) {
+            String resolvedGraphicsLib = resolveSdlGraphicsLibPath(graphicsLib);
+            envMap.put("SDL_OPENGL_LIBRARY", resolvedGraphicsLib);
+            if ("libmobileglues.so".equals(graphicsLib) || "libltw.so".equals(graphicsLib)) {
+                envMap.put("SDL_EGL_LIBRARY", resolvedGraphicsLib);
+            } else if ("libgl4es_115.so".equals(graphicsLib)
+                    || "libgl4es_114.so".equals(graphicsLib)
+                    || "libng_gl4es.so".equals(graphicsLib)) {
+                envMap.put("SDL_EGL_LIBRARY", "libEGL.so");
+                envMap.put("SDL_VIDEO_EGL_ALLOW_GETDISPLAY_FALLBACK", "1");
+            } else {
+                Logger.appendToLog("WARN: SDL3 + Zink is experimental and may not work. Consider using MobileGlues for 26.3+");
+            }
+            if (!graphicsLib.startsWith("libgl4es")
+                    && !graphicsLib.startsWith("libng_gl4es")
+                    && !"opengles2".equals(LOCAL_RENDERER)
+                    && !"opengles2_5".equals(LOCAL_RENDERER)
+                    && !"opengles3".equals(LOCAL_RENDERER)
+                    && !"opengles3_KW".equals(LOCAL_RENDERER)) {
+                envMap.put("LIBGL_ES", "3");
+            }
+        }
+        Logger.appendToLog("SDL3 environment: SDL_OPENGL_LIBRARY=" + envMap.get("SDL_OPENGL_LIBRARY")
+                + ", SDL_EGL_LIBRARY=" + envMap.get("SDL_EGL_LIBRARY")
+                + ", LIBGL_ES=" + envMap.get("LIBGL_ES"));
 
         readCustomEnv(envMap); // Must be last so it overrides anything the user sets for obvious reasons.
 
@@ -522,7 +586,7 @@ public class JREUtils {
             Logger.appendToLog("=== LAUNCH: no renderer selected, continuing ===");
         }
         Logger.appendToLog("=== LAUNCH: applying Java environment ===");
-        setJavaEnvironment(activity, runtimeHome);
+        setJavaEnvironment(activity, runtimeHome, graphicsLib);
         Logger.appendToLog("=== LAUNCH: Java environment ready ===");
         List<String> userArgs = getJavaArgs(activity, runtimeHome, userArgsString);
         Logger.appendToLog("=== LAUNCH: Java args parsed ===");
