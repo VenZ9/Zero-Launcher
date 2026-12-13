@@ -107,6 +107,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     private AndroidPointerCapture mPointerCapture;
     private boolean mLastGrabState = false;
     public static boolean sdlEnabled = false;
+    private volatile boolean mUseSdlSurface = false;
     boolean useSurfaceView = LauncherPreferences.PREF_USE_ALTERNATE_SURFACE;
 
     public MinecraftGLSurface(Context context) {
@@ -130,7 +131,24 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         mPointerCapture = new AndroidPointerCapture(touchpad, this);
     }
     protected static View.OnGenericMotionListener motionListener = (v, event) -> false;
+
+    public void setUseSdlSurface(boolean useSdlSurface) {
+        mUseSdlSurface = useSdlSurface;
+    }
+
+    private boolean shouldUseSdlSurface() {
+        return mUseSdlSurface || sdlEnabled;
+    }
+
     private static void setupSDL(Context ctx, Surface nativeSurface, ViewGroup layout){
+        if (nativeSurface == null || !nativeSurface.isValid()) {
+            Log.w("MGLSurface", "Deferring setupSDL until native Surface is valid");
+            return;
+        }
+        if (SDLActivity.getSDLSurface() != null) {
+            SDLSurface.setNativeSurface(nativeSurface);
+            return;
+        }
         SDLSurface surface = new SDLSurface(ctx);
         motionListener = SDLActivity.getMotionListener();
         // Sets up the Java side, must be done here or else it might run on a non-looper thread
@@ -138,6 +156,35 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         org.libsdl.app.SDL.initialize();
         SDL.setContext((MainActivity) ctx);
         SDLActivity.externalInitialize(surface, layout, nativeSurface);
+    }
+
+    private void onNativeSurfaceAvailable(Surface surface, boolean alreadyStarted, Runnable markStarted) {
+        mNativeSurface = surface;
+        net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(true);
+        setupSDL(getContext(), mNativeSurface, (ViewGroup) getParent());
+        if (alreadyStarted) {
+            if (shouldUseSdlSurface()) {
+                SDLSurface.setNativeSurface(mNativeSurface);
+                if (sdlEnabled && mNativeSurface != null && mNativeSurface.isValid()) {
+                    SDLActivity.onNativeSurfaceCreated();
+                    refreshSize(true);
+                }
+            } else {
+                JREUtils.setupBridgeWindow(mNativeSurface);
+            }
+            return;
+        }
+        markStarted.run();
+        realStart(mNativeSurface);
+    }
+
+    private void onNativeSurfaceDestroyed(SurfaceHolder holder) {
+        if (!shouldUseSdlSurface()) return;
+        SDLSurface sdlSurface = SDLActivity.getSDLSurface();
+        if (sdlSurface != null) {
+            sdlSurface.surfaceDestroyed(holder);
+        }
+        SDLSurface.setNativeSurface(null);
     }
 
     /** Initialize the view and all its settings
@@ -164,20 +211,11 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
             SurfaceView surfaceView = new SurfaceView(getContext());
             mSurface = surfaceView;
             CaptureSurface.set(surfaceView);
-            mNativeSurface = surfaceView.getHolder().getSurface();
-            setupSDL(getContext(), mNativeSurface, (ViewGroup) getParent());
             surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
                 private boolean isCalled = isAlreadyRunning;
                 @Override
                 public void surfaceCreated(@NonNull SurfaceHolder holder) {
-                    net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(true);
-                    if(isCalled) {
-                        JREUtils.setupBridgeWindow(mNativeSurface);
-                        return;
-                    }
-                    isCalled = true;
-
-                    realStart(mNativeSurface);
+                    onNativeSurfaceAvailable(holder.getSurface(), isCalled, () -> isCalled = true);
                 }
 
                 @Override
@@ -189,6 +227,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
                     clearSurfaceFrameRate(holder.getSurface());
                     net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(false);
+                    onNativeSurfaceDestroyed(holder);
                     /*
                     Surface recreation in SurfaceView happens very often. When tabbing back in from
                     out, when minimizing floating window, when turning into floating window, etc.
@@ -211,16 +250,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 private boolean isCalled = isAlreadyRunning;
                 @Override
                 public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
-                    mNativeSurface = new Surface(surface);
-                    net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(true);
-                    setupSDL(getContext(), mNativeSurface, (ViewGroup) getParent());
-                    if(isCalled) {
-                        JREUtils.setupBridgeWindow(mNativeSurface);
-                        return;
-                    }
-                    isCalled = true;
-
-                    realStart(mNativeSurface);
+                    onNativeSurfaceAvailable(new Surface(surface), isCalled, () -> isCalled = true);
                 }
 
                 @Override
@@ -233,6 +263,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                     clearSurfaceFrameRate(mNativeSurface);
                     net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(false);
                     net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setCursorVisible(false);
+                    onNativeSurfaceDestroyed(null);
                     /*
                     Surface recreation in TextureView can only really happen once, when turning
                     into a floating window. Subsequent turns to floating window no longer trigger
@@ -484,6 +515,9 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         }
 
         CallbackBridge.sendUpdateWindowSize(windowWidth, windowHeight);
+        if (sdlEnabled && SDLActivity.getSDLSurface() != null) {
+            SDLActivity.getSDLSurface().surfaceChanged(null, 0, windowWidth, windowHeight);
+        }
 
     }
 
@@ -557,16 +591,22 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         MCOptionUtils.save();
         getMcScale();
 
-        try {
-            JREUtils.setupBridgeWindow(surface);
-        } catch (Throwable nativeFailure) {
-            // The surface/EGL bridge failed before the JVM started. Switch the
-            // profile to a safe renderer and stop here instead of hard-crashing.
-            Context context = getContext();
-            if (context instanceof Activity) {
-                RendererSafety.handleNativeFailure((Activity) context, nativeFailure);
+        if (!shouldUseSdlSurface()) {
+            try {
+                JREUtils.setupBridgeWindow(surface);
+            } catch (Throwable nativeFailure) {
+                // The surface/EGL bridge failed before the JVM started. Switch the
+                // profile to a safe renderer and stop here instead of hard-crashing.
+                Context context = getContext();
+                if (context instanceof Activity) {
+                    RendererSafety.handleNativeFailure((Activity) context, nativeFailure);
+                }
+                return;
             }
-            return;
+        } else {
+            // 26.3+ SDL3 profiles acquire ANativeWindow directly via SDLActivity.getNativeSurface();
+            // skip egl_bridge setupBridgeWindow so only SDL3 owns the Surface producer.
+            Log.i(TAG, "SDL3 surface ownership active: skipping egl_bridge setupBridgeWindow");
         }
 
         new Thread(() -> {
@@ -616,10 +656,18 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     public void onHostPause() {
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
         if (mGamepadHandler instanceof Gamepad) ((Gamepad) mGamepadHandler).setPaused(true);
+        SDLActivity.onHostPause();
+    }
+
+    public void onHostStop() {
+        net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
+        if (mGamepadHandler instanceof Gamepad) ((Gamepad) mGamepadHandler).setPaused(true);
+        SDLActivity.onHostStop();
     }
 
     public void onHostResume() {
         if (mGamepadHandler instanceof Gamepad) ((Gamepad) mGamepadHandler).setPaused(false);
+        SDLActivity.onHostResume();
     }
 
     public void releaseHostResources() {

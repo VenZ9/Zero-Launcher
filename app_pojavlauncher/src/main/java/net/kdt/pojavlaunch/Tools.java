@@ -1243,6 +1243,48 @@ public final class Tools {
         return true; // allow if none match
     }
 
+    /**
+     * Returns true if the resolved version metadata uses SDL3 (e.g., Minecraft 26.3+),
+     * so the surface controller can let SDL3 own the Android Surface exclusively.
+     */
+    public static boolean isSdlVersion(JMinecraftVersionList.Version version) {
+        if (version == null) return false;
+        boolean hasGlfw = false;
+        if (version.libraries != null) {
+            for (DependentLibrary libItem : version.libraries) {
+                if (libItem == null || libItem.name == null || !checkRules(libItem.rules)) continue;
+                if (libItem.name.startsWith("org.lwjgl:lwjgl-sdl:")) {
+                    return true;
+                }
+                if (libItem.name.startsWith("org.lwjgl:lwjgl-glfw:")
+                        || libItem.name.startsWith("org.lwjgl.lwjgl:lwjgl:")) {
+                    hasGlfw = true;
+                }
+            }
+        }
+        if (hasGlfw) return false;
+        return isVersionAtLeast26_3(version.id) || isVersionAtLeast26_3(version.inheritsFrom);
+    }
+
+    private static boolean isVersionAtLeast26_3(String versionId) {
+        if (versionId == null) return false;
+        String trimmed = versionId.trim();
+        int sep = trimmed.indexOf('.');
+        if (sep <= 0) return false;
+        try {
+            int major = Integer.parseInt(trimmed.substring(0, sep));
+            int minorEnd = sep + 1;
+            while (minorEnd < trimmed.length() && Character.isDigit(trimmed.charAt(minorEnd))) {
+                minorEnd++;
+            }
+            if (minorEnd == sep + 1) return false;
+            int minor = Integer.parseInt(trimmed.substring(sep + 1, minorEnd));
+            return major > 26 || (major == 26 && minor >= 3);
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
+    }
+
     public static void preProcessLibraries(DependentLibrary[] libraries) {
         for (int i = 0; i < libraries.length; i++) {
             DependentLibrary libItem = libraries[i];

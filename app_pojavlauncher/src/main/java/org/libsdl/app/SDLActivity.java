@@ -364,10 +364,54 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         mLastCursorID = 0;
         // These are unused because we do not have a main()
         mSDLThread = null;
-        mIsResumedCalled = false;
+        mIsResumedCalled = true;
         mHasFocus = true;
         mNextNativeState = NativeState.INIT;
         mCurrentNativeState = NativeState.INIT;
+        mBrokenLibraries = false;
+    }
+
+    public static void onHostPause() {
+        mIsResumedCalled = false;
+        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
+        if (!mHasMultiWindow) {
+            mNextNativeState = NativeState.PAUSED;
+            handleNativeState();
+        }
+    }
+
+    public static void onHostStop() {
+        mIsResumedCalled = false;
+        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
+        if (mHasMultiWindow) {
+            mNextNativeState = NativeState.PAUSED;
+            handleNativeState();
+        }
+    }
+
+    public static void onHostResume() {
+        mIsResumedCalled = true;
+        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
+        mNextNativeState = NativeState.RESUMED;
+        handleNativeState();
+    }
+
+    public static void onHostWindowFocusChanged(boolean hasFocus) {
+        mHasFocus = hasFocus;
+        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
+        if (hasFocus) {
+            mIsResumedCalled = true;
+            mNextNativeState = NativeState.RESUMED;
+            getMotionListener().reclaimRelativeMouseModeIfNeeded();
+            handleNativeState();
+            nativeFocusChanged(true);
+        } else {
+            nativeFocusChanged(false);
+            if (!mHasMultiWindow) {
+                mNextNativeState = NativeState.PAUSED;
+                handleNativeState();
+            }
+        }
     }
 
     public static SDLSurface getSDLSurface() {
@@ -885,7 +929,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         // Try a transition to paused state
         if (mNextNativeState == NativeState.PAUSED) {
-            if (mSDLThread != null) {
+            if (mSDLThread != null || (MinecraftGLSurface.sdlEnabled && !mBrokenLibraries)) {
                 nativePause();
             }
             if (mSurface != null) {
@@ -897,24 +941,21 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         // Try a transition to resumed state
         if (mNextNativeState == NativeState.RESUMED) {
-//            if (mSurface.mIsSurfaceReady && (mHasFocus || mHasMultiWindow) && mIsResumedCalled) {
-//                if (mSDLThread == null) {
-//                    // This is the entry point to the C app.
-//                    // Start up the C app thread and enable sensor input for the first time
-//                    // FIXME: Why aren't we enabling sensor input at start?
-//
-//                    mSDLThread = new Thread(new SDLMain(), "SDLThread");
-//                    mSurface.enableSensor(Sensor.TYPE_ACCELEROMETER, true);
-//                    mSDLThread.start();
-//
-//                    // No nativeResume(), don't signal Android_ResumeSem
-//                } else {
-//                    nativeResume();
-//                }
+            if (mSurface != null && mSurface.mIsSurfaceReady && (mHasFocus || mHasMultiWindow) && mIsResumedCalled) {
+                if (mSDLThread == null) {
+                    // Zero Launcher runs the JVM on its own thread instead of SDLMain,
+                    // so avoid spawning SDLMain (which throws in main()) and signal resume once JNI is live.
+                    mSurface.enableSensor(Sensor.TYPE_ACCELEROMETER, true);
+                    if (MinecraftGLSurface.sdlEnabled && !mBrokenLibraries) {
+                        nativeResume();
+                    }
+                } else {
+                    nativeResume();
+                }
                 mSurface.handleResume();
 
                 mCurrentNativeState = mNextNativeState;
-//            }
+            }
         }
     }
 

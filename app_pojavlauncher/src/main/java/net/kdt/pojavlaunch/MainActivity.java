@@ -88,6 +88,7 @@ import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import org.libsdl.app.SDL;
+import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;
 import org.lwjgl.glfw.CallbackBridge;
 
@@ -338,6 +339,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             version = version == null ? minecraftProfile.lastVersionId : version;
 
             JMinecraftVersionList.Version mVersionInfo = Tools.getVersionInfo(version);
+            minecraftGLView.setUseSdlSurface(Tools.isSdlVersion(mVersionInfo));
             isInputStackCall = mVersionInfo.arguments != null;
             CallbackBridge.nativeSetUseInputStackQueue(isInputStackCall);
 
@@ -514,10 +516,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onStop() {
         net.kdt.pojavlaunch.performance.PerformanceEngine.onBackground(this);
         stopFpsTicker();
-        net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
-        if (minecraftGLView != null) minecraftGLView.onHostPause();
+        if (minecraftGLView != null) minecraftGLView.onHostStop();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 0);
         super.onStop();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (minecraftGLView != null) minecraftGLView.onHostResume();
     }
 
     @Override
@@ -1759,6 +1766,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.setFullscreen(this, setFullscreen());
         }
         super.onWindowFocusChanged(hasFocus);
+        SDLActivity.onHostWindowFocusChanged(hasFocus);
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, hasFocus ? 1 : 0);
     }
 

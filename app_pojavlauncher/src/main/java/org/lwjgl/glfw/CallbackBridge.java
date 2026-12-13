@@ -9,6 +9,7 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Choreographer;
 import android.view.MotionEvent;
+import android.view.Surface;
 
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
@@ -300,11 +301,17 @@ public class CallbackBridge {
                     try { System.loadLibrary("SDL3"); } catch (UnsatisfiedLinkError ignored) {}
                     try { System.loadLibrary("SDL2"); } catch (UnsatisfiedLinkError ignored) {}
                     org.libsdl.app.SDL.setupJNI();
+                    SDLActivity.mBrokenLibraries = false;
                     onDirectInputEnable();
                     MinecraftGLSurface.sdlEnabled = true;
-                    if (SDLActivity.getSDLSurface() != null) {
+                    SDLSurface sdlSurface = SDLActivity.getSDLSurface();
+                    if (sdlSurface != null) {
+                        Surface nativeSurface = SDLSurface.getNativeSurface();
+                        if (nativeSurface != null && nativeSurface.isValid()) {
+                            SDLActivity.onNativeSurfaceCreated();
+                        }
                         // Notifies SDL of native surface res which is needed for proper input handling
-                        SDLActivity.getSDLSurface().surfaceChanged();
+                        sdlSurface.surfaceChanged();
                     }
                     Logger.appendToLog("Zero Launcher: SDL support enabled!");
                     return true;

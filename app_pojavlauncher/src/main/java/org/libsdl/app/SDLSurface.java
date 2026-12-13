@@ -30,7 +30,10 @@ import android.view.WindowManager;
 
 import android.view.ScaleGestureDetector;
 
+import net.kdt.pojavlaunch.MinecraftGLSurface;
 import net.kdt.pojavlaunch.Tools;
+
+import org.lwjgl.glfw.CallbackBridge;
 
 /**
     SDLSurface. This is what we draw on, so we need to know when it's created
@@ -57,7 +60,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
 
     // Pinch events
     private final ScaleGestureDetector scaleGestureDetector;
-    static Surface mNativeSurface;
+    static volatile Surface mNativeSurface;
 
     // Startup
     public SDLSurface(Context context) {
@@ -111,25 +114,37 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
         Log.v("SDL", "surfaceCreated()");
-        SDLActivity.onNativeSurfaceCreated();
+        if (holder != null && (mNativeSurface == null || !mNativeSurface.isValid())) {
+            mNativeSurface = holder.getSurface();
+        }
+        if (MinecraftGLSurface.sdlEnabled && !SDLActivity.mBrokenLibraries
+                && mNativeSurface != null && mNativeSurface.isValid()) {
+            SDLActivity.onNativeSurfaceCreated();
+        }
     }
 
     // Called when we lose the surface
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
         Log.v("SDL", "surfaceDestroyed()");
+        mIsSurfaceReady = false;
+
+        if (!MinecraftGLSurface.sdlEnabled || SDLActivity.mBrokenLibraries) {
+            return;
+        }
 
         // Transition to pause, if needed
         SDLActivity.mNextNativeState = SDLActivity.NativeState.PAUSED;
         SDLActivity.handleNativeState();
 
-        mIsSurfaceReady = false;
         SDLActivity.onNativeSurfaceDestroyed();
     }
 
     public void surfaceChanged(){
+        int width = CallbackBridge.windowWidth > 0 ? CallbackBridge.windowWidth : Tools.currentDisplayMetrics.widthPixels;
+        int height = CallbackBridge.windowHeight > 0 ? CallbackBridge.windowHeight : Tools.currentDisplayMetrics.heightPixels;
         // The first two args are ignored
-        surfaceChanged(null, 0, Tools.currentDisplayMetrics.widthPixels, Tools.currentDisplayMetrics.heightPixels);
+        surfaceChanged(null, 0, width, height);
     }
 
     // Called when the surface is resized
@@ -138,12 +153,19 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                                int format, int width, int height) {
         Log.v("SDL", "surfaceChanged()");
 
-        if (SDLActivity.mSingleton == null) {
+        mWidth = width;
+        mHeight = height;
+
+        if (SDLActivity.mSingleton == null || !MinecraftGLSurface.sdlEnabled || SDLActivity.mBrokenLibraries) {
             return;
         }
 
-        mWidth = width;
-        mHeight = height;
+        Surface nativeSurface = getNativeSurface();
+        if (nativeSurface == null || !nativeSurface.isValid()) {
+            Log.w("SDL", "surfaceChanged() skipped: native Surface is null or invalid");
+            mIsSurfaceReady = false;
+            return;
+        }
         int nDeviceWidth = width;
         int nDeviceHeight = height;
         float density = 1.0f;
