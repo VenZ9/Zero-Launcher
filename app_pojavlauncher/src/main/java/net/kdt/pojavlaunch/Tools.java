@@ -285,6 +285,12 @@ public final class Tools {
      */
     private static volatile net.kdt.pojavlaunch.performance.LaunchSnapshot sLaunchSnapshot;
 
+    @Nullable
+    public static String getActiveLaunchVersionId() {
+        net.kdt.pojavlaunch.performance.LaunchSnapshot snapshot = sLaunchSnapshot;
+        return snapshot != null ? snapshot.versionId : null;
+    }
+
     public static boolean hasMods(String... filenames) {
         File gameDir = getGameDir();
         net.kdt.pojavlaunch.performance.LaunchSnapshot snapshot = sLaunchSnapshot;

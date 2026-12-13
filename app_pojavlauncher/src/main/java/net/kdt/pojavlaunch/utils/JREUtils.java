@@ -215,7 +215,7 @@ public class JREUtils {
     }
 
     private static boolean isCurrentLaunchSdl() {
-        String versionId = Tools.sLaunchSnapshot != null ? Tools.sLaunchSnapshot.versionId : null;
+        String versionId = Tools.getActiveLaunchVersionId();
         if (versionId == null) {
             try {
                 MinecraftProfile profile = LauncherProfiles.getCurrentProfile();

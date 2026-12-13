@@ -522,12 +522,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        if (minecraftGLView != null) minecraftGLView.onHostResume();
-    }
-
-    @Override
     protected void onDestroy() {
         super.onDestroy();
         stopRecordingOverlayTicker();
