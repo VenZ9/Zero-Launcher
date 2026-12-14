@@ -44,6 +44,11 @@ static bool is_vulkan_loader_name(const char* filename) {
 
 static void* custom_dlopen(const char* filename, int flags) {
     if (!s_in_vulkan_dlopen && is_vulkan_loader_name(filename)) {
+        if (getenv("AMETHYST_DISABLE_VULKAN") != NULL) {
+            LOGI("SDL/Vulkan dlopen hook: blocking Vulkan probe (%s) for 26.3 OpenGL mode", filename);
+            BYTEHOOK_POP_STACK();
+            return NULL;
+        }
         s_in_vulkan_dlopen = true;
         void* vk_handle = maybe_load_vulkan();
         s_in_vulkan_dlopen = false;

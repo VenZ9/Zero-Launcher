@@ -214,7 +214,8 @@ public class JREUtils {
         setJavaEnvironment(activity, jreHome, null);
     }
 
-    private static boolean isCurrentLaunchSdl() {
+    @Nullable
+    private static String getCurrentLaunchVersionId() {
         String versionId = Tools.getActiveLaunchVersionId();
         if (versionId == null) {
             try {
@@ -222,6 +223,11 @@ public class JREUtils {
                 if (profile != null) versionId = profile.lastVersionId;
             } catch (Throwable ignored) {}
         }
+        return versionId;
+    }
+
+    private static boolean isCurrentLaunchSdl() {
+        String versionId = getCurrentLaunchVersionId();
         if (versionId == null) return false;
         try {
             JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
@@ -229,7 +235,11 @@ public class JREUtils {
                 return Tools.isSdlVersion(versionInfo);
             }
         } catch (Throwable ignored) {}
-        return false;
+        return Tools.isSdlVersion(versionId);
+    }
+
+    private static boolean isCurrentLaunch26_4OrHigher() {
+        return Tools.isSdl26_4OrHigher(getCurrentLaunchVersionId());
     }
 
     private static String resolveSdlGraphicsLibPath(String graphicsLib) {
@@ -397,13 +407,20 @@ public class JREUtils {
             }
         }
 
-        if(info.isAdreno() && !PREF_ZINK_PREFER_SYSTEM_DRIVER) {
+        boolean isSdlLaunch = isCurrentLaunchSdl();
+        boolean isSdl26_3OpenGlOnly = isSdlLaunch && !isCurrentLaunch26_4OrHigher();
+        boolean isZinkRenderer = LOCAL_RENDERER != null && LOCAL_RENDERER.toLowerCase().contains("zink");
+
+        // Do NOT load Turnip on 26.3: 26.3 should run via OpenGL without hitting the Vulkan linker.
+        if (info.isAdreno() && !PREF_ZINK_PREFER_SYSTEM_DRIVER && !isSdl26_3OpenGlOnly) {
             envMap.put("POJAV_LOAD_TURNIP", "1");
         }
 
-        if (isCurrentLaunchSdl()) {
+        if (isSdlLaunch) {
             envMap.put("AMETHYST_SDL3_ACTIVE", "1");
-            if (envMap.containsKey("POJAV_LOAD_TURNIP")) {
+            if (isSdl26_3OpenGlOnly && !isZinkRenderer) {
+                envMap.put("AMETHYST_DISABLE_VULKAN", "1");
+            } else if (envMap.containsKey("POJAV_LOAD_TURNIP")) {
                 String turnipPath = resolveSdlGraphicsLibPath("libvulkan_freedreno.so");
                 if (new File(turnipPath).isFile()) {
                     String icdTarget = ensureTurnipIcdJson(turnipPath);
@@ -435,6 +452,8 @@ public class JREUtils {
             }
         }
         Logger.appendToLog("SDL3 environment: AMETHYST_SDL3_ACTIVE=" + envMap.get("AMETHYST_SDL3_ACTIVE")
+                + ", AMETHYST_DISABLE_VULKAN=" + envMap.get("AMETHYST_DISABLE_VULKAN")
+                + ", POJAV_LOAD_TURNIP=" + envMap.get("POJAV_LOAD_TURNIP")
                 + ", SDL_OPENGL_LIBRARY=" + envMap.get("SDL_OPENGL_LIBRARY")
                 + ", SDL_EGL_LIBRARY=" + envMap.get("SDL_EGL_LIBRARY")
                 + ", VK_ICD_FILENAMES=" + envMap.get("VK_ICD_FILENAMES")
@@ -702,6 +721,12 @@ public class JREUtils {
         userArgs.add("-Doshi.os.unix.whocommand=true");
         userArgs.add("-Dfullscreen=false");
         userArgs.add("-Dsodium.checks.issue2561=false");
+
+        if (isCurrentLaunchSdl() && !isCurrentLaunch26_4OrHigher()) {
+            purgeArg(userArgs, "-Drenderpearl.backend");
+            userArgs.add("-Drenderpearl.backend=opengl");
+            Logger.appendToLog("SDL3 26.3: forcing OpenGL backend (-Drenderpearl.backend=opengl) and skipping Turnip");
+        }
 
         if (graphicsLib != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
 

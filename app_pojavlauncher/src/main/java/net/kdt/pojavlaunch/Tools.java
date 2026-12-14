@@ -482,6 +482,17 @@ public final class Tools {
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
 
+        // Minecraft 26.3 probes Vulkan at startup even when using OpenGL, triggering
+        // Adreno/Turnip linker crashes; force the OpenGL backend explicitly.
+        if (isSdlVersion(versionInfo) && !isSdl26_4OrHigher(versionInfo)) {
+            List<String> tmpArgs = new ArrayList<>(Arrays.asList(launchArgs));
+            if (!tmpArgs.contains("--graphicsBackend")) {
+                tmpArgs.add("--graphicsBackend");
+                tmpArgs.add("opengl");
+                launchArgs = tmpArgs.toArray(new String[0]);
+            }
+        }
+
 
         String launchClasspath = generateLaunchClasspath(versionInfo, versionId);
 
@@ -1284,7 +1295,27 @@ public final class Tools {
         return isVersionAtLeast26_3(version.id) || isVersionAtLeast26_3(version.inheritsFrom);
     }
 
+    public static boolean isSdl26_4OrHigher(@Nullable String versionId) {
+        if (versionId == null || versionId.isEmpty()) return false;
+        try {
+            JMinecraftVersionList.Version version = getVersionInfo(versionId);
+            if (version != null) {
+                return isSdl26_4OrHigher(version);
+            }
+        } catch (Throwable ignored) {}
+        return isVersionAtLeast(versionId, 26, 4);
+    }
+
+    public static boolean isSdl26_4OrHigher(@Nullable JMinecraftVersionList.Version version) {
+        if (version == null) return false;
+        return isVersionAtLeast(version.id, 26, 4) || isVersionAtLeast(version.inheritsFrom, 26, 4);
+    }
+
     private static boolean isVersionAtLeast26_3(String versionId) {
+        return isVersionAtLeast(versionId, 26, 3);
+    }
+
+    private static boolean isVersionAtLeast(String versionId, int minMajor, int minMinor) {
         if (versionId == null) return false;
         String trimmed = versionId.trim();
         int sep = trimmed.indexOf('.');
@@ -1297,7 +1328,7 @@ public final class Tools {
             }
             if (minorEnd == sep + 1) return false;
             int minor = Integer.parseInt(trimmed.substring(sep + 1, minorEnd));
-            return major > 26 || (major == 26 && minor >= 3);
+            return major > minMajor || (major == minMajor && minor >= minMinor);
         } catch (NumberFormatException ignored) {
             return false;
         }

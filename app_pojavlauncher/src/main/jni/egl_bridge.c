@@ -289,6 +289,9 @@ EXTERNAL_API void* pojavCreateContext(void* contextSrc) {
 }
 
 void* maybe_load_vulkan() {
+    if (getenv("AMETHYST_DISABLE_VULKAN") != NULL) {
+        return NULL;
+    }
     // We use the env var because
     // 1. it's easier to do that
     // 2. it won't break if something will try to load vulkan and osmesa simultaneously
