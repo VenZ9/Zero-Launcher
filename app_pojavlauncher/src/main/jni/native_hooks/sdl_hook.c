@@ -7,9 +7,154 @@
 #include <bytehook.h>
 #include <dlfcn.h>
 #include <jni.h>
+#include <pthread.h>
+#include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
+
+extern void* maybe_load_vulkan(void);
 
 typedef bool (*SDL_InitSubSystem_Func)(uint32_t);
+typedef void* (*dlopen_func_t)(const char*, int);
+typedef void* (*SDL_CreateWindow_Func)(const char*, int, int, uint64_t);
+typedef void* (*SDL_CreateWindowWithProperties_Func)(uint32_t);
+typedef void (*SDL_DestroyWindow_Func)(void*);
+
+static pthread_mutex_t s_sdl_win_lock = PTHREAD_MUTEX_INITIALIZER;
+static void* s_active_sdl_window = NULL;
+static void* s_pre_destroyed_sdl_window = NULL;
+static __thread bool s_in_create_window = false;
+static __thread bool s_in_vulkan_dlopen = false;
+
+static bool is_vulkan_loader_name(const char* filename) {
+    if (filename == NULL) return false;
+    if (strcmp(filename, "libvulkan.so") == 0 || strcmp(filename, "libvulkan.so.1") == 0) {
+        return true;
+    }
+    size_t len = strlen(filename);
+    if (len >= 13 && strcmp(filename + len - 13, "/libvulkan.so") == 0) {
+        return true;
+    }
+    if (len >= 15 && strcmp(filename + len - 15, "/libvulkan.so.1") == 0) {
+        return true;
+    }
+    return false;
+}
+
+static void* custom_dlopen(const char* filename, int flags) {
+    if (!s_in_vulkan_dlopen && is_vulkan_loader_name(filename)) {
+        s_in_vulkan_dlopen = true;
+        void* vk_handle = maybe_load_vulkan();
+        s_in_vulkan_dlopen = false;
+        if (vk_handle != NULL) {
+            LOGI("SDL/Vulkan dlopen hook: returning unified Vulkan handle %p for %s", vk_handle, filename);
+            BYTEHOOK_POP_STACK();
+            return vk_handle;
+        }
+    }
+    void* res = BYTEHOOK_CALL_PREV(custom_dlopen, dlopen_func_t, filename, flags);
+    BYTEHOOK_POP_STACK();
+    return res;
+}
+
+static void destroy_stale_sdl_window_locked(void) {
+    void* stale = s_active_sdl_window;
+    if (stale == NULL) return;
+    s_active_sdl_window = NULL;
+    s_pre_destroyed_sdl_window = stale;
+
+    void* sdl_handle = dlopen("libSDL3.so", RTLD_LAZY | RTLD_NOLOAD);
+    if (sdl_handle != NULL) {
+        SDL_DestroyWindow_Func destroy_fn = (SDL_DestroyWindow_Func) dlsym(sdl_handle, "SDL_DestroyWindow");
+        if (destroy_fn != NULL) {
+            LOGW("SDL3 single-window guard: destroying stale window %p before retry", stale);
+            pthread_mutex_unlock(&s_sdl_win_lock);
+            destroy_fn(stale);
+            pthread_mutex_lock(&s_sdl_win_lock);
+            return;
+        }
+    }
+    LOGW("SDL3 single-window guard: could not resolve SDL_DestroyWindow to free %p", stale);
+}
+
+static void* custom_SDL_CreateWindow(const char* title, int w, int h, uint64_t flags) {
+    if (s_in_create_window) {
+        void* win = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindow, SDL_CreateWindow_Func, title, w, h, flags);
+        BYTEHOOK_POP_STACK();
+        return win;
+    }
+
+    s_in_create_window = true;
+    void* win = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindow, SDL_CreateWindow_Func, title, w, h, flags);
+    if (win == NULL) {
+        pthread_mutex_lock(&s_sdl_win_lock);
+        if (s_active_sdl_window != NULL) {
+            destroy_stale_sdl_window_locked();
+            pthread_mutex_unlock(&s_sdl_win_lock);
+            win = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindow, SDL_CreateWindow_Func, title, w, h, flags);
+        } else {
+            pthread_mutex_unlock(&s_sdl_win_lock);
+        }
+    }
+    if (win != NULL) {
+        pthread_mutex_lock(&s_sdl_win_lock);
+        s_active_sdl_window = win;
+        if (s_pre_destroyed_sdl_window == win) s_pre_destroyed_sdl_window = NULL;
+        pthread_mutex_unlock(&s_sdl_win_lock);
+    }
+    s_in_create_window = false;
+    BYTEHOOK_POP_STACK();
+    return win;
+}
+
+static void* custom_SDL_CreateWindowWithProperties(uint32_t props) {
+    if (s_in_create_window) {
+        void* win = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindowWithProperties, SDL_CreateWindowWithProperties_Func, props);
+        BYTEHOOK_POP_STACK();
+        return win;
+    }
+
+    s_in_create_window = true;
+    void* win = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindowWithProperties, SDL_CreateWindowWithProperties_Func, props);
+    if (win == NULL) {
+        pthread_mutex_lock(&s_sdl_win_lock);
+        if (s_active_sdl_window != NULL) {
+            destroy_stale_sdl_window_locked();
+            pthread_mutex_unlock(&s_sdl_win_lock);
+            win = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindowWithProperties, SDL_CreateWindowWithProperties_Func, props);
+        } else {
+            pthread_mutex_unlock(&s_sdl_win_lock);
+        }
+    }
+    if (win != NULL) {
+        pthread_mutex_lock(&s_sdl_win_lock);
+        s_active_sdl_window = win;
+        if (s_pre_destroyed_sdl_window == win) s_pre_destroyed_sdl_window = NULL;
+        pthread_mutex_unlock(&s_sdl_win_lock);
+    }
+    s_in_create_window = false;
+    BYTEHOOK_POP_STACK();
+    return win;
+}
+
+static void custom_SDL_DestroyWindow(void* window) {
+    if (window != NULL) {
+        pthread_mutex_lock(&s_sdl_win_lock);
+        if (window == s_pre_destroyed_sdl_window) {
+            s_pre_destroyed_sdl_window = NULL;
+            pthread_mutex_unlock(&s_sdl_win_lock);
+            BYTEHOOK_POP_STACK();
+            return;
+        }
+        if (window == s_active_sdl_window) {
+            s_active_sdl_window = NULL;
+        }
+        pthread_mutex_unlock(&s_sdl_win_lock);
+    }
+    BYTEHOOK_CALL_PREV(custom_SDL_DestroyWindow, SDL_DestroyWindow_Func, window);
+    BYTEHOOK_POP_STACK();
+}
 
 static bool custom_SDL_InitSubSystem_Func(uint32_t flags) {
     // Call notifyLauncher on SDL_InitSubSystem, this sets up all the JNI stuff needed by SDL.
@@ -64,5 +209,10 @@ static bool custom_SDL_InitSubSystem_Func(uint32_t flags) {
 
 void create_sdl_hooks(bytehook_hook_all_t bytehook_hook_all_p) {
     bytehook_stub_t stub_SDL_InitSubSystem = bytehook_hook_all_p(NULL, "SDL_InitSubSystem", &custom_SDL_InitSubSystem_Func, NULL, NULL);
-    LOGI("Successfully initialized SDL hooks, stubs: %p", stub_SDL_InitSubSystem);
+    bytehook_stub_t stub_dlopen = bytehook_hook_all_p(NULL, "dlopen", &custom_dlopen, NULL, NULL);
+    bytehook_stub_t stub_create_win = bytehook_hook_all_p(NULL, "SDL_CreateWindow", &custom_SDL_CreateWindow, NULL, NULL);
+    bytehook_stub_t stub_create_win_props = bytehook_hook_all_p(NULL, "SDL_CreateWindowWithProperties", &custom_SDL_CreateWindowWithProperties, NULL, NULL);
+    bytehook_stub_t stub_destroy_win = bytehook_hook_all_p(NULL, "SDL_DestroyWindow", &custom_SDL_DestroyWindow, NULL, NULL);
+    LOGI("Successfully initialized SDL hooks, init=%p dlopen=%p win=%p winProps=%p destroy=%p",
+            stub_SDL_InitSubSystem, stub_dlopen, stub_create_win, stub_create_win_props, stub_destroy_win);
 }

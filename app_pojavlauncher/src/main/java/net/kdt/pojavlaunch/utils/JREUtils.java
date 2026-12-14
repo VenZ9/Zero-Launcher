@@ -248,6 +248,19 @@ public class JREUtils {
         return NATIVE_LIB_DIR + "/" + graphicsLib;
     }
 
+    private static String ensureTurnipIcdJson(String turnipPath) {
+        try {
+            File icdFile = new File(Tools.DIR_CACHE, "freedreno_icd.json");
+            String json = "{\"file_format_version\":\"1.0.0\",\"ICD\":{\"library_path\":\""
+                    + turnipPath.replace("\\", "\\\\").replace("\"", "\\\"")
+                    + "\",\"api_version\":\"1.3.255\"}}\n";
+            Tools.write(icdFile.getAbsolutePath(), json);
+            return icdFile.getAbsolutePath();
+        } catch (Throwable ignored) {
+            return turnipPath;
+        }
+    }
+
     public static void setJavaEnvironment(Activity activity, String jreHome, @Nullable String graphicsLib) throws Throwable {
         Map<String, String> envMap = new ArrayMap<>();
         envMap.put("POJAV_NATIVEDIR", NATIVE_LIB_DIR);
@@ -388,30 +401,43 @@ public class JREUtils {
             envMap.put("POJAV_LOAD_TURNIP", "1");
         }
 
-        if (graphicsLib != null && isCurrentLaunchSdl()) {
-            String resolvedGraphicsLib = resolveSdlGraphicsLibPath(graphicsLib);
-            envMap.put("SDL_OPENGL_LIBRARY", resolvedGraphicsLib);
-            if ("libmobileglues.so".equals(graphicsLib) || "libltw.so".equals(graphicsLib)) {
-                envMap.put("SDL_EGL_LIBRARY", resolvedGraphicsLib);
-            } else if ("libgl4es_115.so".equals(graphicsLib)
-                    || "libgl4es_114.so".equals(graphicsLib)
-                    || "libng_gl4es.so".equals(graphicsLib)) {
-                envMap.put("SDL_EGL_LIBRARY", "libEGL.so");
-                envMap.put("SDL_VIDEO_EGL_ALLOW_GETDISPLAY_FALLBACK", "1");
-            } else {
-                Logger.appendToLog("WARN: SDL3 + Zink is experimental and may not work. Consider using MobileGlues for 26.3+");
+        if (isCurrentLaunchSdl()) {
+            envMap.put("AMETHYST_SDL3_ACTIVE", "1");
+            if (envMap.containsKey("POJAV_LOAD_TURNIP")) {
+                String turnipPath = resolveSdlGraphicsLibPath("libvulkan_freedreno.so");
+                if (new File(turnipPath).isFile()) {
+                    String icdTarget = ensureTurnipIcdJson(turnipPath);
+                    envMap.put("VK_ICD_FILENAMES", icdTarget);
+                    envMap.put("VK_DRIVER_FILES", icdTarget);
+                }
             }
-            if (!graphicsLib.startsWith("libgl4es")
-                    && !graphicsLib.startsWith("libng_gl4es")
-                    && !"opengles2".equals(LOCAL_RENDERER)
-                    && !"opengles2_5".equals(LOCAL_RENDERER)
-                    && !"opengles3".equals(LOCAL_RENDERER)
-                    && !"opengles3_KW".equals(LOCAL_RENDERER)) {
-                envMap.put("LIBGL_ES", "3");
+            if (graphicsLib != null) {
+                String resolvedGraphicsLib = resolveSdlGraphicsLibPath(graphicsLib);
+                envMap.put("SDL_OPENGL_LIBRARY", resolvedGraphicsLib);
+                if ("libmobileglues.so".equals(graphicsLib) || "libltw.so".equals(graphicsLib)) {
+                    envMap.put("SDL_EGL_LIBRARY", resolvedGraphicsLib);
+                } else if ("libgl4es_115.so".equals(graphicsLib)
+                        || "libgl4es_114.so".equals(graphicsLib)
+                        || "libng_gl4es.so".equals(graphicsLib)) {
+                    envMap.put("SDL_EGL_LIBRARY", "libEGL.so");
+                    envMap.put("SDL_VIDEO_EGL_ALLOW_GETDISPLAY_FALLBACK", "1");
+                } else {
+                    Logger.appendToLog("WARN: SDL3 + Zink is experimental and may not work. Consider using MobileGlues for 26.3+");
+                }
+                if (!graphicsLib.startsWith("libgl4es")
+                        && !graphicsLib.startsWith("libng_gl4es")
+                        && !"opengles2".equals(LOCAL_RENDERER)
+                        && !"opengles2_5".equals(LOCAL_RENDERER)
+                        && !"opengles3".equals(LOCAL_RENDERER)
+                        && !"opengles3_KW".equals(LOCAL_RENDERER)) {
+                    envMap.put("LIBGL_ES", "3");
+                }
             }
         }
-        Logger.appendToLog("SDL3 environment: SDL_OPENGL_LIBRARY=" + envMap.get("SDL_OPENGL_LIBRARY")
+        Logger.appendToLog("SDL3 environment: AMETHYST_SDL3_ACTIVE=" + envMap.get("AMETHYST_SDL3_ACTIVE")
+                + ", SDL_OPENGL_LIBRARY=" + envMap.get("SDL_OPENGL_LIBRARY")
                 + ", SDL_EGL_LIBRARY=" + envMap.get("SDL_EGL_LIBRARY")
+                + ", VK_ICD_FILENAMES=" + envMap.get("VK_ICD_FILENAMES")
                 + ", LIBGL_ES=" + envMap.get("LIBGL_ES"));
 
         readCustomEnv(envMap); // Must be last so it overrides anything the user sets for obvious reasons.

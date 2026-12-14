@@ -1250,6 +1250,18 @@ public final class Tools {
     }
 
     /**
+     * Returns true if the given version ID uses SDL3 (e.g., Minecraft 26.3+).
+     */
+    public static boolean isSdlVersion(@Nullable String versionId) {
+        if (versionId == null || versionId.isEmpty()) return false;
+        try {
+            return isSdlVersion(getVersionInfo(versionId));
+        } catch (Throwable ignored) {
+            return isVersionAtLeast26_3(versionId);
+        }
+    }
+
+    /**
      * Returns true if the resolved version metadata uses SDL3 (e.g., Minecraft 26.3+),
      * so the surface controller can let SDL3 own the Android Surface exclusively.
      */
