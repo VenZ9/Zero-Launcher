@@ -23,6 +23,8 @@ typedef void* (*gl_proc_addr_func_t)(const char*);
 typedef void (*gl_get_integerv_plt_func_t)(uint32_t, int32_t*);
 typedef void (*gl_get_integeri_v_plt_func_t)(uint32_t, uint32_t, int32_t*);
 typedef void (*gl_get_integer64v_plt_func_t)(uint32_t, int64_t*);
+typedef uint32_t (*gl_get_error_plt_func_t)(void);
+typedef void* (*sdl_gl_create_context_plt_func_t)(void*);
 typedef void* (*SDL_CreateWindow_Func)(const char*, int, int, uint64_t);
 typedef void* (*SDL_CreateWindowWithProperties_Func)(uint32_t);
 typedef void (*SDL_DestroyWindow_Func)(void*);
@@ -269,22 +271,52 @@ static void custom_plt_glGetInteger64v(uint32_t pname, int64_t* data) {
     BYTEHOOK_POP_STACK();
 }
 
+static uint32_t custom_plt_glGetError(void) {
+    uint32_t call_idx = pojav_next_gl_get_error_call();
+    uint32_t ret = 0u;
+    if (call_idx < 1u) {
+        for (int i = 0; i < 32; i++) {
+            uint32_t err = BYTEHOOK_CALL_PREV(custom_plt_glGetError, gl_get_error_plt_func_t);
+            if (err == 0u) break;
+            LOGD("glGetError (plt startup drain #%d) -> 0x%x", i, (unsigned)err);
+        }
+        ret = 0u;
+    } else {
+        ret = BYTEHOOK_CALL_PREV(custom_plt_glGetError, gl_get_error_plt_func_t);
+    }
+    LOGD("glGetError -> 0x%x", (unsigned)ret);
+    BYTEHOOK_POP_STACK();
+    return ret;
+}
+
+static void* custom_plt_SDL_GL_CreateContext(void* window) {
+    void* ctx = BYTEHOOK_CALL_PREV(custom_plt_SDL_GL_CreateContext, sdl_gl_create_context_plt_func_t, window);
+    if (ctx != NULL) {
+        pojav_reset_gl_get_error_calls();
+        pojav_drain_gl_errors("SDL_GL_CreateContext_plt");
+    }
+    BYTEHOOK_POP_STACK();
+    return ctx;
+}
+
 void create_sdl_hooks(bytehook_hook_all_t bytehook_hook_all_p) {
     bytehook_stub_t stub_SDL_InitSubSystem = bytehook_hook_all_p(NULL, "SDL_InitSubSystem", &custom_SDL_InitSubSystem_Func, NULL, NULL);
     bytehook_stub_t stub_dlopen = bytehook_hook_all_p(NULL, "dlopen", &custom_dlopen, NULL, NULL);
     bytehook_stub_t stub_dlsym = bytehook_hook_all_p(NULL, "dlsym", &custom_dlsym, NULL, NULL);
     bytehook_stub_t stub_sdl_proc = bytehook_hook_all_p(NULL, "SDL_GL_GetProcAddress", &custom_SDL_GL_GetProcAddress, NULL, NULL);
+    bytehook_stub_t stub_sdl_ctx = bytehook_hook_all_p(NULL, "SDL_GL_CreateContext", &custom_plt_SDL_GL_CreateContext, NULL, NULL);
     bytehook_stub_t stub_egl_proc = bytehook_hook_all_p(NULL, "eglGetProcAddress", &custom_eglGetProcAddress, NULL, NULL);
     bytehook_stub_t stub_glx_proc = bytehook_hook_all_p(NULL, "glXGetProcAddress", &custom_glXGetProcAddress, NULL, NULL);
     bytehook_stub_t stub_glx_arb_proc = bytehook_hook_all_p(NULL, "glXGetProcAddressARB", &custom_glXGetProcAddressARB, NULL, NULL);
     bytehook_stub_t stub_gl_get_int = bytehook_hook_all_p(NULL, "glGetIntegerv", &custom_plt_glGetIntegerv, NULL, NULL);
     bytehook_stub_t stub_gl_get_inti = bytehook_hook_all_p(NULL, "glGetIntegeri_v", &custom_plt_glGetIntegeri_v, NULL, NULL);
     bytehook_stub_t stub_gl_get_int64 = bytehook_hook_all_p(NULL, "glGetInteger64v", &custom_plt_glGetInteger64v, NULL, NULL);
+    bytehook_stub_t stub_gl_get_err = bytehook_hook_all_p(NULL, "glGetError", &custom_plt_glGetError, NULL, NULL);
     bytehook_stub_t stub_create_win = bytehook_hook_all_p(NULL, "SDL_CreateWindow", &custom_SDL_CreateWindow, NULL, NULL);
     bytehook_stub_t stub_create_win_props = bytehook_hook_all_p(NULL, "SDL_CreateWindowWithProperties", &custom_SDL_CreateWindowWithProperties, NULL, NULL);
     bytehook_stub_t stub_destroy_win = bytehook_hook_all_p(NULL, "SDL_DestroyWindow", &custom_SDL_DestroyWindow, NULL, NULL);
-    LOGI("Successfully initialized SDL hooks, init=%p dlopen=%p dlsym=%p sdlProc=%p eglProc=%p glx=%p/%p glGetInt=%p/%p/%p win=%p winProps=%p destroy=%p",
-            stub_SDL_InitSubSystem, stub_dlopen, stub_dlsym, stub_sdl_proc, stub_egl_proc,
+    LOGI("Successfully initialized SDL hooks, init=%p dlopen=%p dlsym=%p sdlProc=%p sdlCtx=%p eglProc=%p glx=%p/%p glGetInt=%p/%p/%p glErr=%p win=%p winProps=%p destroy=%p",
+            stub_SDL_InitSubSystem, stub_dlopen, stub_dlsym, stub_sdl_proc, stub_sdl_ctx, stub_egl_proc,
             stub_glx_proc, stub_glx_arb_proc, stub_gl_get_int, stub_gl_get_inti, stub_gl_get_int64,
-            stub_create_win, stub_create_win_props, stub_destroy_win);
+            stub_gl_get_err, stub_create_win, stub_create_win_props, stub_destroy_win);
 }

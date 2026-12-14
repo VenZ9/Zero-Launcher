@@ -28,9 +28,14 @@ void gl_swap_interval(int swapInterval);
 bool pojav_is_spoofed_gl_capability(uint32_t pname);
 void pojav_spoof_gl_capability_int(uint32_t pname, int32_t* data);
 void pojav_spoof_gl_capability_int64(uint32_t pname, int64_t* data);
+uint32_t pojav_next_gl_get_error_call(void);
+void pojav_reset_gl_get_error_calls(void);
+void pojav_drain_gl_errors(const char* reason);
 void* pojav_wrap_gl_proc(const char* name, void* real_proc);
 void pojav_hooked_glGetIntegerv(uint32_t pname, int32_t* data);
 void pojav_hooked_glGetIntegeri_v(uint32_t target, uint32_t index, int32_t* data);
 void pojav_hooked_glGetInteger64v(uint32_t pname, int64_t* data);
+uint32_t pojav_hooked_glGetError(void);
+void* pojav_hooked_SDL_GL_CreateContext(void* window);
 
 #endif //POJAVLAUNCHER_GL_BRIDGE_H

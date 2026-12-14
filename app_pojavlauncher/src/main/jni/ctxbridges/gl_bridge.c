@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include <EGL/egl.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -283,18 +284,30 @@ Java_org_lwjgl_opengl_PojavRendererInit_nativeInitGl4esInternals(JNIEnv *env, jc
 typedef void (*gl_get_integerv_func_t)(uint32_t, int32_t*);
 typedef void (*gl_get_integeri_v_func_t)(uint32_t, uint32_t, int32_t*);
 typedef void (*gl_get_integer64v_func_t)(uint32_t, int64_t*);
+typedef uint32_t (*gl_get_error_func_t)(void);
+typedef void* (*sdl_gl_create_context_func_t)(void*);
 typedef void* (*gl_proc_addr_func_t)(const char*);
 
 static void* s_real_glGetIntegerv = NULL;
 static void* s_real_glGetIntegeri_v = NULL;
 static void* s_real_glGetInteger64v = NULL;
+static void* s_real_glGetError = NULL;
+static void* s_real_SDL_GL_CreateContext = NULL;
 static void* s_real_SDL_GL_GetProcAddress = NULL;
 static void* s_real_eglGetProcAddress = NULL;
 static void* s_real_glXGetProcAddress = NULL;
+static uint32_t s_gl_get_error_calls = 0;
 
 static pthread_mutex_t s_gl_log_lock = PTHREAD_MUTEX_INITIALIZER;
 static uint32_t s_logged_pnames[64];
 static size_t s_logged_pname_count = 0;
+
+static bool is_system_gles_symbol(void* sym) {
+    if (sym == NULL) return false;
+    Dl_info info;
+    if (dladdr(sym, &info) == 0 || info.dli_fname == NULL) return false;
+    return strstr(info.dli_fname, "libGLES") != NULL;
+}
 
 static bool record_logged_pname(uint32_t pname) {
     pthread_mutex_lock(&s_gl_log_lock);
@@ -311,6 +324,72 @@ static bool record_logged_pname(uint32_t pname) {
     s_logged_pnames[s_logged_pname_count++] = pname;
     pthread_mutex_unlock(&s_gl_log_lock);
     return true;
+}
+
+uint32_t pojav_next_gl_get_error_call(void) {
+    return __atomic_fetch_add(&s_gl_get_error_calls, 1u, __ATOMIC_RELAXED);
+}
+
+void pojav_reset_gl_get_error_calls(void) {
+    __atomic_store_n(&s_gl_get_error_calls, 0u, __ATOMIC_RELEASE);
+}
+
+static gl_get_error_func_t resolve_real_glGetError(void) {
+    void* p = __atomic_load_n(&s_real_glGetError, __ATOMIC_ACQUIRE);
+    if (p != NULL) return (gl_get_error_func_t)p;
+
+    gl_proc_addr_func_t sdl_proc = (gl_proc_addr_func_t)__atomic_load_n(&s_real_SDL_GL_GetProcAddress, __ATOMIC_ACQUIRE);
+    if (sdl_proc != NULL) {
+        void* sym = sdl_proc("glGetError");
+        if (sym != NULL && sym != (void*)&pojav_hooked_glGetError && !is_system_gles_symbol(sym)) {
+            __atomic_store_n(&s_real_glGetError, sym, __ATOMIC_RELEASE);
+            return (gl_get_error_func_t)sym;
+        }
+    }
+
+    gl_proc_addr_func_t egl_proc = (gl_proc_addr_func_t)__atomic_load_n(&s_real_eglGetProcAddress, __ATOMIC_ACQUIRE);
+    if (egl_proc != NULL) {
+        void* sym = egl_proc("glGetError");
+        if (sym != NULL && sym != (void*)&pojav_hooked_glGetError && !is_system_gles_symbol(sym)) {
+            __atomic_store_n(&s_real_glGetError, sym, __ATOMIC_RELEASE);
+            return (gl_get_error_func_t)sym;
+        }
+    }
+
+    const char* sdl_gl_lib = getenv("SDL_OPENGL_LIBRARY");
+    const char* candidates[3] = { sdl_gl_lib, "libmobileglues.so", "libGLESv2.so" };
+    for (int i = 0; i < 3; i++) {
+        const char* lib_name = candidates[i];
+        if (lib_name == NULL || lib_name[0] == '\0') continue;
+        void* h = dlopen(lib_name, RTLD_LAZY | RTLD_NOLOAD);
+        if (h != NULL) {
+            void* sym = dlsym(h, "glGetError");
+            void* stored = __atomic_load_n(&s_real_glGetError, __ATOMIC_ACQUIRE);
+            if (stored != NULL) return (gl_get_error_func_t)stored;
+            if (sym != NULL && sym != (void*)&pojav_hooked_glGetError) {
+                __atomic_store_n(&s_real_glGetError, sym, __ATOMIC_RELEASE);
+                return (gl_get_error_func_t)sym;
+            }
+        }
+    }
+    return NULL;
+}
+
+void pojav_drain_gl_errors(const char* reason) {
+    static __thread bool s_draining = false;
+    if (s_draining) return;
+    s_draining = true;
+    gl_get_error_func_t fn = resolve_real_glGetError();
+    if (fn != NULL) {
+        for (int i = 0; i < 32; i++) {
+            uint32_t err = fn();
+            if (err == 0u) break;
+            LOGD("glGetError drain (%s) [%d] -> 0x%x", reason != NULL ? reason : "manual", i, (unsigned)err);
+            printf("GLBridge: Drained stale glGetError 0x%x (%s)\n",
+                    (unsigned)err, reason != NULL ? reason : "manual");
+        }
+    }
+    s_draining = false;
 }
 
 bool pojav_is_spoofed_gl_capability(uint32_t pname) {
@@ -337,6 +416,7 @@ void pojav_spoof_gl_capability_int(uint32_t pname, int32_t* data) {
                 printf("GLBridge: Spoofed GL capability 0x%x (%d) from %d to 256\n",
                         (unsigned)pname, (int)pname, (int)orig);
             }
+            pojav_drain_gl_errors("spoof_capability");
         }
         return;
     }
@@ -356,6 +436,7 @@ void pojav_spoof_gl_capability_int64(uint32_t pname, int64_t* data) {
                 printf("GLBridge: Spoofed GL capability 0x%x (%d) from %lld to 256\n",
                         (unsigned)pname, (int)pname, (long long)orig);
             }
+            pojav_drain_gl_errors("spoof_capability64");
         }
         return;
     }
@@ -398,6 +479,45 @@ void pojav_hooked_glGetInteger64v(uint32_t pname, int64_t* data) {
     pojav_spoof_gl_capability_int64(pname, data);
 }
 
+uint32_t pojav_hooked_glGetError(void) {
+    static __thread bool s_in_gl_get_error = false;
+    gl_get_error_func_t fn = resolve_real_glGetError();
+    if (s_in_gl_get_error) {
+        return fn != NULL ? fn() : 0u;
+    }
+    s_in_gl_get_error = true;
+    uint32_t call_idx = pojav_next_gl_get_error_call();
+    uint32_t ret = 0u;
+    if (fn != NULL) {
+        if (call_idx < 1u) {
+            for (int i = 0; i < 32; i++) {
+                uint32_t err = fn();
+                if (err == 0u) break;
+                LOGD("glGetError (startup drain #%d) -> 0x%x", i, (unsigned)err);
+                printf("GLBridge: Drained stale glGetError 0x%x on startup call #%u\n",
+                        (unsigned)err, (unsigned)call_idx);
+            }
+            ret = 0u;
+        } else {
+            ret = fn();
+        }
+    }
+    LOGD("glGetError -> 0x%x", (unsigned)ret);
+    s_in_gl_get_error = false;
+    return ret;
+}
+
+void* pojav_hooked_SDL_GL_CreateContext(void* window) {
+    sdl_gl_create_context_func_t fn = (sdl_gl_create_context_func_t)__atomic_load_n(&s_real_SDL_GL_CreateContext, __ATOMIC_ACQUIRE);
+    if (fn == NULL) return NULL;
+    void* ctx = fn(window);
+    if (ctx != NULL) {
+        pojav_reset_gl_get_error_calls();
+        pojav_drain_gl_errors("SDL_GL_CreateContext");
+    }
+    return ctx;
+}
+
 static void* pojav_hooked_SDL_GL_GetProcAddress(const char* proc) {
     gl_proc_addr_func_t fn = (gl_proc_addr_func_t)__atomic_load_n(&s_real_SDL_GL_GetProcAddress, __ATOMIC_ACQUIRE);
     if (fn == NULL) return NULL;
@@ -425,15 +545,22 @@ static void* store_and_wrap(void** slot, void* real_proc, void* wrapper) {
 void* pojav_wrap_gl_proc(const char* name, void* real_proc) {
     if (name == NULL || real_proc == NULL) return real_proc;
     if (name[0] == 'g' && name[1] == 'l') {
+        if (strcmp(name, "glGetError") == 0) {
+            if (is_system_gles_symbol(real_proc)) return real_proc;
+            return store_and_wrap(&s_real_glGetError, real_proc, (void*)&pojav_hooked_glGetError);
+        }
         if (strcmp(name, "glGetIntegerv") == 0) {
+            if (is_system_gles_symbol(real_proc)) return real_proc;
             return store_and_wrap(&s_real_glGetIntegerv, real_proc, (void*)&pojav_hooked_glGetIntegerv);
         }
         if (strcmp(name, "glGetIntegeri_v") == 0
                 || strcmp(name, "glGetIntegeri_vARB") == 0
                 || strcmp(name, "glGetIntegerIndexedvEXT") == 0) {
+            if (is_system_gles_symbol(real_proc)) return real_proc;
             return store_and_wrap(&s_real_glGetIntegeri_v, real_proc, (void*)&pojav_hooked_glGetIntegeri_v);
         }
         if (strcmp(name, "glGetInteger64v") == 0) {
+            if (is_system_gles_symbol(real_proc)) return real_proc;
             return store_and_wrap(&s_real_glGetInteger64v, real_proc, (void*)&pojav_hooked_glGetInteger64v);
         }
         if (strcmp(name, "glXGetProcAddress") == 0 || strcmp(name, "glXGetProcAddressARB") == 0) {
@@ -443,6 +570,9 @@ void* pojav_wrap_gl_proc(const char* name, void* real_proc) {
     }
     if (strcmp(name, "SDL_GL_GetProcAddress") == 0) {
         return store_and_wrap(&s_real_SDL_GL_GetProcAddress, real_proc, (void*)&pojav_hooked_SDL_GL_GetProcAddress);
+    }
+    if (strcmp(name, "SDL_GL_CreateContext") == 0) {
+        return store_and_wrap(&s_real_SDL_GL_CreateContext, real_proc, (void*)&pojav_hooked_SDL_GL_CreateContext);
     }
     if (strcmp(name, "eglGetProcAddress") == 0) {
         return store_and_wrap(&s_real_eglGetProcAddress, real_proc, (void*)&pojav_hooked_eglGetProcAddress);
