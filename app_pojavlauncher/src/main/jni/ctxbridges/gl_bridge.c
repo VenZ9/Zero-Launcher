@@ -5,8 +5,10 @@
 #include <malloc.h>
 #include <stdlib.h>
 #include <dlfcn.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <environ/environ.h>
 #include "gl_bridge.h"
 #include "egl_loader.h"
@@ -258,4 +260,192 @@ Java_org_lwjgl_opengl_PojavRendererInit_nativeInitGl4esInternals(JNIEnv *env, jc
     }
 
 #undef GETSYM
+}
+
+#ifndef GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT
+#define GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT 0x8A34u
+#endif
+#ifndef GL_MIN_MAP_BUFFER_ALIGNMENT
+#define GL_MIN_MAP_BUFFER_ALIGNMENT 0x90BCu
+#endif
+#ifndef GL_MAX_SHADER_STORAGE_BLOCK_SIZE
+#define GL_MAX_SHADER_STORAGE_BLOCK_SIZE 0x90DEu
+#endif
+#ifndef GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT
+#define GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT 0x90DFu
+#endif
+#ifndef GL_TEXTURE_BUFFER_OFFSET_ALIGNMENT
+#define GL_TEXTURE_BUFFER_OFFSET_ALIGNMENT 0x919Fu
+#endif
+
+#define POJAV_SPOOFED_ALIGNMENT 256
+
+typedef void (*gl_get_integerv_func_t)(uint32_t, int32_t*);
+typedef void (*gl_get_integeri_v_func_t)(uint32_t, uint32_t, int32_t*);
+typedef void (*gl_get_integer64v_func_t)(uint32_t, int64_t*);
+typedef void* (*gl_proc_addr_func_t)(const char*);
+
+static void* s_real_glGetIntegerv = NULL;
+static void* s_real_glGetIntegeri_v = NULL;
+static void* s_real_glGetInteger64v = NULL;
+static void* s_real_SDL_GL_GetProcAddress = NULL;
+static void* s_real_eglGetProcAddress = NULL;
+static void* s_real_glXGetProcAddress = NULL;
+
+static pthread_mutex_t s_gl_log_lock = PTHREAD_MUTEX_INITIALIZER;
+static uint32_t s_logged_pnames[64];
+static size_t s_logged_pname_count = 0;
+
+static bool record_logged_pname(uint32_t pname) {
+    pthread_mutex_lock(&s_gl_log_lock);
+    for (size_t i = 0; i < s_logged_pname_count; i++) {
+        if (s_logged_pnames[i] == pname) {
+            pthread_mutex_unlock(&s_gl_log_lock);
+            return false;
+        }
+    }
+    if (s_logged_pname_count >= 64) {
+        pthread_mutex_unlock(&s_gl_log_lock);
+        return false;
+    }
+    s_logged_pnames[s_logged_pname_count++] = pname;
+    pthread_mutex_unlock(&s_gl_log_lock);
+    return true;
+}
+
+bool pojav_is_spoofed_gl_capability(uint32_t pname) {
+    switch (pname) {
+        case GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT:
+        case GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT:
+        case GL_MAX_SHADER_STORAGE_BLOCK_SIZE:
+        case GL_MIN_MAP_BUFFER_ALIGNMENT:
+        case GL_TEXTURE_BUFFER_OFFSET_ALIGNMENT:
+            return true;
+        default:
+            return false;
+    }
+}
+
+void pojav_spoof_gl_capability_int(uint32_t pname, int32_t* data) {
+    if (data == NULL) return;
+    if (pojav_is_spoofed_gl_capability(pname)) {
+        if (*data <= 0) {
+            int32_t orig = *data;
+            *data = POJAV_SPOOFED_ALIGNMENT;
+            LOGD("Spoofed GL capability %d from 0 to 256", (int)pname);
+            if (record_logged_pname(pname)) {
+                printf("GLBridge: Spoofed GL capability 0x%x (%d) from %d to 256\n",
+                        (unsigned)pname, (int)pname, (int)orig);
+            }
+        }
+        return;
+    }
+    if (*data <= 0 && pname >= 0x8000u && record_logged_pname(pname)) {
+        LOGD("GL capability query pname=0x%x (%d) returned %d", (unsigned)pname, (int)pname, (int)*data);
+    }
+}
+
+void pojav_spoof_gl_capability_int64(uint32_t pname, int64_t* data) {
+    if (data == NULL) return;
+    if (pojav_is_spoofed_gl_capability(pname)) {
+        if (*data <= 0) {
+            int64_t orig = *data;
+            *data = POJAV_SPOOFED_ALIGNMENT;
+            LOGD("Spoofed GL capability %d from 0 to 256", (int)pname);
+            if (record_logged_pname(pname)) {
+                printf("GLBridge: Spoofed GL capability 0x%x (%d) from %lld to 256\n",
+                        (unsigned)pname, (int)pname, (long long)orig);
+            }
+        }
+        return;
+    }
+    if (*data <= 0 && pname >= 0x8000u && record_logged_pname(pname)) {
+        LOGD("GL64 capability query pname=0x%x (%d) returned %lld",
+                (unsigned)pname, (int)pname, (long long)*data);
+    }
+}
+
+void pojav_hooked_glGetIntegerv(uint32_t pname, int32_t* data) {
+    if (data != NULL && pojav_is_spoofed_gl_capability(pname)) {
+        *data = 0;
+    }
+    gl_get_integerv_func_t fn = (gl_get_integerv_func_t)__atomic_load_n(&s_real_glGetIntegerv, __ATOMIC_ACQUIRE);
+    if (fn != NULL) {
+        fn(pname, data);
+    }
+    pojav_spoof_gl_capability_int(pname, data);
+}
+
+void pojav_hooked_glGetIntegeri_v(uint32_t target, uint32_t index, int32_t* data) {
+    if (data != NULL && pojav_is_spoofed_gl_capability(target)) {
+        *data = 0;
+    }
+    gl_get_integeri_v_func_t fn = (gl_get_integeri_v_func_t)__atomic_load_n(&s_real_glGetIntegeri_v, __ATOMIC_ACQUIRE);
+    if (fn != NULL) {
+        fn(target, index, data);
+    }
+    pojav_spoof_gl_capability_int(target, data);
+}
+
+void pojav_hooked_glGetInteger64v(uint32_t pname, int64_t* data) {
+    if (data != NULL && pojav_is_spoofed_gl_capability(pname)) {
+        *data = 0;
+    }
+    gl_get_integer64v_func_t fn = (gl_get_integer64v_func_t)__atomic_load_n(&s_real_glGetInteger64v, __ATOMIC_ACQUIRE);
+    if (fn != NULL) {
+        fn(pname, data);
+    }
+    pojav_spoof_gl_capability_int64(pname, data);
+}
+
+static void* pojav_hooked_SDL_GL_GetProcAddress(const char* proc) {
+    gl_proc_addr_func_t fn = (gl_proc_addr_func_t)__atomic_load_n(&s_real_SDL_GL_GetProcAddress, __ATOMIC_ACQUIRE);
+    if (fn == NULL) return NULL;
+    return pojav_wrap_gl_proc(proc, fn(proc));
+}
+
+static void* pojav_hooked_eglGetProcAddress(const char* proc) {
+    gl_proc_addr_func_t fn = (gl_proc_addr_func_t)__atomic_load_n(&s_real_eglGetProcAddress, __ATOMIC_ACQUIRE);
+    if (fn == NULL) return NULL;
+    return pojav_wrap_gl_proc(proc, fn(proc));
+}
+
+static void* pojav_hooked_glXGetProcAddress(const char* proc) {
+    gl_proc_addr_func_t fn = (gl_proc_addr_func_t)__atomic_load_n(&s_real_glXGetProcAddress, __ATOMIC_ACQUIRE);
+    if (fn == NULL) return NULL;
+    return pojav_wrap_gl_proc(proc, fn(proc));
+}
+
+static void* store_and_wrap(void** slot, void* real_proc, void* wrapper) {
+    if (real_proc == wrapper) return wrapper;
+    __atomic_store_n(slot, real_proc, __ATOMIC_RELEASE);
+    return wrapper;
+}
+
+void* pojav_wrap_gl_proc(const char* name, void* real_proc) {
+    if (name == NULL || real_proc == NULL) return real_proc;
+    if (name[0] == 'g' && name[1] == 'l') {
+        if (strcmp(name, "glGetIntegerv") == 0) {
+            return store_and_wrap(&s_real_glGetIntegerv, real_proc, (void*)&pojav_hooked_glGetIntegerv);
+        }
+        if (strcmp(name, "glGetIntegeri_v") == 0
+                || strcmp(name, "glGetIntegeri_vARB") == 0
+                || strcmp(name, "glGetIntegerIndexedvEXT") == 0) {
+            return store_and_wrap(&s_real_glGetIntegeri_v, real_proc, (void*)&pojav_hooked_glGetIntegeri_v);
+        }
+        if (strcmp(name, "glGetInteger64v") == 0) {
+            return store_and_wrap(&s_real_glGetInteger64v, real_proc, (void*)&pojav_hooked_glGetInteger64v);
+        }
+        if (strcmp(name, "glXGetProcAddress") == 0 || strcmp(name, "glXGetProcAddressARB") == 0) {
+            return store_and_wrap(&s_real_glXGetProcAddress, real_proc, (void*)&pojav_hooked_glXGetProcAddress);
+        }
+        return real_proc;
+    }
+    if (strcmp(name, "SDL_GL_GetProcAddress") == 0) {
+        return store_and_wrap(&s_real_SDL_GL_GetProcAddress, real_proc, (void*)&pojav_hooked_SDL_GL_GetProcAddress);
+    }
+    if (strcmp(name, "eglGetProcAddress") == 0) {
+        return store_and_wrap(&s_real_eglGetProcAddress, real_proc, (void*)&pojav_hooked_eglGetProcAddress);
+    }
+    return real_proc;
 }

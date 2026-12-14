@@ -2,6 +2,7 @@
 #include "environ/environ.h"
 #include "utils.h"
 #include "native_hooks.h"
+#include "ctxbridges/gl_bridge.h"
 #include "log.h"
 
 #include <bytehook.h>
@@ -17,6 +18,11 @@ extern void* maybe_load_vulkan(void);
 
 typedef bool (*SDL_InitSubSystem_Func)(uint32_t);
 typedef void* (*dlopen_func_t)(const char*, int);
+typedef void* (*dlsym_func_t)(void*, const char*);
+typedef void* (*gl_proc_addr_func_t)(const char*);
+typedef void (*gl_get_integerv_plt_func_t)(uint32_t, int32_t*);
+typedef void (*gl_get_integeri_v_plt_func_t)(uint32_t, uint32_t, int32_t*);
+typedef void (*gl_get_integer64v_plt_func_t)(uint32_t, int64_t*);
 typedef void* (*SDL_CreateWindow_Func)(const char*, int, int, uint64_t);
 typedef void* (*SDL_CreateWindowWithProperties_Func)(uint32_t);
 typedef void (*SDL_DestroyWindow_Func)(void*);
@@ -212,12 +218,73 @@ static bool custom_SDL_InitSubSystem_Func(uint32_t flags) {
     return r;
 }
 
+static void* custom_dlsym(void* handle, const char* symbol) {
+    void* res = BYTEHOOK_CALL_PREV(custom_dlsym, dlsym_func_t, handle, symbol);
+    if (symbol != NULL && res != NULL) {
+        res = pojav_wrap_gl_proc(symbol, res);
+    }
+    BYTEHOOK_POP_STACK();
+    return res;
+}
+
+#define DEFINE_GET_PROC_HOOK(fn_name)                                                   \
+static void* fn_name(const char* proc) {                                                \
+    void* res = BYTEHOOK_CALL_PREV(fn_name, gl_proc_addr_func_t, proc);                 \
+    if (proc != NULL && res != NULL) {                                                  \
+        res = pojav_wrap_gl_proc(proc, res);                                            \
+    }                                                                                   \
+    BYTEHOOK_POP_STACK();                                                               \
+    return res;                                                                         \
+}
+
+DEFINE_GET_PROC_HOOK(custom_SDL_GL_GetProcAddress)
+DEFINE_GET_PROC_HOOK(custom_eglGetProcAddress)
+DEFINE_GET_PROC_HOOK(custom_glXGetProcAddress)
+DEFINE_GET_PROC_HOOK(custom_glXGetProcAddressARB)
+
+static void custom_plt_glGetIntegerv(uint32_t pname, int32_t* data) {
+    if (data != NULL && pojav_is_spoofed_gl_capability(pname)) {
+        *data = 0;
+    }
+    BYTEHOOK_CALL_PREV(custom_plt_glGetIntegerv, gl_get_integerv_plt_func_t, pname, data);
+    pojav_spoof_gl_capability_int(pname, data);
+    BYTEHOOK_POP_STACK();
+}
+
+static void custom_plt_glGetIntegeri_v(uint32_t target, uint32_t index, int32_t* data) {
+    if (data != NULL && pojav_is_spoofed_gl_capability(target)) {
+        *data = 0;
+    }
+    BYTEHOOK_CALL_PREV(custom_plt_glGetIntegeri_v, gl_get_integeri_v_plt_func_t, target, index, data);
+    pojav_spoof_gl_capability_int(target, data);
+    BYTEHOOK_POP_STACK();
+}
+
+static void custom_plt_glGetInteger64v(uint32_t pname, int64_t* data) {
+    if (data != NULL && pojav_is_spoofed_gl_capability(pname)) {
+        *data = 0;
+    }
+    BYTEHOOK_CALL_PREV(custom_plt_glGetInteger64v, gl_get_integer64v_plt_func_t, pname, data);
+    pojav_spoof_gl_capability_int64(pname, data);
+    BYTEHOOK_POP_STACK();
+}
+
 void create_sdl_hooks(bytehook_hook_all_t bytehook_hook_all_p) {
     bytehook_stub_t stub_SDL_InitSubSystem = bytehook_hook_all_p(NULL, "SDL_InitSubSystem", &custom_SDL_InitSubSystem_Func, NULL, NULL);
     bytehook_stub_t stub_dlopen = bytehook_hook_all_p(NULL, "dlopen", &custom_dlopen, NULL, NULL);
+    bytehook_stub_t stub_dlsym = bytehook_hook_all_p(NULL, "dlsym", &custom_dlsym, NULL, NULL);
+    bytehook_stub_t stub_sdl_proc = bytehook_hook_all_p(NULL, "SDL_GL_GetProcAddress", &custom_SDL_GL_GetProcAddress, NULL, NULL);
+    bytehook_stub_t stub_egl_proc = bytehook_hook_all_p(NULL, "eglGetProcAddress", &custom_eglGetProcAddress, NULL, NULL);
+    bytehook_stub_t stub_glx_proc = bytehook_hook_all_p(NULL, "glXGetProcAddress", &custom_glXGetProcAddress, NULL, NULL);
+    bytehook_stub_t stub_glx_arb_proc = bytehook_hook_all_p(NULL, "glXGetProcAddressARB", &custom_glXGetProcAddressARB, NULL, NULL);
+    bytehook_stub_t stub_gl_get_int = bytehook_hook_all_p(NULL, "glGetIntegerv", &custom_plt_glGetIntegerv, NULL, NULL);
+    bytehook_stub_t stub_gl_get_inti = bytehook_hook_all_p(NULL, "glGetIntegeri_v", &custom_plt_glGetIntegeri_v, NULL, NULL);
+    bytehook_stub_t stub_gl_get_int64 = bytehook_hook_all_p(NULL, "glGetInteger64v", &custom_plt_glGetInteger64v, NULL, NULL);
     bytehook_stub_t stub_create_win = bytehook_hook_all_p(NULL, "SDL_CreateWindow", &custom_SDL_CreateWindow, NULL, NULL);
     bytehook_stub_t stub_create_win_props = bytehook_hook_all_p(NULL, "SDL_CreateWindowWithProperties", &custom_SDL_CreateWindowWithProperties, NULL, NULL);
     bytehook_stub_t stub_destroy_win = bytehook_hook_all_p(NULL, "SDL_DestroyWindow", &custom_SDL_DestroyWindow, NULL, NULL);
-    LOGI("Successfully initialized SDL hooks, init=%p dlopen=%p win=%p winProps=%p destroy=%p",
-            stub_SDL_InitSubSystem, stub_dlopen, stub_create_win, stub_create_win_props, stub_destroy_win);
+    LOGI("Successfully initialized SDL hooks, init=%p dlopen=%p dlsym=%p sdlProc=%p eglProc=%p glx=%p/%p glGetInt=%p/%p/%p win=%p winProps=%p destroy=%p",
+            stub_SDL_InitSubSystem, stub_dlopen, stub_dlsym, stub_sdl_proc, stub_egl_proc,
+            stub_glx_proc, stub_glx_arb_proc, stub_gl_get_int, stub_gl_get_inti, stub_gl_get_int64,
+            stub_create_win, stub_create_win_props, stub_destroy_win);
 }

@@ -3,6 +3,7 @@
 //
 #include <EGL//egl.h>
 #include <stdbool.h>
+#include <stdint.h>
 #ifndef POJAVLAUNCHER_GL_BRIDGE_H
 #define POJAVLAUNCHER_GL_BRIDGE_H
 
@@ -24,5 +25,12 @@ void gl_swap_buffers();
 void gl_setup_window();
 void gl_swap_interval(int swapInterval);
 
+bool pojav_is_spoofed_gl_capability(uint32_t pname);
+void pojav_spoof_gl_capability_int(uint32_t pname, int32_t* data);
+void pojav_spoof_gl_capability_int64(uint32_t pname, int64_t* data);
+void* pojav_wrap_gl_proc(const char* name, void* real_proc);
+void pojav_hooked_glGetIntegerv(uint32_t pname, int32_t* data);
+void pojav_hooked_glGetIntegeri_v(uint32_t target, uint32_t index, int32_t* data);
+void pojav_hooked_glGetInteger64v(uint32_t pname, int64_t* data);
 
 #endif //POJAVLAUNCHER_GL_BRIDGE_H
