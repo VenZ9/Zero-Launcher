@@ -54,13 +54,14 @@ public class EditControlSideDialog extends SideDialogView {
 
             internalChanges = true;
             int width = (int) (safeParseFloat(mWidthEditText.getText().toString()));
-
-            if (width >= 0 && Math.abs(right - width) > 1) {
-                mWidthEditText.setText(String.valueOf(right - left));
+            int actualWidth = right - left;
+            if (width >= 0 && Math.abs(actualWidth - width) > 1) {
+                mWidthEditText.setText(String.valueOf(actualWidth));
             }
             int height = (int) (safeParseFloat(mHeightEditText.getText().toString()));
-            if (height >= 0 && Math.abs(bottom - height) > 1) {
-                mHeightEditText.setText(String.valueOf(bottom - top));
+            int actualHeight = bottom - top;
+            if (height >= 0 && Math.abs(actualHeight - height) > 1) {
+                mHeightEditText.setText(String.valueOf(actualHeight));
             }
 
             internalChanges = false;
@@ -775,8 +776,8 @@ public class EditControlSideDialog extends SideDialogView {
                     props.bgColor = mFpsSavedBgColor != 0 ? mFpsSavedBgColor : 0x8C141519;
                 }
                 internalChanges = true;
-                mStrokeWidthSeekbar.setProgress((int) props.strokeWidth * 10);
-                setPercentageText(mStrokePercentTextView, (int) props.strokeWidth * 10);
+                mStrokeWidthSeekbar.setProgress(Math.round(props.strokeWidth * 10));
+                setPercentageText(mStrokePercentTextView, Math.round(props.strokeWidth * 10));
                 internalChanges = false;
                 mCurrentlyEditedButton.setBackground();
                 mCurrentlyEditedButton.setProperties(props, false);

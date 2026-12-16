@@ -99,12 +99,12 @@ public final class ModUpdateChecker {
             boolean first = true;
             if (mcVersion != null && !mcVersion.isEmpty()) {
                 url.append(first ? "?" : "&").append("game_versions=[\"")
-                        .append(esc(mcVersion)).append("\"]");
+                        .append(encode(mcVersion)).append("\"]");
                 first = false;
             }
             String ld = normaliseLoader(loader);
             if (ld != null) {
-                url.append(first ? "?" : "&").append("loaders=[\"").append(esc(ld)).append("\"]");
+                url.append(first ? "?" : "&").append("loaders=[\"").append(encode(ld)).append("\"]");
             }
             String listRaw = get(url.toString());
             if (listRaw == null) { cb.onResult(Result.of(State.UP_TO_DATE)); return; }
@@ -258,5 +258,14 @@ public final class ModUpdateChecker {
 
     private static String esc(String s) {
         return s.replace("\"", "").replace("\\", "");
+    }
+
+    /** Percent-encodes a query value; brackets are URL syntax, values are not. */
+    private static String encode(String s) {
+        try {
+            return java.net.URLEncoder.encode(s, "UTF-8");
+        } catch (Exception e) {
+            return esc(s);
+        }
     }
 }

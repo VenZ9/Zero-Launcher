@@ -1635,8 +1635,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         ensureRecordingOverlay();
         if (mRecordingOverlay == null) return;
-        mRecordingOverlay.setVisibility(View.VISIBLE);
-        mRecordingOverlay.bringToFront();
+        // bringToFront() requests a relayout: only do it when the pill appears,
+        // not on every one-second timer tick.
+        if (mRecordingOverlay.getVisibility() != View.VISIBLE) {
+            mRecordingOverlay.setVisibility(View.VISIBLE);
+            mRecordingOverlay.bringToFront();
+        }
 
         if (mRecordingTimer != null) {
             String formatted = formatDuration(ScreenCaptureService.getElapsedMs());
@@ -1864,8 +1868,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     String path = link.substring(truncLength);
                     Tools.openPath(ctx, new File(path), false);
                 }else {
-                    Intent intent = new Intent(Intent.ACTION_VIEW);
-                    intent.setDataAndType(Uri.parse(link), "*/*");
+                    Uri uri = Uri.parse(link);
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    String scheme = uri.getScheme();
+                    // A forced "*/*" MIME type made browsers and mail apps
+                    // ineligible for plain http(s) links.
+                    if (scheme == null || !(scheme.equals("http") || scheme.equals("https"))) {
+                        intent.setDataAndType(uri, "*/*");
+                    }
                     ctx.startActivity(intent);
                 }
             } catch (Throwable th) {
@@ -1889,8 +1899,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Keep
     public static void querySystemClipboard() {
         Tools.runOnUiThread(()->{
-            ClipData clipData = GLOBAL_CLIPBOARD.getPrimaryClip();
-            if(clipData == null) {
+            ClipData clipData = GLOBAL_CLIPBOARD == null ? null : GLOBAL_CLIPBOARD.getPrimaryClip();
+            if(clipData == null || clipData.getItemCount() == 0) {
                 AWTInputBridge.nativeClipboardReceived(null, null);
                 return;
             }

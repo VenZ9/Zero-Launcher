@@ -22,11 +22,12 @@ public class ASM5OverrideInjector extends ClassVisitor {
     public static void premain(String args, Instrumentation inst) {
         inst.addTransformer(new ClassFileTransformer() {
             public byte[] transform(ClassLoader l, String name, Class c, ProtectionDomain d, byte[] b) {
-                if (name.endsWith("ClassVisitor") ||
+                // name is null for hidden classes / lambdas - endsWith would NPE.
+                if (name != null && (name.endsWith("ClassVisitor") ||
                     name.endsWith("MethodVisitor") ||
                     name.endsWith("FieldVisitor") ||
                     name.endsWith("AnnotationVisitor") ||
-                    name.endsWith("SignatureVisitor")) {
+                    name.endsWith("SignatureVisitor"))) {
                     try { // Minecraft makes it ugly if we use println
                         System.out.print("CS Launcher: Modifying ASM classes for ASM compatibility...\n");
                     } catch (Exception ignored) {}
@@ -58,9 +59,13 @@ public class ASM5OverrideInjector extends ClassVisitor {
         }
         private MethodVisitor getMethodVisitor(MethodVisitor mv) {
             return new MethodVisitor(this.api, mv) {
+                // Tracks the exact "new IllegalArgumentException() / throw" sequence
+                // so unrelated DUP instructions are never touched.
+                private boolean neutralizingIllegalArgument = false;
                 @Override
                 public void visitTypeInsn(int opcode, String type) {
                     if (opcode == Opcodes.NEW && "java/lang/IllegalArgumentException".equals(type)) {
+                        neutralizingIllegalArgument = true;
                         super.visitInsn(Opcodes.NOP);
                     } else {
                         super.visitTypeInsn(opcode, type);
@@ -68,7 +73,8 @@ public class ASM5OverrideInjector extends ClassVisitor {
                 }
                 @Override
                 public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
-                    if (opcode == Opcodes.INVOKESPECIAL && "java/lang/IllegalArgumentException".equals(owner) && "<init>".equals(name)) {
+                    if (neutralizingIllegalArgument && opcode == Opcodes.INVOKESPECIAL
+                            && "java/lang/IllegalArgumentException".equals(owner) && "<init>".equals(name)) {
                         super.visitInsn(Opcodes.NOP);
                     } else {
                         super.visitMethodInsn(opcode, owner, name, desc, itf);
@@ -76,7 +82,13 @@ public class ASM5OverrideInjector extends ClassVisitor {
                 }
                 @Override
                 public void visitInsn(int opcode) {
-                    if (opcode == Opcodes.ATHROW || opcode == Opcodes.DUP) {
+                    if (neutralizingIllegalArgument && opcode == Opcodes.DUP) {
+                        super.visitInsn(Opcodes.NOP);
+                    } else if (neutralizingIllegalArgument && opcode == Opcodes.ATHROW) {
+                        // Only the throw belonging to that exception is dropped;
+                        // the old code NOP'd every ATHROW and every DUP and
+                        // produced unverifiable classes.
+                        neutralizingIllegalArgument = false;
                         super.visitInsn(Opcodes.NOP);
                     } else {
                         super.visitInsn(opcode);

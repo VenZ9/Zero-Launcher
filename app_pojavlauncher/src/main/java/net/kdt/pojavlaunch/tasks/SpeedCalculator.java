@@ -38,6 +38,9 @@ public class SpeedCalculator {
         long deltaMillis = millis - mLastMillis;
         mLastBytes = bytes;
         mLastMillis = millis;
+        // Two feeds in the same millisecond made speed Infinity/NaN, which then
+        // poisoned the moving average forever.
+        if (deltaMillis <= 0 || mPreviousInputs.length == 0) return 0;
         double speed = (double)deltaBytes / ((double)deltaMillis / 1000d);
         return addToAverage(speed);
     }

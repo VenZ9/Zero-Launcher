@@ -82,6 +82,11 @@ public class ImportControlActivity extends Activity {
             return;
         }
         mEditText.setText(trimFileName(Tools.getFileName(this, mUriData)));
+        if (mEditText.getText() == null || mEditText.getText().length() == 0) {
+            Toast.makeText(this, R.string.import_control_invalid_file, Toast.LENGTH_SHORT).show();
+            finishAndRemoveTask();
+            return;
+        }
         mHasIntentChanged = false;
 
         //Import and verify thread
@@ -123,7 +128,12 @@ public class ImportControlActivity extends Activity {
             return;
         }
 
-        new File(Tools.CTRLMAP_PATH + "/TMP_IMPORT_FILE.json").renameTo(new File(Tools.CTRLMAP_PATH + "/" + fileName + ".json"));
+        File imported = new File(Tools.CTRLMAP_PATH + "/TMP_IMPORT_FILE.json");
+        File destination = new File(Tools.CTRLMAP_PATH + "/" + fileName + ".json");
+        if (!imported.renameTo(destination)) {
+            Toast.makeText(this, R.string.import_control_invalid_file, Toast.LENGTH_SHORT).show();
+            return;
+        }
         Toast.makeText(getApplicationContext(), getText(R.string.import_control_done), Toast.LENGTH_SHORT).show();
         finishAndRemoveTask();
     }
@@ -132,7 +142,12 @@ public class ImportControlActivity extends Activity {
      * Copy a the file from the Intent data with a provided name into the controlmap folder.
      */
     private void importControlFile(){
-        File tmpFile = new File(Tools.CTRLMAP_PATH + "/TMP_IMPORT_FILE.json");
+        File controlDir = new File(Tools.CTRLMAP_PATH);
+        // Fresh installs may not have the controlmap folder yet.
+        if (!controlDir.exists() && !controlDir.mkdirs() && !controlDir.isDirectory()) {
+            return;
+        }
+        File tmpFile = new File(controlDir, "TMP_IMPORT_FILE.json");
         try (InputStream is = getContentResolver().openInputStream(mUriData);
              OutputStream os = new FileOutputStream(tmpFile)) {
             if (is == null) throw new IOException("Cannot open import stream");

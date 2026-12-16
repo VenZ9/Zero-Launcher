@@ -148,31 +148,52 @@ public class RecordingsFragment extends Fragment
         reload();
     }
 
+    private int mReloadToken;
+
     private void reload() {
         if (recordingAdapter == null || screenshotAdapter == null || !isAdded()) return;
 
-        boolean screenshots = currentTab == TAB_SCREENSHOTS;
-        int count;
+        final boolean screenshots = currentTab == TAB_SCREENSHOTS;
+        final android.content.Context context = requireContext().getApplicationContext();
+        final int token = ++mReloadToken;
 
-        if (screenshots) {
-            List<ScreenshotItem> found = new ArrayList<>();
-            for (File file : screenshotFiles()) {
-                found.add(new ScreenshotItem(file));
+        // Scanning every instance folder plus decoding metadata is disk I/O;
+        // it used to run synchronously in onResume and jank the whole gallery.
+        new Thread(() -> {
+            final List<File> files;
+            if (screenshots) {
+                files = screenshotFiles();
+            } else {
+                files = new ArrayList<>();
+                for (File file : sortedFiles(CapturePaths.recordingsDir(context))) {
+                    if (!file.isFile()) continue;
+                    String name = file.getName().toLowerCase(Locale.US);
+                    if (!name.endsWith(".mp4")) continue;
+                    files.add(file);
+                }
             }
-            screenshotAdapter.submit(found);
-            count = found.size();
-        } else {
-            List<RecordingItem> found = new ArrayList<>();
-            for (File file : sortedFiles(CapturePaths.recordingsDir(requireContext()))) {
-                if (!file.isFile()) continue;
-                String name = file.getName().toLowerCase(Locale.US);
-                if (!name.endsWith(".mp4")) continue;
-                found.add(new RecordingItem(file));
-            }
-            recordingAdapter.submit(found);
-            count = found.size();
-        }
+            View root = getView();
+            if (root == null) return;
+            root.post(() -> {
+                if (token != mReloadToken || !isAdded() || recycler == null) return;
+                int count;
+                if (screenshots) {
+                    List<ScreenshotItem> found = new ArrayList<>();
+                    for (File file : files) found.add(new ScreenshotItem(file));
+                    screenshotAdapter.submit(found);
+                    count = found.size();
+                } else {
+                    List<RecordingItem> found = new ArrayList<>();
+                    for (File file : files) found.add(new RecordingItem(file));
+                    recordingAdapter.submit(found);
+                    count = found.size();
+                }
+                bindEmptyState(screenshots, count);
+            });
+        }, "zero-capture-scan").start();
+    }
 
+    private void bindEmptyState(boolean screenshots, int count) {
         boolean isEmpty = count == 0;
         if (recycler != null) recycler.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         if (empty != null) empty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);

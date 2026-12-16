@@ -1726,7 +1726,10 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         } catch (Throwable ignored) {}
         if ("resourcepack".equals(mContentType)) folder = "resourcepacks";
         else if ("shader".equals(mContentType)) folder = "shaderpacks";
-        else if ("world".equals(mContentType) || "datapack".equals(mContentType)) folder = "datapacks";
+        // Worlds live in saves/, datapacks in datapacks/ - they used to share
+        // the datapack folder, so downloaded worlds never showed up.
+        else if ("world".equals(mContentType)) folder = "saves";
+        else if ("datapack".equals(mContentType)) folder = "datapacks";
         return new java.io.File(base, folder);
     }
 }

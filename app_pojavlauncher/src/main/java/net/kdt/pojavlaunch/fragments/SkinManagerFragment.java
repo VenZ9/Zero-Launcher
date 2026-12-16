@@ -776,7 +776,11 @@ public class SkinManagerFragment extends Fragment {
         super.onResume();
         if (mActiveAccount != null) {
             File localCapeFile = new File(Tools.DIR_DATA + "/capes/" + mActiveAccount.username + "_cape.png");
-            mPendingCapeUri = localCapeFile.exists() ? Uri.fromFile(localCapeFile).toString() : null;
+            // Do not clobber a cape the picker just returned: onResume can run
+            // after onActivityResult.
+            if (mPendingCapeUri == null) {
+                mPendingCapeUri = localCapeFile.exists() ? Uri.fromFile(localCapeFile).toString() : null;
+            }
             updatePathText(mTvCapePath, mPendingCapeUri, "No custom cape selected");
         }
         if (mSkinPreviewSurface != null && !mFlatShown) {
@@ -896,10 +900,13 @@ public class SkinManagerFragment extends Fragment {
             if (mFlatShown) {
                 // A placeholder is not a skin: say so rather than let the user
                 // "save" Steve and wonder why nothing changed.
-                mFlatPreview.setBitmap(fromDefault ? null : skinBitmap, isSlimSelected());
+                // The renderer keeps skinBitmap as its texture; hand the flat
+                // preview a copy because that view recycles what it owns.
+                Bitmap flatSkin = (fromDefault || skinBitmap == null) ? null
+                        : skinBitmap.copy(Bitmap.Config.ARGB_8888, false);
+                mFlatPreview.setBitmap(flatSkin, isSlimSelected());
                 mFlatPreview.setNotice(null);   // the bar carries the wording now
-                bindFlatBar(fromDefault, skinBitmap);
-            } else {
+                bindFlatBar(fromDefault, skinBitmap);            } else {
                 mFlatPreview.setNotice(null);
             }
         }

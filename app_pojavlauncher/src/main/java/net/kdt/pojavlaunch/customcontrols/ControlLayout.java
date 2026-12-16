@@ -921,7 +921,10 @@ public class ControlLayout extends FrameLayout {
 
 	public boolean hasMenuButton() {
 		for(ControlInterface controlInterface : getButtonChildren()){
-			for (int keycode : controlInterface.getProperties().keycodes) {
+			if (controlInterface == null) continue;
+			ControlData properties = controlInterface.getProperties();
+			if (properties == null || properties.keycodes == null) continue;
+			for (int keycode : properties.keycodes) {
 				if (keycode == ControlData.SPECIALBTN_MENU) return true;
 			}
 		}
@@ -953,8 +956,10 @@ public class ControlLayout extends FrameLayout {
 	}
 
 	public void updateLoadedFileName(String path) {
+		if (path == null) return;
 		path = path.replace(Tools.CTRLMAP_PATH, ".");
-		path = path.substring(0, path.length() - 5);
+		// Strip the ".json" suffix only when it is actually there.
+		if (path.length() > 5) path = path.substring(0, path.length() - 5);
 		mLayoutFileName = path;
 	}
 

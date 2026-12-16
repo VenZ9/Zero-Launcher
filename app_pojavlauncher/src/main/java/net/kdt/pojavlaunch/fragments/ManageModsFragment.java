@@ -315,8 +315,19 @@ public class ManageModsFragment extends Fragment
         Context ctx = getContext();
         if (ctx == null) return;
         MinecraftProfile p = resolveActiveProfile();
-        String mcVersion = p != null ? p.lastVersionId : null;
-        String loader    = p != null ? p.type : null;
+        // lastVersionId may be a modded instance id and type is "custom" for
+        // every user profile: resolve the real MC version and loader instead.
+        String mcVersion = p != null ? net.kdt.pojavlaunch.utils.ProfileDetection.getMcVersion(p) : null;
+        String loader = null;
+        if (p != null) {
+            for (String candidate : new String[]{"neoforge", "fabric", "quilt", "forge", "liteloader"}) {
+                if (net.kdt.pojavlaunch.utils.ProfileDetection.hasLoader(p, candidate)) {
+                    loader = candidate;
+                    break;
+                }
+            }
+        }
+        final String resolvedLoader = loader;
 
         AlertDialog wait = new AlertDialog.Builder(ctx)
                 .setTitle(R.string.mod_update_checking_title)
@@ -324,14 +335,15 @@ public class ManageModsFragment extends Fragment
                 .setCancelable(false)
                 .show();
 
-        PojavApplication.sExecutorService.execute(() ->
-                ModUpdateChecker.check(modFile, mcVersion, loader, result -> {
-                    android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-                    h.post(() -> {
-                        try { wait.dismiss(); } catch (Throwable ignored) {}
-                        if (isAdded()) showUpdateResult(modFile, result);
-                    });
-                }));
+        PojavApplication.sExecutorService.execute(() -> {
+            ModUpdateChecker.check(modFile, mcVersion, resolvedLoader, result -> {
+                android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+                h.post(() -> {
+                    try { wait.dismiss(); } catch (Throwable ignored) {}
+                    if (isAdded()) showUpdateResult(modFile, result);
+                });
+            });
+        });
     }
 
     private void showUpdateResult(java.io.File modFile, ModUpdateChecker.Result r) {

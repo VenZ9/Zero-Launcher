@@ -65,8 +65,11 @@ public final class PendingProfileRename {
             if (!prof.lastVersionId.toLowerCase().contains(token.toLowerCase())) continue;
             if (prof.name != null && prof.name.equals(name)) continue; // already applied
             // Newest matching profile = the one the installer just wrote.
-            if (bestCreated == null || (prof.created != null && prof.created.compareTo(bestCreated) > 0)) {
-                bestCreated = prof.created;
+            // created may be null: compare it as "" so a null never wins over a
+            // real timestamp and the first match is still selected.
+            String created = prof.created == null ? "" : prof.created;
+            if (bestKey == null || created.compareTo(bestCreated) > 0) {
+                bestCreated = created;
                 bestKey = e.getKey();
             }
         }

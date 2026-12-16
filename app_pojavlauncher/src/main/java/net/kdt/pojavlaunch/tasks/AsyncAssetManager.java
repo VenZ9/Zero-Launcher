@@ -186,8 +186,12 @@ public class AsyncAssetManager {
                 Log.i("UnpackPrep", component + ": Pack was installed manually, or does not exist, unpacking new...");
                 String[] fileList = am.list("components/" + component);
                 for (String s : fileList) {
+                    if ("version".equals(s)) continue; // marker is written last
                     Tools.copyAssetFile(ctx, "components/" + component + "/" + s, rootDir + "/" + component, true);
                 }
+                // The "version" marker must only exist once every file is in place;
+                // writing it mid-extraction made an interrupted unpack look complete.
+                Tools.copyAssetFile(ctx, "components/" + component + "/version", rootDir + "/" + component, true);
             } else {
                 try (FileInputStream fis = new FileInputStream(versionFile)) {
                     String release1 = Tools.read(is);
@@ -200,8 +204,12 @@ public class AsyncAssetManager {
 
                         String[] fileList = am.list("components/" + component);
                         for (String fileName : fileList) {
+                            if ("version".equals(fileName)) continue; // marker is written last
                             Tools.copyAssetFile(ctx, "components/" + component + "/" + fileName, rootDir + "/" + component, true);
                         }
+                        // Same rule as the fresh-unpack path: never publish the
+                        // version marker before the payload is complete.
+                        Tools.copyAssetFile(ctx, "components/" + component + "/version", rootDir + "/" + component, true);
                     } else {
                         Log.i("UnpackPrep", component + ": Pack is up-to-date with the launcher, continuing...");
                     }

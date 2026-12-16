@@ -309,7 +309,13 @@ public class ScreenCaptureService extends Service {
                 } else if (fromUser || wasRecording) {
                     toast(getString(R.string.zero_capture_failed));
                 }
-                shutdownForeground();
+                // The finalizer takes up to 5 s; a new recording may have
+                // started meanwhile and must not be killed by stopSelf().
+                if (recorder == null && !sRecording) {
+                    shutdownForeground();
+                } else {
+                    stopping = false;
+                }
             });
         }, "zero-rec-finish").start();
     }

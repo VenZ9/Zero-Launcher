@@ -73,6 +73,19 @@ public final class ScreenRecorder {
     private boolean audioDrainDone;
 
     private volatile boolean muxerStarted;
+
+    /** Encoded video buffers kept until the muxer can start (audio format pending). */
+    private final java.util.ArrayDeque<BufferedSample> pendingVideoSamples = new java.util.ArrayDeque<>();
+    private static final int MAX_PENDING_VIDEO_SAMPLES = 120; // ~2 s at 60 fps
+
+    private static final class BufferedSample {
+        final byte[] data;
+        final MediaCodec.BufferInfo info;
+        BufferedSample(byte[] data, MediaCodec.BufferInfo info) {
+            this.data = data;
+            this.info = info;
+        }
+    }
     private volatile int videoTrack = -1;
     private volatile Throwable lastError;
     private volatile boolean paused;
@@ -236,7 +249,13 @@ public final class ScreenRecorder {
                 }
             } else if (index >= 0) {
                 boolean codecConfig = (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0;
-                if (info.size > 0 && !codecConfig) writeSample(videoTrack, codec, index, info);
+                if (info.size > 0 && !codecConfig) {
+                    // Before the muxer starts (waiting for the audio track format)
+                    // samples used to be discarded, losing the first seconds -
+                    // or the whole clip when it was short.
+                    if (muxerStarted) writeSample(videoTrack, codec, index, info);
+                    else bufferPendingVideoSample(codec, index, info);
+                }
                 try {
                     codec.releaseOutputBuffer(index, false);
                 } catch (Throwable ignored) {
@@ -282,8 +301,48 @@ public final class ScreenRecorder {
             muxer.start();
             muxerStarted = true;
             Log.d(TAG, "Muxer started (audio=" + (audioTrack >= 0) + ")");
+            flushPendingVideo();
         } catch (Throwable t) {
             lastError = t;
+        }
+    }
+
+    /** Writes the video buffers that arrived before the muxer could start. */
+    private void flushPendingVideo() {
+        while (!pendingVideoSamples.isEmpty() && muxerStarted && muxer != null) {
+            BufferedSample sample = pendingVideoSamples.removeFirst();
+            try {
+                muxer.writeSampleData(videoTrack, java.nio.ByteBuffer.wrap(sample.data), sample.info);
+            } catch (Throwable t) {
+                lastError = t;
+                return;
+            }
+        }
+    }
+
+    /** Copies one encoded video buffer into the pre-muxer queue. */
+    private void bufferPendingVideoSample(MediaCodec source, int index,
+                                          MediaCodec.BufferInfo info) {
+        java.nio.ByteBuffer buffer = null;
+        try {
+            buffer = source.getOutputBuffer(index);
+        } catch (Throwable ignored) {
+        }
+        if (buffer == null || info.size <= 0) return;
+        try {
+            buffer.position(info.offset);
+            buffer.limit(info.offset + info.size);
+            byte[] copy = new byte[info.size];
+            buffer.get(copy);
+            MediaCodec.BufferInfo copyInfo = new MediaCodec.BufferInfo();
+            copyInfo.set(0, info.size, info.presentationTimeUs, info.flags);
+            pendingVideoSamples.addLast(new BufferedSample(copy, copyInfo));
+            // Keep the newest window; the audio-format deadline is far shorter
+            // than the buffer, so this only guards against a wedged encoder.
+            while (pendingVideoSamples.size() > MAX_PENDING_VIDEO_SAMPLES) {
+                pendingVideoSamples.removeFirst();
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -524,6 +583,36 @@ public final class ScreenRecorder {
                 thread.join(DRAIN_JOIN_MS);
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
+            }
+            if (thread.isAlive()) {
+                // The drain thread still owns the codec and muxer. Releasing them
+                // here was a use-after-free (native crash / IllegalStateException).
+                // Defer the whole teardown to a watchdog that waits for it.
+                final MediaMuxer pendingMuxer = muxer;
+                final boolean pendingStarted = muxerStarted;
+                muxer = null;
+                Log.w(TAG, "Drain thread still alive after " + DRAIN_JOIN_MS
+                        + "ms; deferring finalization");
+                new Thread(() -> {
+                    try {
+                        thread.join();
+                    } catch (InterruptedException ignored) {
+                    }
+                    if (pendingMuxer != null) {
+                        try {
+                            if (pendingStarted) pendingMuxer.stop();
+                        } catch (Throwable ignored) {
+                        }
+                        try {
+                            pendingMuxer.release();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    release();
+                    //noinspection ResultOfMethodCallIgnored
+                    temp.delete();
+                }, "zero-rec-finalizer").start();
+                return null;
             }
         }
 
