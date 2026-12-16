@@ -316,6 +316,8 @@ public class LauncherActivity extends BaseActivity {
         }
 
         final Runnable proceedLaunch = () -> {
+            applyPreLaunchXActions(prof);
+            net.kdt.pojavlaunch.zero.x.PlaytimeStore.markLaunch(this, selectedProfile, prof.name);
             net.kdt.pojavlaunch.launch.LaunchTracker.begin(prof.name, normalizedVersionId);
             new MinecraftDownloader().start(
                     this,
@@ -329,8 +331,32 @@ public class LauncherActivity extends BaseActivity {
         return false;
     };
 
-    private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {
-        // Hide the notification that starts the game if there are tasks executing.
+    /**
+     * Zero X per-launch actions: Safe Mode disables every mod for one launch,
+     * and the optional world auto-backup runs off the UI thread.
+     */
+    private void applyPreLaunchXActions(@NonNull net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile profile) {
+        android.content.SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
+        if (prefs == null) return;
+        if (prefs.getBoolean("safe_mode_next_launch", false)) {
+            prefs.edit().putBoolean("safe_mode_next_launch", false).commit();
+            int disabled = net.kdt.pojavlaunch.zero.x.ZeroXTools.disableAllMods(profile);
+            Toast.makeText(this, "Safe Mode: " + disabled + " mod(s) disabled for this launch",
+                    Toast.LENGTH_LONG).show();
+        }
+        if (prefs.getBoolean("auto_backup_worlds", false)) {
+            new Thread(() -> {
+                try {
+                    File gameDir = Tools.getGameDirPath(profile);
+                    if (gameDir != null) net.kdt.pojavlaunch.zero.x.ZeroXTools.backupWorldsFor(gameDir);
+                } catch (Throwable ignored) {
+                    // No saves yet, or storage busy: never block the launch.
+                }
+            }, "zero-x-world-backup").start();
+        }
+    }
+
+    private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {        // Hide the notification that starts the game if there are tasks executing.
         // Prevents the user from trying to launch the game with tasks ongoing.
         if(taskCount > 0) {
             Tools.runOnUiThread(() ->

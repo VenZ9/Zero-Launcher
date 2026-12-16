@@ -3,6 +3,7 @@
     <!-- In-game menu rows -->
     <string name="zero_capture_screenshot">Screenshot</string>
     <string name="zero_capture_record">Record</string>
+    <string name="zero_capture_fps_cycle">Cycle FPS Cap</string>
 
     <!-- Screenshots -->
     <string name="zero_capture_saved_shot">Screenshot saved</string>

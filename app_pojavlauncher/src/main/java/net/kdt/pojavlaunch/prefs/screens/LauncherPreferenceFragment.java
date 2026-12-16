@@ -55,6 +55,8 @@ import net.kdt.pojavlaunch.multirt.MultiRTConfigDialog;
 import net.kdt.pojavlaunch.prefs.CustomToggleView;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.SettingsSaveManager;
+import net.kdt.pojavlaunch.zero.x.PlaytimeStore;
+import net.kdt.pojavlaunch.zero.x.ZeroXTools;
 import net.kdt.pojavlaunch.theme.ThemeManager;
 import net.kdt.pojavlaunch.utils.GLInfoUtils;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
@@ -903,6 +905,82 @@ public class LauncherPreferenceFragment extends Fragment
         categories.add(new SettingCategory(catName, items));
     }
 
+    private interface ToolWork<T> { T run() throws Exception; }
+    private interface BackupHandler { void onPicked(@NonNull File file); }
+
+    /** Runs a toolkit job off the UI thread and shows its text result with a Share action. */
+    private void showTextTool(String title, ToolWork<String> work) {
+        final androidx.fragment.app.FragmentActivity activity = requireActivity();
+        new Thread(() -> {
+            String result;
+            try {
+                result = work.run();
+            } catch (Throwable t) {
+                result = "Failed: " + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
+            }
+            final String message = result;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                new AlertDialog.Builder(activity)
+                        .setTitle(title)
+                        .setMessage(message)
+                        .setPositiveButton("Share", (d, w) -> ZeroXTools.shareText(activity, message, title))
+                        .setNegativeButton("Close", null)
+                        .show();
+            });
+        }, "zero-x-tool").start();
+    }
+
+    /** Runs a toolkit job off the UI thread and offers to share the produced file. */
+    private void showFileTool(String title, String mime, ToolWork<File> work) {
+        final androidx.fragment.app.FragmentActivity activity = requireActivity();
+        new Thread(() -> {
+            File result = null;
+            String error = null;
+            try {
+                result = work.run();
+            } catch (Throwable t) {
+                error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+            }
+            final File file = result;
+            final String message = error;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (file == null) {
+                    new AlertDialog.Builder(activity)
+                            .setTitle(title)
+                            .setMessage("Failed: " + message)
+                            .setPositiveButton("Close", null)
+                            .show();
+                    return;
+                }
+                new AlertDialog.Builder(activity)
+                        .setTitle(title)
+                        .setMessage("Created:\n" + file.getAbsolutePath())
+                        .setPositiveButton("Share", (d, w) -> ZeroXTools.shareFile(activity, file, mime, title))
+                        .setNegativeButton("Close", null)
+                        .show();
+            });
+        }, "zero-x-tool").start();
+    }
+
+    /** Lists Zero X backups of one kind and hands the chosen file to the caller. */
+    private void showBackupPicker(String title, String prefix, String extension, BackupHandler handler) {
+        final List<File> files = ZeroXTools.listBackups(prefix, extension);
+        if (files.isEmpty()) {
+            Toast.makeText(requireContext(), "No backups yet - create one first",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] names = new String[files.size()];
+        for (int i = 0; i < files.size(); i++) names[i] = files.get(i).getName();
+        new AlertDialog.Builder(requireContext())
+                .setTitle(title)
+                .setItems(names, (d, which) -> handler.onPicked(files.get(which)))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     /** Builds the real option page for one category (extracted so the Search
      *  index can build every page's items off-screen). */
     private void addCategoryPageTo(List<SettingCategory> categories, String catName) {
@@ -1253,6 +1331,242 @@ public class LauncherPreferenceFragment extends Fragment
                                     net.kdt.pojavlaunch.fragments.AboutFragment.class,
                                     net.kdt.pojavlaunch.fragments.AboutFragment.TAG, null)));
                     categories.add(new SettingCategory("Storage & Tools", advItems));
+
+                    // ── Zero X Toolkit ─────────────────────────────────────
+                    List<SettingItem> xItems = new ArrayList<>();
+                    xItems.add(new SettingItem("zx_device_report", SettingItem.TYPE_ACTION,
+                            "Device Report",
+                            "Model, Android, ABI, RAM, storage, GPU and renderer in one page", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Device Report", () -> ZeroXTools.deviceReport(c));
+                            }));
+                    xItems.add(new SettingItem("zx_renderer_health", SettingItem.TYPE_ACTION,
+                            "Renderer Health Check",
+                            "Probe the selected renderer against this GPU and list the safest fallbacks", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Renderer Health", () -> ZeroXTools.rendererReport(c));
+                            }));
+                    xItems.add(new SettingItem("zx_runtime_health", SettingItem.TYPE_ACTION,
+                            "Java Runtime Health",
+                            "Verify every installed runtime has a working bin/java", null)
+                            .setAction(() -> showTextTool("Java Runtimes", ZeroXTools::runtimeReport)));
+                    xItems.add(new SettingItem("zx_mods_list", SettingItem.TYPE_ACTION,
+                            "Export Mods List",
+                            "Every profile and its enabled/disabled mods, ready to share", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Mods List", () -> ZeroXTools.modsListReport(c));
+                            }));
+                    xItems.add(new SettingItem("zx_crash_bundle", SettingItem.TYPE_ACTION,
+                            "Build Crash Bundle",
+                            "Zips the logs, device report, mods list and redacted settings to share", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showFileTool("Crash Bundle", "application/zip",
+                                        () -> ZeroXTools.buildCrashBundle(c));
+                            }));
+                    xItems.add(new SettingItem("zx_worlds_backup", SettingItem.TYPE_ACTION,
+                            "Backup Worlds Now",
+                            "Zip the active instance's saves/ folder into the backup directory", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showFileTool("Worlds Backup", "application/zip",
+                                        () -> ZeroXTools.backupWorlds(c));
+                            }));
+                    xItems.add(new SettingItem("zx_profiles_backup", SettingItem.TYPE_ACTION,
+                            "Backup Launcher Profiles",
+                            "Snapshot launcher_profiles.json before a risky change", null)
+                            .setAction(() -> showFileTool("Profiles Backup", "application/json",
+                                    ZeroXTools::backupLauncherProfiles)));
+                    xItems.add(new SettingItem("zx_profiles_restore", SettingItem.TYPE_ACTION,
+                            "Restore Launcher Profiles",
+                            "Pick a snapshot; the current file is backed up first", null)
+                            .setAction(() -> showBackupPicker("Restore launcher profiles",
+                                    "launcher_profiles-", ".json", file ->
+                                            new AlertDialog.Builder(requireContext())
+                                                    .setTitle("Restore " + file.getName() + "?")
+                                                    .setMessage("The launcher_profiles.json in use is replaced (a safety copy is kept).")
+                                                    .setPositiveButton("Restore", (d, w) -> showTextTool(
+                                                            "Restore Profiles", () -> {
+                                                                ZeroXTools.restoreLauncherProfiles(file);
+                                                                return "Restored " + file.getName()
+                                                                        + "\n\nRestart the launcher to apply everywhere.";
+                                                            }))
+                                                    .setNegativeButton(android.R.string.cancel, null)
+                                                    .show())));
+                    xItems.add(new SettingItem("zx_settings_export", SettingItem.TYPE_ACTION,
+                            "Export Launcher Settings",
+                            "All launcher preferences as a portable JSON file", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showFileTool("Settings Export", "application/json",
+                                        () -> ZeroXTools.exportSettings(c));
+                            }));
+                    xItems.add(new SettingItem("zx_settings_import", SettingItem.TYPE_ACTION,
+                            "Import Launcher Settings",
+                            "Apply a previously exported settings JSON", null)
+                            .setAction(() -> showBackupPicker("Import launcher settings",
+                                    "settings-", ".json", file ->
+                                            new AlertDialog.Builder(requireContext())
+                                                    .setTitle("Apply " + file.getName() + "?")
+                                                    .setMessage("Matching preferences are overwritten.")
+                                                    .setPositiveButton("Apply", (d, w) -> {
+                                                        final Context c = requireContext();
+                                                        showTextTool("Settings Import", () -> {
+                                                            int n = ZeroXTools.importSettings(c, file);
+                                                            return n + " setting(s) applied from " + file.getName();
+                                                        });
+                                                    })
+                                                    .setNegativeButton(android.R.string.cancel, null)
+                                                    .show())));
+                    xItems.add(new SettingItem("zx_old_logs", SettingItem.TYPE_ACTION,
+                            "Delete Logs Older Than 7 Days",
+                            "Removes rotated game logs and crash reports, keeps recent ones", null)
+                            .setAction(() -> showTextTool("Log Cleanup", () -> {
+                                int deleted = ZeroXTools.deleteOldLogs(7L * 24 * 60 * 60 * 1000);
+                                return deleted == 0 ? "Nothing to delete - logs are already tidy."
+                                        : deleted + " old log/crash file(s) deleted.";
+                            })));
+                    xItems.add(new SettingItem("zx_share_log", SettingItem.TYPE_ACTION,
+                            "Share Latest Log",
+                            "Send latestlog.txt to another app for help", null)
+                            .setAction(() -> {
+                                File log = new File(Tools.DIR_GAME_HOME, Tools.LATEST_LOG_NAME);
+                                if (!log.isFile()) {
+                                    Toast.makeText(requireContext(), "No latest log yet", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                ZeroXTools.shareFile(requireContext(), log, "text/plain", "Share log");
+                            }));
+                    xItems.add(new SettingItem("zx_open_backups", SettingItem.TYPE_ACTION,
+                            "Open Backup Folder",
+                            "Every snapshot and bundle created by the X toolkit lives here", null)
+                            .setAction(() -> Tools.openPath(requireContext(), ZeroXTools.backupsDir(), false)));
+                    xItems.add(new SettingItem("zx_open_game_folder", SettingItem.TYPE_ACTION,
+                            "Open Game Folder",
+                            "The active instance's .minecraft directory", null)
+                            .setAction(() -> Tools.openPath(requireContext(), ZeroXTools.activeGameDir(), false)));
+                    xItems.add(new SettingItem("zx_open_logs_folder", SettingItem.TYPE_ACTION,
+                            "Open Logs Folder",
+                            "latestlog.txt and rotated logs", null)
+                            .setAction(() -> {
+                                File logs = new File(Tools.DIR_GAME_HOME, "logs");
+                                //noinspection ResultOfMethodCallIgnored
+                                if (!logs.exists()) logs.mkdirs();
+                                Tools.openPath(requireContext(), logs, false);
+                            }));
+                    xItems.add(new SettingItem("zx_backup_controls", SettingItem.TYPE_ACTION,
+                            "Backup Control Layouts",
+                            "Zip every custom control layout before a reset", null)
+                            .setAction(() -> showFileTool("Controls Backup", "application/zip",
+                                    ZeroXTools::backupControls)));
+                    xItems.add(new SettingItem("zx_backup_options", SettingItem.TYPE_ACTION,
+                            "Backup Game Options",
+                            "Copy the active instance's options.txt (video, keybinds, FOV)", null)
+                            .setAction(() -> showFileTool("Options Backup", "text/plain",
+                                    ZeroXTools::backupGameOptions)));
+                    xItems.add(new SettingItem("zx_disable_mods_now", SettingItem.TYPE_ACTION,
+                            "Disable All Mods Now",
+                            "Same as Safe Mode, but stays until you re-enable them", null)
+                            .setAction(() -> showTextTool("Disable Mods", () -> {
+                                net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.load();
+                                String key = LauncherPreferences.DEFAULT_PREF.getString(
+                                        LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+                                net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile p =
+                                        key == null || net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson == null
+                                                ? null : net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson.profiles.get(key);
+                                if (p == null) return "No active profile.";
+                                int disabled = ZeroXTools.disableAllMods(p);
+                                return disabled + " mod(s) disabled. Use \"Enable All Mods\" to undo.";
+                            })));
+                    xItems.add(new SettingItem("zx_enable_mods", SettingItem.TYPE_ACTION,
+                            "Enable All Mods",
+                            "Undo a Safe Mode launch by re-enabling every disabled jar", null)
+                            .setAction(() -> showTextTool("Enable Mods", () -> {
+                                net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.load();
+                                String key = LauncherPreferences.DEFAULT_PREF.getString(
+                                        LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+                                net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile p =
+                                        key == null || net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson == null
+                                                ? null : net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson.profiles.get(key);
+                                if (p == null) return "No active profile.";
+                                int enabled = ZeroXTools.enableAllMods(p);
+                                return enabled + " mod(s) re-enabled.";
+                            })));
+                    xItems.add(new SettingItem("zx_reset_controls", SettingItem.TYPE_ACTION,
+                            "Reset Control Layout",
+                            "Restore the stock on-screen buttons and keybinds", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Reset Controls", () -> ZeroXTools.resetControlLayout(c));
+                            }));
+                    xItems.add(new SettingItem("zx_duplicate_profile", SettingItem.TYPE_ACTION,
+                            "Duplicate Active Profile",
+                            "Clone the running profile's settings under a new name", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Duplicate Profile", () -> ZeroXTools.duplicateActiveProfile(c));
+                            }));
+                    xItems.add(new SettingItem("zx_repair_profiles", SettingItem.TYPE_ACTION,
+                            "Repair Launcher Profiles",
+                            "Re-parse launcher_profiles.json, drop invalid entries and rewrite it", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Repair Profiles", () -> ZeroXTools.repairLauncherProfiles(c));
+                            }));
+                    xItems.add(new SettingItem("zx_servers_export", SettingItem.TYPE_ACTION,
+                            "Export Servers List",
+                            "Share this profile's Server Hub entries", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Servers", () -> ZeroXTools.serversReport(c));
+                            }));
+                    xItems.add(new SettingItem("zx_reset_tutorial", SettingItem.TYPE_ACTION,
+                            "Replay Home Tutorial",
+                            "Run the interactive Home tour again", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Home Tutorial", () -> ZeroXTools.resetTutorial(c));
+                            }));
+                    xItems.add(new SettingItem("zx_clear_announcements", SettingItem.TYPE_ACTION,
+                            "Clear Dismissed Announcements",
+                            "Make news and update banners visible again", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Announcements", () -> ZeroXTools.clearDismissedAnnouncements(c));
+                            }));
+                    xItems.add(new SettingItem("zx_test_notification", SettingItem.TYPE_ACTION,
+                            "Test Notification",
+                            "Post a notification to verify permission and channels", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Notifications", () -> ZeroXTools.testNotification(c));
+                            }));
+                    xItems.add(new SettingItem("safe_mode_next_launch", SettingItem.TYPE_SWITCH,
+                            "Safe Mode Next Launch",
+                            "Disable every mod for the next launch only, then re-enable them yourself",
+                            false));
+                    xItems.add(new SettingItem("auto_backup_worlds", SettingItem.TYPE_SWITCH,
+                            "Auto-Backup Worlds Before Launch",
+                            "Keep the newest 5 zips of saves/ in the backup folder", false));
+                    xItems.add(new SettingItem("zx_playtime", SettingItem.TYPE_ACTION,
+                            "Playtime",
+                            "Total play time for every profile, tracked across sessions", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Playtime", () -> PlaytimeStore.summary(c));
+                            }));
+                    xItems.add(new SettingItem("zx_changelog", SettingItem.TYPE_ACTION,
+                            "What's New in X",
+                            "Release notes for this Zero Launcher X build", null)
+                            .setAction(() -> new AlertDialog.Builder(requireContext())
+                                    .setTitle("Zero Launcher X 2.0.0")
+                                    .setMessage(ZeroXTools.CHANGELOG)
+                                    .setPositiveButton("Close", null)
+                                    .show()));
+                    categories.add(new SettingCategory("Zero X Toolkit", xItems));
                     addCategoryPageTo(categories, "Experimental");
                     addCategoryPageTo(categories, "Miscellaneous");
                     break;

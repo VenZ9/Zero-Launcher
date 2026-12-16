@@ -43,6 +43,7 @@
         <item>@string/zero_capture_screenshot</item>
         <item>@string/zero_capture_record</item>
         <item>@string/zero_capture_hide_controls</item>
+        <item>@string/zero_capture_fps_cycle</item>
     </string-array>
     
     <string-array name="renderer_values">

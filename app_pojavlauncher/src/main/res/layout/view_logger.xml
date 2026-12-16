@@ -86,6 +86,24 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/log_btn_level"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/lg_tool"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans"
+                android:gravity="center"
+                android:letterSpacing="0.05"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/zero_log_level_all"
+                android:textColor="@color/zero_text_secondary"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/log_btn_clear"
                 android:layout_width="wrap_content"
                 android:layout_height="28dp"

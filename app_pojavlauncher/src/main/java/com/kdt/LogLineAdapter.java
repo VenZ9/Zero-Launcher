@@ -36,9 +36,13 @@ public class LogLineAdapter extends RecyclerView.Adapter<LogLineAdapter.LineVH> 
     }
 
     private static final int MAX_LINES = 2000;
+    public static final int LEVEL_ALL = 0;
+    public static final int LEVEL_WARN = 1;
+    public static final int LEVEL_ERROR = 2;
     private final List<LogLine> mRaw = new ArrayList<>();
     private final List<LogLine> mVisible = new ArrayList<>();
     @Nullable private String mFilter;
+    private int mLevelFilter = LEVEL_ALL;
 
     public void appendLine(LogLine line) {
         if (mRaw.size() >= MAX_LINES) {
@@ -62,7 +66,7 @@ public class LogLineAdapter extends RecyclerView.Adapter<LogLineAdapter.LineVH> 
             return;
         }
         mRaw.set(mRaw.size() - 1, line);
-        if (mFilter == null && !mVisible.isEmpty()) {
+        if (mFilter == null && mLevelFilter == LEVEL_ALL && !mVisible.isEmpty()) {
             mVisible.set(mVisible.size() - 1, line);
             notifyItemChanged(mVisible.size() - 1, "terminal-frame");
         } else {
@@ -78,6 +82,17 @@ public class LogLineAdapter extends RecyclerView.Adapter<LogLineAdapter.LineVH> 
         refilter();
     }
 
+    /** 0 = all, 1 = warnings and errors, 2 = errors only. */
+    public void setLevelFilter(int level) {
+        if (mLevelFilter == level) return;
+        mLevelFilter = level;
+        refilter();
+    }
+
+    public int getLevelFilter() {
+        return mLevelFilter;
+    }
+
     private void refilter() {
         mVisible.clear();
         if (mFilter == null) {
@@ -89,7 +104,17 @@ public class LogLineAdapter extends RecyclerView.Adapter<LogLineAdapter.LineVH> 
     }
 
     private boolean matches(@NonNull LogLine l) {
+        if (!matchesLevel(l)) return false;
         return mFilter == null || l.raw.toLowerCase(Locale.US).contains(mFilter);
+    }
+
+    private boolean matchesLevel(@NonNull LogLine l) {
+        if (mLevelFilter == LEVEL_ALL) return true;
+        String up = l.raw.toUpperCase(Locale.US);
+        boolean error = up.contains("ERROR") || up.contains("EXCEPTION")
+                || up.contains("FATAL") || up.contains("OUTOFMEMORY");
+        if (mLevelFilter == LEVEL_ERROR) return error;
+        return error || up.contains("WARN");
     }
 
     public void clear() {

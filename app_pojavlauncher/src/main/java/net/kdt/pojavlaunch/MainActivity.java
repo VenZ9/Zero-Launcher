@@ -378,13 +378,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Resource packs & shaders without leaving",
                             "Save a PNG of the game screen",
                             "Record gameplay with a Stop button",
-                            "Toggle controls & opacity"
+                            "Toggle controls & opacity",
+                            "30 / 60 / 120 / unlimited in one tap"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
                             R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
                             R.drawable.ic_igm_screenshot, R.drawable.ic_igm_record,
-                            R.drawable.ic_igm_visibility
+                            R.drawable.ic_igm_visibility, R.drawable.ic_igm_gauge
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -400,6 +401,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 6: takeScreenshot(); break;
                     case 7: toggleRecording(); break;
                     case 8: openHideShowSettings(); break;
+                    case 9: cycleFpsCap(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -554,6 +556,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             stopService(new Intent(this, ScreenCaptureService.class));
         }
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
+        // Close the playtime session opened when this launch started.
+        net.kdt.pojavlaunch.zero.x.PlaytimeStore.markExit(this);
         Tools.MAIN_HANDLER.removeCallbacks(mFirstFrameWatcher);
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionEnd(this);
         stopFpsTicker(); // Zero Perf
@@ -1322,6 +1326,28 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
      * instance's {@code screenshots} folder, which is the folder the launcher's
      * Screenshot tab scans.
      */
+    /** In-game drawer: cycles Minecraft's own maxFps option 30 → 60 → 120 → unlimited. */
+    private void cycleFpsCap() {
+        final int[] caps = {30, 60, 120, 260};
+        int current = 120;
+        try {
+            current = Integer.parseInt(net.kdt.pojavlaunch.utils.MCOptionUtils.get("maxFps"));
+        } catch (Throwable ignored) {
+        }
+        int next = caps[0];
+        for (int cap : caps) {
+            if (cap > current) {
+                next = cap;
+                break;
+            }
+        }
+        if (next >= 260) next = 260;
+        net.kdt.pojavlaunch.utils.MCOptionUtils.set("maxFps", String.valueOf(next));
+        net.kdt.pojavlaunch.utils.MCOptionUtils.save();
+        Toast.makeText(this, "FPS cap: " + (next >= 260 ? "unlimited" : String.valueOf(next)),
+                Toast.LENGTH_SHORT).show();
+    }
+
     private void takeScreenshot() {
         if (minecraftGLView == null || minecraftGLView.getSurfaceView() == null
                 || !mFirstGameFramePresented) {

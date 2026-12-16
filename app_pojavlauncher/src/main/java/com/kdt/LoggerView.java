@@ -115,6 +115,21 @@ public class LoggerView extends ConstraintLayout {
             clear.setOnClickListener(v -> clearLogs());
         }
 
+        TextView level = findViewById(R.id.log_btn_level);
+        if (level != null) {
+            level.setOnClickListener(v -> {
+                int next = (mAdapter.getLevelFilter() + 1) % 3;
+                mAdapter.setLevelFilter(next);
+                level.setText(next == LogLineAdapter.LEVEL_ALL ? R.string.zero_log_level_all
+                        : next == LogLineAdapter.LEVEL_WARN ? R.string.zero_log_level_warn
+                        : R.string.zero_log_level_error);
+                level.setTextColor(next == LogLineAdapter.LEVEL_ALL
+                        ? 0xFFA0A5B0 : next == LogLineAdapter.LEVEL_WARN ? 0xFFF59E0B : 0xFFEF4444);
+                updateStatus();
+                if (mAutoScroll) scrollToEnd(false);
+            });
+        }
+
         TextView copy = findViewById(R.id.log_btn_copy);
         if (copy != null) {
             copy.setOnClickListener(v -> copyLogs());

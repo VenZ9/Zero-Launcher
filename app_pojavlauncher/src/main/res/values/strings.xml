@@ -606,6 +606,9 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="zero_log_title" translatable="false">ZERO LAUNCHER // LIVE LOG</string>
     <string name="zero_log_live" translatable="false">LIVE</string>
     <string name="zero_log_scroll" translatable="false">SCROLL</string>
+    <string name="zero_log_level_all" translatable="false">ALL</string>
+    <string name="zero_log_level_warn" translatable="false">WARN</string>
+    <string name="zero_log_level_error" translatable="false">ERROR</string>
     <string name="zero_log_clear" translatable="false">CLEAR</string>
     <string name="zero_log_copy" translatable="false">COPY</string>
     <string name="zero_log_share" translatable="false">SHARE</string>

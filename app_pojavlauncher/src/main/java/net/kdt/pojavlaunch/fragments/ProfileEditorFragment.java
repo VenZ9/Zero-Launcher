@@ -1603,7 +1603,14 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
 
         if (mHdrLastPlayed != null) {
             String rel = formatRelativeTime(mTempProfile.lastUsed);
-            if (rel != null) mHdrLastPlayed.setText("Played " + rel);
+            long totalMs = net.kdt.pojavlaunch.zero.x.PlaytimeStore.totalMs(
+                    getContext(), mProfileKey);
+            String suffix = totalMs > 0
+                    ? "  ·  " + net.kdt.pojavlaunch.zero.x.PlaytimeStore.formatDuration(totalMs) + " total"
+                    : "";
+            if (rel != null) mHdrLastPlayed.setText("Played " + rel + suffix);
+            else if (totalMs > 0) mHdrLastPlayed.setText(
+                    net.kdt.pojavlaunch.zero.x.PlaytimeStore.formatDuration(totalMs) + " played");
             else mHdrLastPlayed.setVisibility(View.GONE);
         }
 
