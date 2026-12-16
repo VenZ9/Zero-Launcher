@@ -1544,6 +1544,54 @@ public class LauncherPreferenceFragment extends Fragment
                                 final Context c = requireContext();
                                 showTextTool("Notifications", () -> ZeroXTools.testNotification(c));
                             }));
+                    xItems.add(new SettingItem("zx_last_crash", SettingItem.TYPE_ACTION,
+                            "View Last Crash",
+                            "The most recent crash log without leaving Settings", null)
+                            .setAction(() -> {
+                                final File crash = new File(Tools.DIR_GAME_HOME, Tools.LAST_CRASH_LOG_NAME);
+                                if (!crash.isFile()) {
+                                    Toast.makeText(requireContext(), "No crash log found", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                showTextTool("Last Crash", () -> ZeroXTools.readText(crash));
+                            }));
+                    xItems.add(new SettingItem("zx_share_last_crash", SettingItem.TYPE_ACTION,
+                            "Share Last Crash Log",
+                            "Send the crash file to another app", null)
+                            .setAction(() -> {
+                                File crash = new File(Tools.DIR_GAME_HOME, Tools.LAST_CRASH_LOG_NAME);
+                                if (!crash.isFile()) {
+                                    Toast.makeText(requireContext(), "No crash log found", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                ZeroXTools.shareFile(requireContext(), crash, "text/plain", "Share crash log");
+                            }));
+                    xItems.add(new SettingItem("zx_free_space", SettingItem.TYPE_ACTION,
+                            "Storage Space Check",
+                            "Free space on the game and app-data volumes", null)
+                            .setAction(() -> showTextTool("Storage", ZeroXTools::freeSpaceReport)));
+                    xItems.add(new SettingItem("zx_open_screenshots", SettingItem.TYPE_ACTION,
+                            "Open Screenshots Folder",
+                            "PNGs captured by the game or the launcher", null)
+                            .setAction(() -> {
+                                File dir = new File(Tools.DIR_GAME_NEW, "screenshots");
+                                //noinspection ResultOfMethodCallIgnored
+                                if (!dir.exists()) dir.mkdirs();
+                                Tools.openPath(requireContext(), dir, false);
+                            }));
+                    xItems.add(new SettingItem("zx_open_recordings", SettingItem.TYPE_ACTION,
+                            "Open Recordings Folder",
+                            "Clips recorded with the in-game recorder", null)
+                            .setAction(() -> Tools.openPath(requireContext(),
+                                    net.kdt.pojavlaunch.capture.CapturePaths.recordingsDir(requireContext()), false)));
+                    xItems.add(new SettingItem("zx_app_settings", SettingItem.TYPE_ACTION,
+                            "Android App Settings",
+                            "Permissions, notifications and battery for Zero Launcher X", null)
+                            .setAction(() -> ZeroXTools.openAppSettings(requireContext())));
+                    xItems.add(new SettingItem("zx_battery_settings", SettingItem.TYPE_ACTION,
+                            "Battery Optimization",
+                            "Stop Android from killing long downloads or game sessions", null)
+                            .setAction(() -> ZeroXTools.openBatterySettings(requireContext())));
                     xItems.add(new SettingItem("safe_mode_next_launch", SettingItem.TYPE_SWITCH,
                             "Safe Mode Next Launch",
                             "Disable every mod for the next launch only, then re-enable them yourself",

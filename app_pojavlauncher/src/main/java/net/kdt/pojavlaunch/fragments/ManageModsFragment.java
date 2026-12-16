@@ -50,6 +50,7 @@ public class ManageModsFragment extends Fragment
         ImageButton backButton  = view.findViewById(R.id.manage_mods_back);
         ImageButton addButton   = view.findViewById(R.id.manage_mods_add);
         ImageButton graphButton = view.findViewById(R.id.manage_mods_graph);
+        ImageButton bulkButton  = view.findViewById(R.id.manage_mods_bulk);
         TextView    title       = view.findViewById(R.id.manage_mods_title);
         RecyclerView recycler   = view.findViewById(R.id.manage_mods_recycler);
         View        emptyState  = view.findViewById(R.id.manage_mods_empty);
@@ -121,6 +122,37 @@ public class ManageModsFragment extends Fragment
         if (graphButton != null) {
             graphButton.setOnClickListener(v ->
                     net.kdt.pojavlaunch.modloaders.ModDependencyAnalyzer.showReport(requireActivity(), getModsDir()));
+        }
+
+        // Bulk actions: enable/disable every mod and export the installed list.
+        if (bulkButton != null) {
+            bulkButton.setOnClickListener(v -> {
+                androidx.appcompat.widget.PopupMenu menu =
+                        new androidx.appcompat.widget.PopupMenu(requireContext(), v);
+                menu.getMenu().add("Enable all mods");
+                menu.getMenu().add("Disable all mods");
+                menu.getMenu().add("Check all updates");
+                menu.getMenu().add("Export mods list");
+                menu.setOnMenuItemClickListener(item -> {
+                    CharSequence label = item.getTitle();
+                    if (label == null) return false;
+                    if (label.toString().startsWith("Enable")) {
+                        int n = setAllModsEnabled(modsDir, true);
+                        adapter.reload();
+                        Toast.makeText(requireContext(), n + " mod(s) enabled", Toast.LENGTH_SHORT).show();
+                    } else if (label.toString().startsWith("Disable")) {
+                        int n = setAllModsEnabled(modsDir, false);
+                        adapter.reload();
+                        Toast.makeText(requireContext(), n + " mod(s) disabled", Toast.LENGTH_SHORT).show();
+                    } else if (label.toString().startsWith("Check all")) {
+                        checkAllUpdates(modsDir);
+                    } else {
+                        shareModsList(modsDir);
+                    }
+                    return true;
+                });
+                menu.show();
+            });
         }
 
         // Page entrance — header drops in, actions get springy press feedback.
@@ -300,6 +332,43 @@ public class ManageModsFragment extends Fragment
         });
     }
 
+    private static int setAllModsEnabled(File modsDir, boolean enabled) {
+        File[] files = modsDir.listFiles();
+        if (files == null) return 0;
+        int changed = 0;
+        for (File f : files) {
+            String name = f.getName();
+            String lower = name.toLowerCase(java.util.Locale.ROOT);
+            if (enabled && lower.endsWith(".jar.disabled")) {
+                File target = new File(f.getParentFile(),
+                        name.substring(0, name.length() - ".disabled".length()));
+                if (!target.exists() && f.renameTo(target)) changed++;
+            } else if (!enabled && lower.endsWith(".jar")) {
+                if (f.renameTo(new File(f.getParentFile(), name + ".disabled"))) changed++;
+            }
+        }
+        return changed;
+    }
+
+    private void shareModsList(File modsDir) {
+        File[] files = modsDir.listFiles(f -> {
+            String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+            return n.endsWith(".jar") || n.endsWith(".jar.disabled");
+        });
+        if (files == null || files.length == 0) {
+            Toast.makeText(requireContext(), "No mods to export", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        java.util.Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+        StringBuilder sb = new StringBuilder("Mods for ")
+                .append(getProfileName()).append("\n\n");
+        for (File f : files) sb.append(f.getName()).append('\n');
+        android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_TEXT, sb.toString());
+        startActivity(android.content.Intent.createChooser(send, "Share mods list"));
+    }
+
     private String profileDisplayName(String key) {
         try {
             LauncherProfiles.load();
@@ -373,11 +442,24 @@ public class ManageModsFragment extends Fragment
     }
 
     private void installUpdate(java.io.File oldFile, ModUpdateChecker.Result r) {
-        java.io.File dir = getModsDir();
-        if (!dir.isDirectory() && !dir.mkdirs()) {
-            toast(R.string.mod_update_failed);
-            return;
-        }
+        PojavApplication.sExecutorService.execute(() -> {
+            boolean ok = downloadAndSwap(oldFile, r);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (!isAdded()) return;
+                if (ok) {
+                    toast(R.string.mod_update_done);
+                    refreshList();
+                } else {
+                    toast(R.string.mod_update_failed);
+                }
+            });
+        });
+    }
+
+    /** Downloads one update and swaps it in. Blocking; safe to call sequentially. */
+    private boolean downloadAndSwap(java.io.File oldFile, ModUpdateChecker.Result r) {
+        java.io.File dir = oldFile.getParentFile();
+        if (dir == null || (!dir.isDirectory() && !dir.mkdirs())) return false;
         boolean wasDisabled = oldFile.getName().endsWith(".disabled");
         String name = r.fileName != null && !r.fileName.isEmpty()
                 ? r.fileName : oldFile.getName();
@@ -387,35 +469,118 @@ public class ManageModsFragment extends Fragment
         java.io.File target = new java.io.File(dir, name);
         java.io.File tmp    = new java.io.File(dir, name + ".part");
         final String latest = r.latestVersion;
-
-        PojavApplication.sExecutorService.execute(() -> {
-            boolean ok;
-            try {
-                DownloadUtils.downloadFileMonitored(r.downloadUrl, tmp, null,
-                        new DownloaderProgressWrapper(
-                                R.string.modpack_download_downloading_mods,
-                                com.kdt.mcgui.ProgressLayout.INSTALL_MODPACK,
-                                oldFile.getName(), latest, null, "mod"));
-                ok = tmp.isFile() && tmp.length() > 0;
-                if (ok) {
-                    if (oldFile.exists() && !oldFile.getAbsolutePath().equals(target.getAbsolutePath())) {
-                        //noinspection ResultOfMethodCallIgnored
-                        oldFile.delete();
-                    }
-                    ok = tmp.renameTo(target);
-                }
-            } catch (Throwable t) {
-                ok = false;
+        try {
+            DownloadUtils.downloadFileMonitored(r.downloadUrl, tmp, null,
+                    new DownloaderProgressWrapper(
+                            R.string.modpack_download_downloading_mods,
+                            com.kdt.mcgui.ProgressLayout.INSTALL_MODPACK,
+                            oldFile.getName(), latest, null, "mod"));
+            if (!tmp.isFile() || tmp.length() <= 0) return false;
+            if (oldFile.exists() && !oldFile.getAbsolutePath().equals(target.getAbsolutePath())) {
+                //noinspection ResultOfMethodCallIgnored
+                oldFile.delete();
             }
-            final boolean result = ok;
+            return tmp.renameTo(target);
+        } catch (Throwable t) {
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+            return false;
+        }
+    }
+
+    /** Checks every installed jar and offers to install all available updates. */
+    private void checkAllUpdates(java.io.File modsDir) {
+        MinecraftProfile p = resolveActiveProfile();
+        final String mcVersion = p != null
+                ? net.kdt.pojavlaunch.utils.ProfileDetection.getMcVersion(p) : null;
+        String loader = null;
+        if (p != null) {
+            for (String candidate : new String[]{"neoforge", "fabric", "quilt", "forge", "liteloader"}) {
+                if (net.kdt.pojavlaunch.utils.ProfileDetection.hasLoader(p, candidate)) {
+                    loader = candidate;
+                    break;
+                }
+            }
+        }
+        final String resolvedLoader = loader;
+        File[] jars = modsDir.listFiles(f -> f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".jar"));
+        if (jars == null || jars.length == 0) {
+            Toast.makeText(requireContext(), "No mods to check", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        AlertDialog wait = new AlertDialog.Builder(requireContext())
+                .setTitle("Checking all mods")
+                .setMessage("Comparing " + jars.length + " mod(s) with Modrinth…")
+                .setCancelable(false)
+                .show();
+        PojavApplication.sExecutorService.execute(() -> {
+            java.util.List<java.io.File> updatable = new java.util.ArrayList<>();
+            java.util.List<ModUpdateChecker.Result> results = new java.util.ArrayList<>();
+            int errors = 0;
+            for (java.io.File jar : jars) {
+                final ModUpdateChecker.Result[] slot = new ModUpdateChecker.Result[1];
+                ModUpdateChecker.check(jar, mcVersion, resolvedLoader, r -> slot[0] = r);
+                ModUpdateChecker.Result r = slot[0];
+                if (r == null) continue;
+                if (r.state == ModUpdateChecker.State.UPDATE_AVAILABLE) {
+                    updatable.add(jar);
+                    results.add(r);
+                } else if (r.state == ModUpdateChecker.State.ERROR) {
+                    errors++;
+                }
+            }
+            final int errorCount = errors;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                try { wait.dismiss(); } catch (Throwable ignored) {}
+                if (!isAdded()) return;
+                showBulkUpdateDialog(updatable, results, errorCount);
+            });
+        });
+    }
+
+    private void showBulkUpdateDialog(java.util.List<java.io.File> files,
+                                      java.util.List<ModUpdateChecker.Result> results,
+                                      int errors) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        if (files.isEmpty()) {
+            new AlertDialog.Builder(ctx)
+                    .setTitle("All mods checked")
+                    .setMessage("Everything is up to date."
+                            + (errors > 0 ? "\n" + errors + " mod(s) could not be checked." : ""))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        StringBuilder message = new StringBuilder();
+        for (int i = 0; i < files.size(); i++) {
+            message.append(files.get(i).getName())
+                    .append("\n    ").append(results.get(i).installedVersion)
+                    .append(" → ").append(results.get(i).latestVersion).append("\n\n");
+        }
+        if (errors > 0) message.append(errors).append(" mod(s) could not be checked.\n");
+        new AlertDialog.Builder(ctx)
+                .setTitle(files.size() + " update(s) available")
+                .setMessage(message.toString().trim())
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Install all", (d, w) -> installAllUpdates(files, results))
+                .show();
+    }
+
+    private void installAllUpdates(java.util.List<java.io.File> files,
+                                   java.util.List<ModUpdateChecker.Result> results) {
+        PojavApplication.sExecutorService.execute(() -> {
+            int ok = 0;
+            for (int i = 0; i < files.size(); i++) {
+                if (downloadAndSwap(files.get(i), results.get(i))) ok++;
+            }
+            final int installed = ok;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 if (!isAdded()) return;
-                if (result) {
-                    toast(R.string.mod_update_done);
-                    refreshList();
-                } else {
-                    toast(R.string.mod_update_failed);
-                }
+                Toast.makeText(requireContext(),
+                        installed + " of " + files.size() + " mod(s) updated",
+                        Toast.LENGTH_LONG).show();
+                refreshList();
             });
         });
     }

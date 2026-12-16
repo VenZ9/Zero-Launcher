@@ -656,6 +656,60 @@ public final class ZeroXTools {
         for (File kid : kids) zipTree(zos, kid, prefix + f.getName() + "/", count, depth + 1);
     }
 
+    /** Free space on the game and app-data volumes, in a short readable form. */
+    @NonNull
+    public static String freeSpaceReport() {
+        StringBuilder sb = new StringBuilder();
+        try {
+            StatFs game = new StatFs(Tools.DIR_GAME_HOME);
+            sb.append("Game storage: ").append(mb(game.getAvailableBytes()))
+                    .append(" MB free of ").append(mb(game.getTotalBytes())).append(" MB\n");
+        } catch (Throwable t) {
+            sb.append("Game storage: unavailable\n");
+        }
+        try {
+            StatFs data = new StatFs(Tools.DIR_DATA);
+            sb.append("App data: ").append(mb(data.getAvailableBytes()))
+                    .append(" MB free of ").append(mb(data.getTotalBytes())).append(" MB\n");
+        } catch (Throwable t) {
+            sb.append("App data: unavailable\n");
+        }
+        return sb.toString().trim();
+    }
+
+    public static void openAppSettings(@NonNull Context ctx) {
+        try {
+            Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + ctx.getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+        } catch (Throwable t) {
+            Tools.showError(ctx, t);
+        }
+    }
+
+    public static void openNotificationSettings(@NonNull Context ctx) {
+        try {
+            Intent intent = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.getPackageName())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+        } catch (Throwable t) {
+            openAppSettings(ctx);
+        }
+    }
+
+    public static void openBatterySettings(@NonNull Context ctx) {
+        try {
+            Intent intent = new Intent(
+                    android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+        } catch (Throwable t) {
+            openAppSettings(ctx);
+        }
+    }
+
     // ───────────────────────── sharing ─────────────────────────
 
     public static void shareFile(@NonNull Context ctx, @NonNull File file,

@@ -55,6 +55,7 @@ public final class PlaytimeStore {
             raf.seek(0);
             raf.setLength(0);
             raf.write(out);
+            invalidateCache();
             return result;
         } catch (Throwable t) {
             return fallback;
@@ -115,11 +116,43 @@ public final class PlaytimeStore {
     /** @return total milliseconds for one profile, 0 when unknown. */
     public static long totalMs(@Nullable Context ctx, @Nullable String profileKey) {
         if (profileKey == null) return 0L;
-        return mutate(ctx, root -> {
-            JSONObject profiles = root.optJSONObject("profiles");
-            JSONObject entry = profiles == null ? null : profiles.optJSONObject(profileKey);
-            return entry == null ? 0L : entry.optLong("ms", 0L);
-        }, 0L);
+        JSONObject root = cachedRoot();
+        if (root == null) return 0L;
+        JSONObject profiles = root.optJSONObject("profiles");
+        JSONObject entry = profiles == null ? null : profiles.optJSONObject(profileKey);
+        return entry == null ? 0L : entry.optLong("ms", 0L);
+    }
+
+    // Home cards ask for playtime on every bind: cache the parsed file and only
+    // re-read when its mtime changes (another process wrote it).
+    @Nullable private static JSONObject sCachedRoot;
+    private static long sCachedStamp = -1L;
+
+    @Nullable
+    private static synchronized JSONObject cachedRoot() {
+        try {
+            File file = storeFile();
+            long stamp = file.lastModified();
+            if (sCachedRoot != null && stamp == sCachedStamp) return sCachedRoot;
+            if (!file.isFile()) {
+                sCachedRoot = new JSONObject();
+                sCachedStamp = stamp;
+                return sCachedRoot;
+            }
+            byte[] raw = new byte[(int) Math.min(file.length(), 4 * 1024 * 1024)];
+            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(file, "r")) {
+                raf.readFully(raw);
+            }
+            sCachedRoot = new JSONObject(new String(raw, "UTF-8"));
+            sCachedStamp = stamp;
+            return sCachedRoot;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static synchronized void invalidateCache() {
+        sCachedStamp = -1L;
     }
 
     @NonNull

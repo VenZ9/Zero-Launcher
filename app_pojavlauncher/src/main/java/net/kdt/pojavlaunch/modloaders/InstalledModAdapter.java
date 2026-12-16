@@ -74,6 +74,7 @@ public class InstalledModAdapter extends RecyclerView.Adapter<InstalledModAdapte
     private final EmptyStateListener mEmptyListener;
     private final ModActionListener mActions;
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+    private final File mModsDir;
 
     public InstalledModAdapter(File modsDir, EmptyStateListener listener) {
         this(modsDir, listener, null);
@@ -83,14 +84,25 @@ public class InstalledModAdapter extends RecyclerView.Adapter<InstalledModAdapte
                                ModActionListener actions) {
         mEmptyListener = listener;
         mActions = actions;
-        if (modsDir != null && modsDir.isDirectory()) {
-            File[] files = modsDir.listFiles(f -> f.isFile() &&
-                    (f.getName().toLowerCase().endsWith(".jar") || f.getName().toLowerCase().endsWith(".jar.disabled")));
-            if (files != null) {
-                Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
-                for (File f : files) mMods.add(new ModEntry(f));
-            }
-        }
+        mModsDir = modsDir;
+        scan();
+        notifyEmptyState();
+    }
+
+    private void scan() {
+        mMods.clear();
+        if (mModsDir == null || !mModsDir.isDirectory()) return;
+        File[] files = mModsDir.listFiles(f -> f.isFile() &&
+                (f.getName().toLowerCase().endsWith(".jar") || f.getName().toLowerCase().endsWith(".jar.disabled")));
+        if (files == null) return;
+        Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+        for (File f : files) mMods.add(new ModEntry(f));
+    }
+
+    /** Rescans the mods folder after a bulk enable/disable. */
+    public void reload() {
+        scan();
+        notifyDataSetChanged();
         notifyEmptyState();
     }
 

@@ -185,7 +185,12 @@ public class HomeProfileAdapter extends RecyclerView.Adapter<HomeProfileAdapter.
         holder.tvModCount.setText("Installed Mods: " + modCount);
 
         // RAM chip shows the effective global allocation (per-profile RAM was removed)
-        holder.tvRam.setText("RAM: " + net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_RAM_ALLOCATION + " MB");
+        long playMs = net.kdt.pojavlaunch.zero.x.PlaytimeStore.totalMs(
+                holder.itemView.getContext(), profileKey);
+        holder.tvRam.setText("RAM: " + net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_RAM_ALLOCATION + " MB"
+                + (playMs > 0
+                        ? " · " + net.kdt.pojavlaunch.zero.x.PlaytimeStore.formatDuration(playMs)
+                        : ""));
 
         // Req-9: premium MC-version badge pinned at the card's top-right corner.
         // Extracted from lastVersionId ("fabric-loader-0.15.11-1.20.4" → "1.20.4");
