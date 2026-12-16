@@ -140,6 +140,11 @@ public class SkinManager {
         return port;
     }
 
+    /** Readiness probe for the loopback bridge. */
+    public boolean awaitReady(int attempts, long delayMs) {
+        return port > 0 && server.awaitReady(attempts, delayMs);
+    }
+
     public static final SkinAnalyzerFacade androidSkinAnalyzerFacade = new SkinAnalyzerFacade() {
         @Override
         public PlayerSkin prepareSkin(byte[] bytes) {

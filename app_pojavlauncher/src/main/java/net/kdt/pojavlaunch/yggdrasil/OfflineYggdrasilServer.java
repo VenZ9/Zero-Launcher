@@ -11,6 +11,8 @@ import java.io.InputStreamReader;
 import java.io.BufferedOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -42,7 +44,7 @@ public class OfflineYggdrasilServer {
     private volatile boolean running = false;
 
     public OfflineYggdrasilServer() {
-        this("Zero Launcher", "drasl", "1.4");
+        this("Zero Launcher", "zero-bridge", "1");
     }
 
     public OfflineYggdrasilServer(String serverName, String implName, String implVersion) {
@@ -85,20 +87,69 @@ public class OfflineYggdrasilServer {
     public synchronized int start() {
         if (running) return port;
         try {
-            // Loopback only: the game talks to this bridge on 127.0.0.1, and
-            // nothing on the LAN should be able to read profile data or push
-            // bodies at it.
-            serverSocket = new ServerSocket(0, 50, java.net.InetAddress.getLoopbackAddress()); // Binds to any free port
+            // Loopback only, and explicitly IPv4: the game and authlib-injector
+            // connect to 127.0.0.1, while InetAddress.getLoopbackAddress() can
+            // resolve to ::1 on dual-stack devices - an IPv6-only listener is
+            // then "connection refused" for every IPv4 client.
+            serverSocket = new ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"));
             port = serverSocket.getLocalPort();
             running = true;
             serverThread = new Thread(this::runServerLoop, "OfflineYggdrasilServerThread");
             serverThread.start();
             Log.i(TAG, "Server Started");
-            Log.i(TAG, "Port: " + port);
+            Log.i(TAG, "Bound to 127.0.0.1:" + port);
             return port;
         } catch (IOException e) {
             Log.e(TAG, "Failed to start local Yggdrasil ServerSocket", e);
             return 0;
+        }
+    }
+
+    /** True while the loopback socket is bound and accepting. */
+    public boolean isRunning() {
+        return running && serverSocket != null && !serverSocket.isClosed();
+    }
+
+    /**
+     * Readiness gate used before the JVM starts: retries a self-probe of
+     * {@code GET /} until it answers HTTP 200 with authlib-injector metadata.
+     *
+     * @return true when the bridge is actually serving requests
+     */
+    public boolean awaitReady(int attempts, long delayMs) {
+        for (int i = 0; i < attempts; i++) {
+            if (probeOnce()) return true;
+            try {
+                Thread.sleep(delayMs);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private boolean probeOnce() {
+        final int probePort = port;
+        if (probePort <= 0 || !isRunning()) return false;
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL("http://127.0.0.1:" + probePort + "/").openConnection();
+            conn.setConnectTimeout(400);
+            conn.setReadTimeout(800);
+            if (conn.getResponseCode() != 200) return false;
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+            }
+            JSONObject json = new JSONObject(sb.toString());
+            return json.has("meta") && json.has("skinDomains") && json.has("signaturePublickey");
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            if (conn != null) conn.disconnect();
         }
     }
 

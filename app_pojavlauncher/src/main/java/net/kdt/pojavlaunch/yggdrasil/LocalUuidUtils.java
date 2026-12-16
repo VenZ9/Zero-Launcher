@@ -27,37 +27,20 @@ public class LocalUuidUtils {
         return sb.toString();
     }
 
+    /**
+     * Offline player UUID, deterministic from the username.
+     *
+     * <p>Matches vanilla's {@code UUID.nameUUIDFromBytes("OfflinePlayer:" + name)}
+     * in lowercase hex without dashes. The skin model is deliberately ignored:
+     * encoding it here made the UUID change whenever slim/classic detection
+     * flipped, which moved the player's UUID between launches (and worlds).</p>
+     */
     public static String generateProfileId(String username, SkinModelType model) {
-        String base = baseUuid(username);
-        if (model == SkinModelType.NONE) {
-            return base;
-        }
-
-        String prefix = base.substring(0, 27);
-        int a = Character.digit(base.charAt(7), 16);
-        int b = Character.digit(base.charAt(15), 16);
-        int c = Character.digit(base.charAt(23), 16);
-        long maxSuffix = 0xFFFFFL;
-        long suffix = Long.parseLong(base.substring(27), 16);
-
-        for (long i = 0; i <= maxSuffix; i++) {
-            int d = (int) (suffix & 0xF);
-
-            if ((a ^ b ^ c ^ d) % 2 == model.getTargetParity()) {
-                String suffixStr = Long.toHexString(suffix);
-                while (suffixStr.length() < 5) {
-                    suffixStr = "0" + suffixStr;
-                }
-                return prefix + suffixStr.toUpperCase(Locale.ROOT);
-            }
-            suffix = (suffix == maxSuffix) ? 0L : suffix + 1;
-        }
-        
-        String suffixStr = Long.toHexString(suffix);
-        while (suffixStr.length() < 5) {
-            suffixStr = "0" + suffixStr;
-        }
-        return prefix + suffixStr.toUpperCase(Locale.ROOT);
+        return java.util.UUID.nameUUIDFromBytes(
+                        ("OfflinePlayer:" + username).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .toString()
+                .replace("-", "")
+                .toLowerCase(Locale.ROOT);
     }
 
     public static String toFormattedUuid(String s) {

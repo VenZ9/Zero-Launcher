@@ -460,6 +460,8 @@ public class JREUtils {
         MinecraftAccount activeAccount = resolvedAccount != null ? resolvedAccount
                 : PojavProfile.getCurrentProfileContent(activity, null);
         boolean shouldStopLocalSkinServerAfterLaunch = false;
+        boolean skinBridgeReady = false;
+        int skinBridgePort = 0;
         boolean isElyBy = activeAccount != null && !activeAccount.isMicrosoft
                 && activeAccount.accessToken != null
                 && !"0".equals(activeAccount.accessToken)
@@ -510,13 +512,26 @@ public class JREUtils {
             // skin names still need Mojang profile/texture proxying.
             net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.start();
             int serverPort = net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.getPort();
-            Logger.appendToLog("Yggdrasil skin bridge port: " + serverPort);
-            if (hasCustomTextures) {
+            skinBridgePort = serverPort;
+            // Readiness gate: only point the JVM at the bridge once it has
+            // actually answered a request. A bound-but-wrong-address socket,
+            // or a thread that died, used to surface as "Connection refused"
+            // inside authlib-injector and kill the launch.
+            skinBridgeReady = serverPort > 0
+                    && net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.awaitReady(20, 100);
+            Logger.appendToLog("Yggdrasil skin bridge: http://127.0.0.1:" + serverPort
+                    + (skinBridgeReady ? "  bridge ready (HTTP 200)" : "  NOT READY"));
+            if (skinBridgeReady) {
+                // Register the local player in both cases: with custom textures
+                // and without (the session/profile routes must resolve us
+                // either way).
                 net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.registerProfile(
                         username, uuid, finalSkinPath, finalCapePath, isSlim);
-                Logger.appendToLog("Local texture profile registered for: " + username);
+                Logger.appendToLog(hasCustomTextures
+                        ? "Local texture profile registered for: " + username
+                        : "No local PNG; profile registered for the online/NPC proxy bridge.");
             } else {
-                Logger.appendToLog("No local PNG; online/NPC proxy bridge remains active.");
+                Logger.appendToLog("WARN: skin bridge did not answer; launching without authlib-injector");
             }
             File authlibJar = new File(Tools.DIR_DATA, "authlib-injector/authlib-injector.jar");
             Logger.appendToLog("authlib-injector.jar exists: " + authlibJar.exists());
@@ -598,19 +613,28 @@ public class JREUtils {
             initialRam = Math.max(256, (initialRam / 128) * 128);
             Log.i("ProfileLaunch", "Custom -Xmx found; preserving it and skipping smart JVM heap/GC");
         } else {
-            // Set -Xms equal to -Xmx when not overridden to avoid heap-resize GC pauses at startup.
-            heapForInitialRam = smartHeapMb;
-            initialRam = smartHeapMb;
-            Log.i("ProfileLaunch", "Smart JVM heap: -Xms/-Xmx" + smartHeapMb
-                    + "M from device total memory");
+            // The Allocated RAM setting is the heap target; the hardware-derived
+            // value is only the fallback and safety ceiling. Before this, the
+            // setting was displayed but the smart default always won.
+            int requestedHeapMb = LauncherPreferences.PREF_RAM_ALLOCATION;
+            int safeMaxHeapMb = Math.max(256, Tools.getMaximumRamAllocation(activity));
+            heapForInitialRam = requestedHeapMb > 0
+                    ? Math.max(256, Math.min(requestedHeapMb, safeMaxHeapMb))
+                    : smartHeapMb;
+            // Never Xms == Xmx: a smaller initial heap lets the JVM grow on
+            // demand instead of committing the whole allocation up front.
+            initialRam = Math.max(256, Math.min(1024, heapForInitialRam / 2));
+            initialRam = Math.max(256, (initialRam / 128) * 128);
+            Log.i("ProfileLaunch", "JVM heap from Allocated RAM setting: -Xms" + initialRam
+                    + "M -Xmx" + heapForInitialRam + "M (requested " + requestedHeapMb + "M)");
         }
         userArgs.add("-Xms" + initialRam + "M");
         if (!hasCustomXmx) {
-            userArgs.add("-Xmx" + smartHeapMb + "M");
+            userArgs.add("-Xmx" + heapForInitialRam + "M");
         }
         Log.i("ProfileLaunch", "Effective JVM RAM: -Xms" + initialRam
-                + "M -Xmx" + (hasCustomXmx ? "custom (" + heapForInitialRam + "M)" : smartHeapMb + "M")
-                + " (smart hardware heap)");
+                + "M -Xmx" + (hasCustomXmx ? "custom (" + heapForInitialRam + "M)" : heapForInitialRam + "M")
+                + " (allocated RAM setting)");
 
         // ── CS PERFORMANCE ENGINE ──
         // Every argument comes from the one resolved policy, and the purge of the managed prefixes
@@ -714,8 +738,8 @@ public class JREUtils {
                     userArgs.add("-Dminecraft.api.services.host=https://authserver.ely.by");
                     Logger.appendToLog("=== ELY.BY AUTHLIB INJECTION ACTIVE ===");
                 }
-            } else if (net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.getPort() > 0) {
-                int skinPort = net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.getPort();
+            } else if (skinBridgeReady) {
+                int skinPort = skinBridgePort;
                 String authlibPath = authlibFile.getAbsolutePath();
                 
                 userArgs.add("-javaagent:" + authlibPath + "=http://127.0.0.1:" + skinPort);
@@ -728,6 +752,9 @@ public class JREUtils {
                 Logger.appendToLog("-javaagent:" + authlibPath + "=http://127.0.0.1:" + skinPort);
                 Logger.appendToLog("Session host: http://127.0.0.1:" + skinPort);
                 Logger.appendToLog("=== AUTHLIB INJECTION COMPLETE ===");
+            } else {
+                // Skin bridge never became ready: launch offline anyway.
+                Logger.appendToLog("WARN: skin bridge unavailable - omitting authlib-injector and API host overrides");
             }
         }
 

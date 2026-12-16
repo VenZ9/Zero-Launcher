@@ -11,6 +11,11 @@ public class LocalYggdrasilServer {
         return mSkinManager.getPort();
     }
 
+    /** Self-probe the bridge: true only when GET / answers 200 with metadata. */
+    public static boolean awaitReady(int attempts, long delayMs) {
+        return mSkinManager.awaitReady(attempts, delayMs);
+    }
+
     public static synchronized void start() {
         int port = mSkinManager.startServer();
         if (port > 0) {
@@ -37,10 +42,8 @@ public class LocalYggdrasilServer {
 
     public static synchronized void registerProfile(String username, String uuid, String skinPath, String capePath, boolean isSlim) {
         try {
-            if ((skinPath == null || skinPath.trim().isEmpty()) && (capePath == null || capePath.trim().isEmpty())) {
-                Log.i(TAG, "Skipping profile registration because no custom skin/cape is active");
-                return;
-            }
+            // The profile is registered even without custom textures: the
+            // session routes must resolve the local player either way.
             File skinFile = skinPath != null ? new File(skinPath) : null;
             File capeFile = capePath != null ? new File(capePath) : null;
             SkinModelType modelOverride = isSlim ? SkinModelType.ALEX : SkinModelType.STEVE;
