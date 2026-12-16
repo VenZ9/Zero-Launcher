@@ -53,6 +53,31 @@ Enable **e4mc** per profile to host a Minecraft LAN world without port forwardin
 
 ---
 
+## Zero X Edition
+
+Zero Launcher X is the X edition of Zero Launcher. The Zero gateway mark now carries an Electric Violet **X**, and the app ships a toolkit of quality-of-life features built on top of the existing Obsidian/violet design system.
+
+### Capture
+- **Screenshot modes** — game F2, a clean game frame without touch controls, or the full screen including the controls.
+- **Crash-to-disable** — the crash screen matches the log against your mods folder and can disable the suspected mod in one tap.
+
+### Launch Safety
+- **Flight Check** now also warns about mixed Fabric/Forge mods, a missing Fabric API, and Sodium/Iris running on GL4ES or LTW.
+- **Safe Mode next launch** disables every mod for one launch, with one-tap re-enable.
+- **Auto world backup** keeps the newest five zips of `saves/` before each launch.
+
+### Zero X Toolkit (Settings → Maintenance)
+Device report · renderer health check · Java runtime health · mods list export · crash bundles · world, profile, controls and options backups · launcher profile restore · settings export/import · old-log cleanup · latest-log sharing · last-crash viewer · storage space check · profile repair and duplication · server list export · tutorial replay · announcement reset · notification self-test · Android app/battery settings shortcuts · changelog.
+
+### Playtime
+Per-profile playtime is tracked across launcher and game processes and shown on the Home cards, in the profile editor header, and in the toolkit summary.
+
+### In-Game Console
+- Log level filter (**ALL / WARN / ERROR**) on top of the existing search.
+- Quick **FPS cap** cycle (30 / 60 / 120 / unlimited) from the in-game drawer.
+
+---
+
 ## Installation
 
 1. Download the latest signed APK from **[GitHub Releases](https://github.com/VenZ9/Zero-Launcher/releases)**.

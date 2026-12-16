@@ -35,6 +35,8 @@ public class MinecraftProfile {
 	public String pojavRendererName;
 	public String controlFile;
 	public MinecraftResolution[] resolution;
+	/** Free-form user note shown in the profile editor. */
+	public String notes;
 
     /** User organization metadata. Orders are independent so un-starring restores normal placement. */
     public boolean favorite = false;
@@ -81,6 +83,7 @@ public class MinecraftProfile {
 		pojavRendererName = profile.pojavRendererName;
 		controlFile = profile.controlFile;
 		resolution = profile.resolution;
+		notes = profile.notes;
         favorite = profile.favorite;
         favoriteOrder = profile.favoriteOrder;
         normalOrder = profile.normalOrder;

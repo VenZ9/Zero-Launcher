@@ -93,7 +93,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     private SwitchCompat mE4mcSwitch;
     private List<Runtime> mRuntimeList;
     private List<String> mRendererLabels;
-    private EditText mDefaultName, mDefaultJvmArgument;
+    private EditText mDefaultName, mDefaultJvmArgument, mDefaultNotes;
     private TextView mDefaultPath, mDefaultVersion, mDefaultControl;
     private ImageView mProfileIcon;
     private ImageView mProfileBackground;
@@ -524,6 +524,10 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mTempProfile.lastVersionId = mDefaultVersion.getText().toString();
         mTempProfile.controlFile = mDefaultControl.getText().toString();
         mTempProfile.name = mDefaultName.getText().toString();
+        if (mDefaultNotes != null) {
+            String notes = mDefaultNotes.getText().toString().trim();
+            mTempProfile.notes = notes.isEmpty() ? null : notes;
+        }
         mTempProfile.javaArgs = mDefaultJvmArgument.getText().toString()
                 .replaceAll("[\\r\\n]+", " ")
                 .trim();
@@ -949,6 +953,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mDefaultVersion.setText(mTempProfile.lastVersionId);
         mDefaultJvmArgument.setText(mTempProfile.javaArgs == null ? "" : mTempProfile.javaArgs);
         mDefaultName.setText(mTempProfile.name);
+        if (mDefaultNotes != null) mDefaultNotes.setText(mTempProfile.notes == null ? "" : mTempProfile.notes);
         mDefaultPath.setText(mTempProfile.gameDir == null ? "" : mTempProfile.gameDir);
         mDefaultControl.setText(mTempProfile.controlFile == null ? "" : mTempProfile.controlFile);
         if (mE4mcSwitch != null) mE4mcSwitch.setChecked(mTempProfile.enableE4mc);
@@ -1098,6 +1103,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
 
         mDefaultPath = view.findViewById(R.id.vprof_editor_path);
         mDefaultName = view.findViewById(R.id.vprof_editor_profile_name);
+        mDefaultNotes = view.findViewById(R.id.vprof_editor_notes);
         mDefaultJvmArgument = view.findViewById(R.id.vprof_editor_jre_args);
 
         mSaveButton = view.findViewById(R.id.vprof_editor_save_button);

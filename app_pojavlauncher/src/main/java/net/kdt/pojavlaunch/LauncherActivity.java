@@ -356,6 +356,23 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
+    /**
+     * One-time release-notes card for the X edition. Shortcut launches skip it
+     * (they are meant to go straight into the game).
+     */
+    private void maybeShowXWelcome() {
+        try {
+            if (LauncherPreferences.DEFAULT_PREF.getBoolean("zero_x_welcome_shown", false)) return;
+            LauncherPreferences.DEFAULT_PREF.edit().putBoolean("zero_x_welcome_shown", true).apply();
+            new AlertDialog.Builder(this, R.style.ZeroAlertDialog)
+                    .setTitle("Zero Launcher X")
+                    .setMessage(net.kdt.pojavlaunch.zero.x.ZeroXTools.CHANGELOG)
+                    .setPositiveButton("Let's go", null)
+                    .show();
+        } catch (Throwable ignored) {
+        }
+    }
+
     private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {        // Hide the notification that starts the game if there are tasks executing.
         // Prevents the user from trying to launch the game with tasks ongoing.
         if(taskCount > 0) {
@@ -1031,6 +1048,7 @@ public class LauncherActivity extends BaseActivity {
             showBootOverlayInstant();
         } else {
             maybeShowRuntimeWizard();
+            maybeShowXWelcome();
         }
 
         // Discord Rich Presence: announce the launcher as soon as it is up. Best
