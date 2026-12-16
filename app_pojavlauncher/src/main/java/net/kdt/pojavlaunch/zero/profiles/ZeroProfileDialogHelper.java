@@ -496,6 +496,24 @@ public final class ZeroProfileDialogHelper {
             }
             ZeroProfileData.ProfileRecord rec = recRes.requireValue();
             File gameDir = new File(Tools.DIR_GAME_NEW);
+            // Export the linked instance's own folder, not the shared game dir.
+            if (rec.linkedInstanceKey != null) {
+                try {
+                    net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.load();
+                    net.kdt.pojavlaunch.value.launcherprofiles.MinecraftLauncherProfiles profilesJson =
+                            net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson;
+                    if (profilesJson != null && profilesJson.profiles != null) {
+                        net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile linked =
+                                profilesJson.profiles.get(rec.linkedInstanceKey);
+                        if (linked != null) {
+                            File resolved = linked.resolveGameDir();
+                            if (resolved != null) gameDir = resolved;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                    // Fall back to the shared game dir.
+                }
+            }
             ZProfileArchiveService.ExportRequest req = new ZProfileArchiveService.ExportRequest(rec, mode, gameDir);
             req.selectedRelativeFiles.addAll(AndroidProfileBridge.collectExportRelativeFiles(gameDir, mode));
 
@@ -561,6 +579,10 @@ public final class ZeroProfileDialogHelper {
                 });
             } catch (Throwable t) {
                 Tools.runOnUiThread(() -> Toast.makeText(ctx, "Import failed: " + t.getMessage(), Toast.LENGTH_LONG).show());
+            } finally {
+                // The payload is not attached to any instance; leaving it in
+                // imports/imp_* leaked a full copy of every imported archive.
+                net.kdt.pojavlaunch.utils.StorageStats.deleteRecursive(staging);
             }
         });
     }

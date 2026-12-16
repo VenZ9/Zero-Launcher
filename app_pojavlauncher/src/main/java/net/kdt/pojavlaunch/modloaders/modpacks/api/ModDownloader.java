@@ -45,10 +45,27 @@ public class ModDownloader {
         this.mControlKey = controlKey;
     }
 
-    public void submitDownload(int fileSize, String relativePath, @Nullable String downloadHash, String... url) {
+    public void submitDownload(int fileSize, String relativePath, @Nullable String downloadHash, String... url) throws IOException {
         if(mUseFileCount) mTotalSize += 1;
         else mTotalSize += fileSize;
-        mDownloadPool.execute(new DownloadTask(url, new File(mDestinationDirectory, relativePath), downloadHash));
+        mDownloadPool.execute(new DownloadTask(url, resolveSafeTarget(relativePath), downloadHash));
+    }
+
+    /**
+     * Resolve a modpack-relative path inside the destination directory.
+     * modrinth.index.json is untrusted input: without this guard an entry like
+     * "../../shared_prefs/accounts.xml" escapes the instance folder.
+     */
+    private File resolveSafeTarget(@Nullable String relativePath) throws IOException {
+        if (relativePath == null || relativePath.isEmpty()) {
+            throw new IOException("Empty modpack entry path");
+        }
+        String rootPath = mDestinationDirectory.getCanonicalPath() + File.separator;
+        File target = new File(mDestinationDirectory, relativePath).getCanonicalFile();
+        if (!target.getPath().startsWith(rootPath)) {
+            throw new IOException("Modpack entry escapes destination: " + relativePath);
+        }
+        return target;
     }
 
     public void submitDownload(FileInfoProvider infoProvider) {
@@ -104,7 +121,7 @@ public class ModDownloader {
                 FileInfo fileInfo = mFileInfoProvider.getFileInfo();
                 if(fileInfo == null) return;
                 new DownloadTask(new String[]{fileInfo.url},
-                        new File(mDestinationDirectory, fileInfo.relativePath), fileInfo.sha1).run();
+                        resolveSafeTarget(fileInfo.relativePath), fileInfo.sha1).run();
             }catch (IOException e) {
                 downloadFailed(e);
             }

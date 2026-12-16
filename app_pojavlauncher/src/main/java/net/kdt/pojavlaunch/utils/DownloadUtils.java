@@ -76,8 +76,10 @@ public class DownloadUtils {
             if (out.length() < 1) { // Only delete it if file is 0 bytes cause this file might already be downloaded and something else went wrong.
                 Log.i("DownloadUtils", "Cleaning up failed download: " + out.getAbsolutePath());
                 out.delete();
-                throw e;
             }
+            // Never report success for a partial file: callers rely on the
+            // exception, not on the file size, to decide the download worked.
+            throw e;
         }
     }
 
@@ -419,6 +421,11 @@ public class DownloadUtils {
             futures.add(pool.submit((java.util.concurrent.Callable<Void>) () -> {
                 byte[] buf = new byte[TURBO_BUFFER];
                 long cursor = offsets.get(idx);
+                if (cursor > end) {
+                    // Segment completed by an earlier attempt. Requesting
+                    // "bytes=<end+1>-<end>" is an invalid range (HTTP 416).
+                    return null;
+                }
                 int attempt = 0;
                 long lastFlush = android.os.SystemClock.elapsedRealtime();
                 while (true) {

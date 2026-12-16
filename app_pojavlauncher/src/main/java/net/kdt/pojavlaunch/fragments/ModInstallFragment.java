@@ -1076,8 +1076,15 @@ public class ModInstallFragment extends Fragment {
                      new java.util.zip.ZipInputStream(new java.io.FileInputStream(zipFile))) {
             java.util.zip.ZipEntry entry;
             byte[] buffer = new byte[4096];
+            final String destRoot = destDir.getCanonicalPath() + File.separator;
             while ((entry = zis.getNextEntry()) != null) {
-                File outFile = new File(destDir, entry.getName());
+                File outFile = new File(destDir, entry.getName()).getCanonicalFile();
+                // Zip-slip guard: world archives are untrusted content.
+                if (!outFile.getPath().startsWith(destRoot)) {
+                    Log.w(TAG, "Rejected escaping zip entry: " + entry.getName());
+                    zis.closeEntry();
+                    return false;
+                }
                 if (entry.isDirectory()) {
                     outFile.mkdirs();
                 } else {

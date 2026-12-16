@@ -934,6 +934,11 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         if (mTempProfile == null) {
             mTempProfile = getProfile(profile);
         }
+        if (mTempProfile == null) {
+            // The profile was deleted while the editor was opening.
+            Log.w("ProfileEditor", "Profile vanished before load: " + profile);
+            return;
+        }
         refreshProfileLogSummary();
 
         // Static UI population (cheap, on UI thread) — only string setters
@@ -963,7 +968,8 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             // Runtime enumeration (file I/O over runtime dir)
             List<Runtime> runtimes = MultiRTUtils.getInstalledRuntimes();
             int jvmIdx = runtimes.indexOf(new Runtime("<Default>"));
-            if (mTempProfile.javaDir != null) {
+            if (mTempProfile.javaDir != null
+                    && mTempProfile.javaDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) {
                 String selectedRuntime = mTempProfile.javaDir.substring(Tools.LAUNCHERPROFILES_RTPREFIX.length());
                 int nindex = runtimes.indexOf(new Runtime(selectedRuntime));
                 if (nindex != -1) jvmIdx = nindex;

@@ -401,9 +401,15 @@ public class LauncherActivity extends BaseActivity {
             settings.setTooltipText("Settings");
         }
 
-        home.setOnClickListener(v ->
-                Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.LauncherHomeFragment.class,
-                        "ROOT_HOME", null));
+        home.setOnClickListener(v -> {
+            // Tapping Home while already on Home pushed a duplicate ROOT_HOME
+            // entry onto the back stack every time.
+            androidx.fragment.app.Fragment current =
+                    getSupportFragmentManager().findFragmentById(R.id.container_fragment);
+            if (current instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment) return;
+            Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.LauncherHomeFragment.class,
+                    "ROOT_HOME", null);
+        });
         cursor.setOnClickListener(v ->
                 Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.class,
                         net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.TAG, null));
@@ -840,8 +846,9 @@ public class LauncherActivity extends BaseActivity {
 
     private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
     private ActivityResultLauncher<String> mRequestMicrophonePermissionLauncher;
-    private WeakReference<Runnable> mRequestNotificationPermissionRunnable;
-    private WeakReference<Runnable> mRequestMicrophonePermissionRunnable;
+    private Runnable mRequestNotificationPermissionRunnable;
+    private Runnable mRequestMicrophonePermissionRunnable;
+    private boolean mFragmentCallbacksRegistered;
 
     @Override
     protected boolean shouldIgnoreNotch() {
@@ -940,7 +947,8 @@ public class LauncherActivity extends BaseActivity {
                 isAllowed -> {
                     if(!isAllowed) handleNoNotificationPermission();
                     else {
-                        Runnable runnable = Tools.getWeakReference(mRequestNotificationPermissionRunnable);
+                        Runnable runnable = mRequestNotificationPermissionRunnable;
+                        mRequestNotificationPermissionRunnable = null;
                         if(runnable != null) runnable.run();
                     }
                 }
@@ -948,11 +956,12 @@ public class LauncherActivity extends BaseActivity {
         mRequestMicrophonePermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {
-                    if(!isAllowed) handleNoNotificationPermission();
-                    else {
-                        Runnable runnable = Tools.getWeakReference(mRequestMicrophonePermissionRunnable);
-                        if(runnable != null) runnable.run();
-                    }
+                    // A denied microphone permission is not a notification problem:
+                    // it used to flip the notification skip flag and show the wrong toast.
+                    if(!isAllowed) return;
+                    Runnable runnable = mRequestMicrophonePermissionRunnable;
+                    mRequestMicrophonePermissionRunnable = null;
+                    if(runnable != null) runnable.run();
                 }
         );
         getWindow().setBackgroundDrawable(null);
@@ -1241,6 +1250,12 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        // Registered in onStart; without this pairing an onStart/onStop cycle
+        // registered the same callback twice.
+        if (mFragmentCallbacksRegistered) {
+            getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
+            mFragmentCallbacksRegistered = false;
+        }
         // The game starts on top of this activity and the marker is written by then, so this is the
         // moment the launcher UI learns it should stop animating and stop doing background work.
         try {
@@ -1322,7 +1337,10 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
+        if (!mFragmentCallbacksRegistered) {
+            getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
+            mFragmentCallbacksRegistered = true;
+        }
     }
 
     @Override
@@ -1342,8 +1360,6 @@ public class LauncherActivity extends BaseActivity {
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
         net.kdt.pojavlaunch.launch.LaunchTracker.removeListener(mLaunchPhaseListener);
-
-        getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
 
         try {
             DiscordRPC.clear();
@@ -1458,16 +1474,20 @@ public class LauncherActivity extends BaseActivity {
     }
 
     public void askForNotificationPermission(Runnable onSuccessRunnable) {
-        if(Build.VERSION.SDK_INT < 33) return;
+        if(Build.VERSION.SDK_INT < 33) {
+            // No runtime permission exists below 33: the caller's action can run now.
+            if(onSuccessRunnable != null) onSuccessRunnable.run();
+            return;
+        }
         if(onSuccessRunnable != null) {
-            mRequestNotificationPermissionRunnable = new WeakReference<>(onSuccessRunnable);
+            mRequestNotificationPermissionRunnable = onSuccessRunnable;
         }
         mRequestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
     public void askForMicrophonePermission(Runnable onSuccessRunnable) {
         if(onSuccessRunnable != null) {
-            mRequestMicrophonePermissionRunnable = new WeakReference<>(onSuccessRunnable);
+            mRequestMicrophonePermissionRunnable = onSuccessRunnable;
         }
         mRequestMicrophonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
     }

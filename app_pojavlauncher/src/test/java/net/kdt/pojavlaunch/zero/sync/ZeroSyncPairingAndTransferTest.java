@@ -49,6 +49,15 @@ public class ZeroSyncPairingAndTransferTest {
         assertTrue(badCode.isFailure());
         assertEquals(ZeroError.Code.UNAUTHORIZED_PEER, badCode.getError().code);
 
+        // A missing verification code must never bypass pairing
+        ZeroResult<SyncContracts.SyncDevice> nullCode = pairing.confirmPairing(parsed, null);
+        assertTrue(nullCode.isFailure());
+        assertEquals(ZeroError.Code.UNAUTHORIZED_PEER, nullCode.getError().code);
+
+        // A pairing URI without a code is rejected outright
+        String noCodeUri = uri.replaceAll("&c=[^&]*", "");
+        assertTrue(ZeroSyncPairingService.parseOfferUri(noCodeUri).isFailure());
+
         // Correct code succeeds & saves key
         SyncContracts.SyncDevice dev = pairing.confirmPairing(parsed, offer.pairingCode).requireValue();
         assertTrue(dev.trusted);

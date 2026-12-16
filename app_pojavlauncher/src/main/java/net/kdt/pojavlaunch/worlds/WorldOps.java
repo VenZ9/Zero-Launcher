@@ -198,11 +198,23 @@ public final class WorldOps {
             //noinspection ResultOfMethodCallIgnored
             backups.mkdirs();
             File zip = new File(backups, world.folderName + "_compressed.zip");
+            File tmpZip = new File(backups, world.folderName + "_compressed.zip.tmp");
             //noinspection ResultOfMethodCallIgnored
-            if (zip.exists()) zip.delete();
+            if (tmpZip.exists()) tmpZip.delete();
             progress(cb, 0, "Compressing…");
-            try (OutputStream os = new FileOutputStream(zip)) {
-                zipFolder(world.folder, os, pct -> progress(cb, pct, "Compressing…"));
+            try {
+                try (OutputStream os = new FileOutputStream(tmpZip)) {
+                    zipFolder(world.folder, os, pct -> progress(cb, pct, "Compressing…"));
+                }
+                // Swap only after the new archive is complete: deleting the old
+                // backup first destroyed the only copy when compression failed.
+                //noinspection ResultOfMethodCallIgnored
+                if (zip.exists()) zip.delete();
+                if (!tmpZip.renameTo(zip)) throw new IOException("Could not finalize " + zip.getName());
+            } catch (IOException e) {
+                //noinspection ResultOfMethodCallIgnored
+                tmpZip.delete();
+                throw e;
             }
             if (deleteSource) {
                 progress(cb, -1, "Removing original…");
@@ -376,10 +388,17 @@ public final class WorldOps {
     }
 
     private static void collect(@NonNull File f, @NonNull List<File> out) {
+        collect(f, out, 0);
+    }
+
+    private static void collect(@NonNull File f, @NonNull List<File> out, int depth) {
+        // Never follow symlinks (a linked folder can loop forever) and cap the
+        // depth as a second line of defence.
+        if (depth > 64 || java.nio.file.Files.isSymbolicLink(f.toPath())) return;
         if (f.isFile()) { out.add(f); return; }
         File[] kids = f.listFiles();
         if (kids == null) return;
-        for (File k : kids) collect(k, out);
+        for (File k : kids) collect(k, out, depth + 1);
     }
 
     /** Zip the whole world folder (top entry = folder name) with progress. */
@@ -416,43 +435,53 @@ public final class WorldOps {
     private static void unzipWorld(@NonNull InputStream in, @NonNull File savesDir,
                                    @NonNull String destName, @Nullable IntConsumer pct)
             throws IOException {
-        // First pass: detect the prefix that contains level.dat (root or one folder deep)
-        File tmpList = new File(savesDir, destName);
-        byte[] raw = readAll(in);
-        String prefix = detectWorldPrefix(raw);
-        if (prefix == null) throw new IOException("Not a Minecraft world (level.dat not found)");
-
-        File dest = tmpList;
+        File dest = new File(savesDir, destName);
         String canonDest = dest.getCanonicalPath() + File.separator;
-        byte[] buf = new byte[64 * 1024];
-        try (ZipInputStream zis = new ZipInputStream(new java.io.ByteArrayInputStream(raw))) {
-            ZipEntry e;
-            java.util.Set<String> seen = new java.util.HashSet<>();
-            while ((e = zis.getNextEntry()) != null) {
-                String name = e.getName();
-                if (!name.startsWith(prefix)) continue;
-                String rel = name.substring(prefix.length());
-                if (rel.isEmpty()) continue;
-                File out = new File(dest, rel);
-                if (!out.getCanonicalPath().startsWith(canonDest)) continue; // zip-slip guard
-                if (e.isDirectory()) {
-                    //noinspection ResultOfMethodCallIgnored
-                    out.mkdirs();
-                    continue;
-                }
-                //noinspection ResultOfMethodCallIgnored
-                out.getParentFile().mkdirs();
-                // First-file-wins keeps duplicates from corrupting restores.
-                String key = out.getCanonicalPath();
-                if (seen.contains(key)) continue;
-                seen.add(key);
-                try (OutputStream os = new FileOutputStream(out)) {
-                    int r;
-                    while ((r = zis.read(buf)) != -1) os.write(buf, 0, r);
-                }
-                //noinspection ResultOfMethodCallIgnored
-                out.setLastModified(Math.max(0, e.getTime()));
+        // Spool to disk: a world archive can be hundreds of MB and must never be
+        // held in RAM just to detect its prefix or walk it twice.
+        File tempZip = File.createTempFile("world_import_", ".zip", savesDir);
+        try {
+            try (OutputStream tmp = new FileOutputStream(tempZip)) {
+                byte[] copyBuf = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(copyBuf)) != -1) tmp.write(copyBuf, 0, n);
             }
+            try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(tempZip)) {
+                String prefix = detectWorldPrefix(zf);
+                if (prefix == null) throw new IOException("Not a Minecraft world (level.dat not found)");
+                byte[] buf = new byte[64 * 1024];
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                java.util.Enumeration<? extends ZipEntry> entries = zf.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry e = entries.nextElement();
+                    String name = e.getName();
+                    if (!name.startsWith(prefix)) continue;
+                    String rel = name.substring(prefix.length());
+                    if (rel.isEmpty()) continue;
+                    File out = new File(dest, rel);
+                    if (!out.getCanonicalPath().startsWith(canonDest)) continue; // zip-slip guard
+                    if (e.isDirectory()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        out.mkdirs();
+                        continue;
+                    }
+                    //noinspection ResultOfMethodCallIgnored
+                    out.getParentFile().mkdirs();
+                    // First-file-wins keeps duplicates from corrupting restores.
+                    String key = out.getCanonicalPath();
+                    if (!seen.add(key)) continue;
+                    try (InputStream zis = zf.getInputStream(e);
+                         OutputStream os = new FileOutputStream(out)) {
+                        int r;
+                        while ((r = zis.read(buf)) != -1) os.write(buf, 0, r);
+                    }
+                    //noinspection ResultOfMethodCallIgnored
+                    out.setLastModified(Math.max(0, e.getTime()));
+                }
+            }
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            tempZip.delete();
         }
         if (!new File(dest, "level.dat").exists()) {
             deleteRecursive(dest);
@@ -463,36 +492,33 @@ public final class WorldOps {
 
     /** Detects whether the zip wraps the world inside a top folder or stores it flat. */
     @Nullable
-    private static String detectWorldPrefix(byte[] raw) throws IOException {
+    private static String detectWorldPrefix(@NonNull java.util.zip.ZipFile zf) {
         boolean rootLevel = false;
         String oneDeep = null;
-        try (ZipInputStream zis = new ZipInputStream(new java.io.ByteArrayInputStream(raw))) {
-            ZipEntry e;
-            while ((e = zis.getNextEntry()) != null) {
-                String n = e.getName();
-                if ("level.dat".equals(n)) rootLevel = true;
-                else if (n.endsWith("/level.dat") && n.indexOf('/') == n.lastIndexOf('/')) {
-                    oneDeep = n.substring(0, n.length() - "level.dat".length());
-                }
-                if (rootLevel || oneDeep != null) break;
+        java.util.Enumeration<? extends ZipEntry> entries = zf.entries();
+        while (entries.hasMoreElements()) {
+            String n = entries.nextElement().getName();
+            if ("level.dat".equals(n)) rootLevel = true;
+            else if (n.endsWith("/level.dat") && n.indexOf('/') == n.lastIndexOf('/')) {
+                oneDeep = n.substring(0, n.length() - "level.dat".length());
             }
+            if (rootLevel || oneDeep != null) break;
         }
         if (rootLevel) return "";
         return oneDeep;
     }
 
-    private static byte[] readAll(@NonNull InputStream in) throws IOException {
-        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
-        byte[] buf = new byte[64 * 1024];
-        int r;
-        while ((r = in.read(buf)) != -1) bos.write(buf, 0, r);
-        return bos.toByteArray();
+    private static void deleteRecursive(@NonNull File f) {
+        deleteRecursive(f, 0);
     }
 
-    private static void deleteRecursive(@NonNull File f) {
-        if (f.isDirectory()) {
+    private static void deleteRecursive(@NonNull File f, int depth) {
+        if (depth > 64) return;
+        // isDirectory() follows symlinks; deleting through one would wipe the
+        // link target. A symlink is removed as a single entry.
+        if (!java.nio.file.Files.isSymbolicLink(f.toPath()) && f.isDirectory()) {
             File[] kids = f.listFiles();
-            if (kids != null) for (File k : kids) deleteRecursive(k);
+            if (kids != null) for (File k : kids) deleteRecursive(k, depth + 1);
         }
         //noinspection ResultOfMethodCallIgnored
         f.delete();

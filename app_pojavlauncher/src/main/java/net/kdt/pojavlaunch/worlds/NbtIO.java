@@ -87,6 +87,18 @@ public final class NbtIO {
         return root;
     }
 
+    private static final int MAX_ARRAY_BYTES = 16 * 1024 * 1024;
+    private static final int MAX_LIST_ITEMS = 1024 * 1024;
+
+    /** Reads a length prefix and rejects negative/absurd values before allocating. */
+    private static int checkedLength(@NonNull DataInputStream in, int elementSize) throws IOException {
+        int len = in.readInt();
+        if (len < 0 || (long) len * elementSize > MAX_ARRAY_BYTES) {
+            throw new IOException("NBT array length out of bounds: " + len);
+        }
+        return len;
+    }
+
     private static Object readPayload(@NonNull DataInputStream in, int type) throws IOException {
         switch (type) {
             case TAG_BYTE: return in.readByte();
@@ -96,7 +108,7 @@ public final class NbtIO {
             case TAG_FLOAT: return in.readFloat();
             case TAG_DOUBLE: return in.readDouble();
             case TAG_BYTE_ARRAY: {
-                int len = in.readInt();
+                int len = checkedLength(in, 1);
                 byte[] arr = new byte[len];
                 in.readFully(arr);
                 return arr;
@@ -105,6 +117,9 @@ public final class NbtIO {
             case TAG_LIST: {
                 int elType = in.readByte() & 0xFF;
                 int len = in.readInt();
+                if (len < 0 || len > MAX_LIST_ITEMS) {
+                    throw new IOException("NBT list length out of bounds: " + len);
+                }
                 NbtList list = new NbtList(elType);
                 for (int i = 0; i < len; i++) list.items.add(readPayload(in, elType));
                 return list;
@@ -115,13 +130,13 @@ public final class NbtIO {
                 return map;
             }
             case TAG_INT_ARRAY: {
-                int len = in.readInt();
+                int len = checkedLength(in, 4);
                 int[] arr = new int[len];
                 for (int i = 0; i < len; i++) arr[i] = in.readInt();
                 return arr;
             }
             case TAG_LONG_ARRAY: {
-                int len = in.readInt();
+                int len = checkedLength(in, 8);
                 long[] arr = new long[len];
                 for (int i = 0; i < len; i++) arr[i] = in.readLong();
                 return arr;

@@ -232,99 +232,147 @@ public final class ZProfileArchiveService {
         int entriesSeen = 0;
         long bytesReadTotal = 0L;
 
-        try (ZipInputStream zis = new ZipInputStream(inputStream)) {
-            ZipEntry entry;
-            while ((entry = zis.getNextEntry()) != null) {
-                entriesSeen++;
-                if (entriesSeen > MAX_ZIP_ENTRIES) {
-                    return ZeroResult.fail(ZeroError.Code.VALIDATION_FAILED, COMP, "Archive entry count exceeds safety limit");
-                }
-                if (entry.isDirectory()) {
-                    zis.closeEntry();
-                    continue;
-                }
+        // Stage payload files next to the target and only move them in after the
+        // manifest, every checksum, the unlisted-file check and the profile
+        // validator have all passed. Writing straight to extractTargetDir left
+        // unverified files on disk whenever an import failed halfway.
+        File absoluteTarget = extractTargetDir.getAbsoluteFile();
+        File stagingDir = new File(absoluteTarget.getParentFile(),
+                "." + absoluteTarget.getName() + ".staging-" + System.nanoTime());
 
-                String name = entry.getName().replace('\\', '/');
-                if (!ZeroArchiveSafety.isSafeRelativePath(name)) {
-                    return ZeroResult.fail(ZeroError.Code.PATH_TRAVERSAL, COMP,
-                            "Malformed or traversal zip entry rejected", name);
-                }
-                if (ZeroArchiveSafety.isForbiddenCredentialPath(name)) {
-                    return ZeroResult.fail(ZeroError.Code.SECRET_POLICY_VIOLATION, COMP,
-                            "Credential archive entry forbidden", name);
-                }
+        try {
+            try (ZipInputStream zis = new ZipInputStream(inputStream)) {
+                ZipEntry entry;
+                while ((entry = zis.getNextEntry()) != null) {
+                    entriesSeen++;
+                    if (entriesSeen > MAX_ZIP_ENTRIES) {
+                        return ZeroResult.fail(ZeroError.Code.VALIDATION_FAILED, COMP, "Archive entry count exceeds safety limit");
+                    }
+                    if (entry.isDirectory()) {
+                        zis.closeEntry();
+                        continue;
+                    }
 
-                long remainingBudget = ZeroArchiveSafety.DEFAULT_MAX_ARCHIVE_BYTES - bytesReadTotal;
-                byte[] content = readEntryBounded(zis, remainingBudget);
-                bytesReadTotal += content.length;
-                zis.closeEntry();
-
-                if (ENTRY_MANIFEST.equals(name)) {
-                    ZeroResult<ArchiveManifest> mRes = parseManifest(new String(content, StandardCharsets.UTF_8));
-                    if (mRes.isFailure()) return ZeroResult.fail(mRes.getError());
-                    manifest = mRes.requireValue();
-                } else if (ENTRY_PROFILE.equals(name)) {
-                    ZeroResult<ZeroProfileData.ProfileRecord> pRes = parseProfile(
-                            new String(content, StandardCharsets.UTF_8),
-                            profileMigrator != null ? profileMigrator : ZeroProfileManager.createDefaultMigrator());
-                    if (pRes.isFailure()) return ZeroResult.fail(pRes.getError());
-                    profile = pRes.requireValue();
-                    extractedInMemChecksums.put(ENTRY_PROFILE, ZeroArchiveSafety.sha256Hex(content));
-                } else if (name.startsWith(ENTRY_FILES_PREFIX)) {
-                    String rel = name.substring(ENTRY_FILES_PREFIX.length());
-                    if (!ZeroArchiveSafety.isSafeRelativePath(rel) || ZeroArchiveSafety.isForbiddenCredentialPath(rel)) {
+                    String name = entry.getName().replace('\\', '/');
+                    if (!ZeroArchiveSafety.isSafeRelativePath(name)) {
                         return ZeroResult.fail(ZeroError.Code.PATH_TRAVERSAL, COMP,
-                                "Unsafe payload path inside archive", name);
+                                "Malformed or traversal zip entry rejected", name);
                     }
-                    ZeroResult<File> destRes = ZeroArchiveSafety.resolveSafeChild(extractTargetDir, rel);
-                    if (destRes.isFailure()) return ZeroResult.fail(destRes.getError());
-                    File dest = destRes.requireValue();
-                    File parent = dest.getParentFile();
-                    if (parent != null && !parent.exists() && !parent.mkdirs() && !parent.isDirectory()) {
-                        return ZeroResult.fail(ZeroError.Code.IO_ERROR, COMP, "Failed creating extract directory");
+                    if (ZeroArchiveSafety.isForbiddenCredentialPath(name)) {
+                        return ZeroResult.fail(ZeroError.Code.SECRET_POLICY_VIOLATION, COMP,
+                                "Credential archive entry forbidden", name);
                     }
-                    try (OutputStream out = new FileOutputStream(dest)) {
-                        out.write(content);
+
+                    long remainingBudget = ZeroArchiveSafety.DEFAULT_MAX_ARCHIVE_BYTES - bytesReadTotal;
+                    byte[] content = readEntryBounded(zis, remainingBudget);
+                    bytesReadTotal += content.length;
+                    zis.closeEntry();
+
+                    if (ENTRY_MANIFEST.equals(name)) {
+                        ZeroResult<ArchiveManifest> mRes = parseManifest(new String(content, StandardCharsets.UTF_8));
+                        if (mRes.isFailure()) return ZeroResult.fail(mRes.getError());
+                        manifest = mRes.requireValue();
+                    } else if (ENTRY_PROFILE.equals(name)) {
+                        ZeroResult<ZeroProfileData.ProfileRecord> pRes = parseProfile(
+                                new String(content, StandardCharsets.UTF_8),
+                                profileMigrator != null ? profileMigrator : ZeroProfileManager.createDefaultMigrator());
+                        if (pRes.isFailure()) return ZeroResult.fail(pRes.getError());
+                        profile = pRes.requireValue();
+                        extractedInMemChecksums.put(ENTRY_PROFILE, ZeroArchiveSafety.sha256Hex(content));
+                    } else if (name.startsWith(ENTRY_FILES_PREFIX)) {
+                        String rel = name.substring(ENTRY_FILES_PREFIX.length());
+                        if (!ZeroArchiveSafety.isSafeRelativePath(rel) || ZeroArchiveSafety.isForbiddenCredentialPath(rel)) {
+                            return ZeroResult.fail(ZeroError.Code.PATH_TRAVERSAL, COMP,
+                                    "Unsafe payload path inside archive", name);
+                        }
+                        ZeroResult<File> destRes = ZeroArchiveSafety.resolveSafeChild(stagingDir, rel);
+                        if (destRes.isFailure()) return ZeroResult.fail(destRes.getError());
+                        File dest = destRes.requireValue();
+                        File parent = dest.getParentFile();
+                        if (parent != null && !parent.exists() && !parent.mkdirs() && !parent.isDirectory()) {
+                            return ZeroResult.fail(ZeroError.Code.IO_ERROR, COMP, "Failed creating extract directory");
+                        }
+                        try (OutputStream out = new FileOutputStream(dest)) {
+                            out.write(content);
+                        }
+                        extractedInMemChecksums.put(name, ZeroArchiveSafety.sha256Hex(content));
+                        extractedRelativeFiles.add(rel);
+                    } else {
+                        return ZeroResult.fail(ZeroError.Code.MALFORMED_DATA, COMP,
+                                "Unexpected entry in .zprofile archive", name);
                     }
-                    extractedInMemChecksums.put(name, ZeroArchiveSafety.sha256Hex(content));
-                    extractedRelativeFiles.add(rel);
-                } else {
-                    return ZeroResult.fail(ZeroError.Code.MALFORMED_DATA, COMP,
-                            "Unexpected entry in .zprofile archive", name);
+                }
+            } catch (IOException e) {
+                return ZeroResult.fail(ZeroError.fromException(ZeroError.Code.MALFORMED_DATA, COMP,
+                        "Malformed .zprofile archive", e));
+            }
+
+            if (manifest == null || profile == null) {
+                return ZeroResult.fail(ZeroError.Code.MALFORMED_DATA, COMP,
+                        "Archive missing required manifest.json or profile.json");
+            }
+            if (manifest.schemaVersion <= 0 || manifest.schemaVersion > MANIFEST_SCHEMA_VERSION) {
+                return ZeroResult.fail(ZeroError.Code.UNSUPPORTED_SCHEMA_VERSION, COMP,
+                        "Unsupported .zprofile manifest schemaVersion: " + manifest.schemaVersion);
+            }
+            if (manifest.fileSha256 != null) {
+                for (Map.Entry<String, String> expected : manifest.fileSha256.entrySet()) {
+                    String actual = extractedInMemChecksums.get(expected.getKey());
+                    if (actual == null || !actual.equalsIgnoreCase(expected.getValue())) {
+                        return ZeroResult.fail(ZeroError.Code.CORRUPT_CHECKSUM, COMP,
+                                "Checksum verification failed for archive entry: " + expected.getKey());
+                    }
                 }
             }
-        } catch (IOException e) {
-            return ZeroResult.fail(ZeroError.fromException(ZeroError.Code.MALFORMED_DATA, COMP,
-                    "Malformed .zprofile archive", e));
-        }
 
-        if (manifest == null || profile == null) {
-            return ZeroResult.fail(ZeroError.Code.MALFORMED_DATA, COMP,
-                    "Archive missing required manifest.json or profile.json");
-        }
-        if (manifest.schemaVersion <= 0 || manifest.schemaVersion > MANIFEST_SCHEMA_VERSION) {
-            return ZeroResult.fail(ZeroError.Code.UNSUPPORTED_SCHEMA_VERSION, COMP,
-                    "Unsupported .zprofile manifest schemaVersion: " + manifest.schemaVersion);
-        }
-        if (manifest.fileSha256 != null) {
-            for (Map.Entry<String, String> expected : manifest.fileSha256.entrySet()) {
-                String actual = extractedInMemChecksums.get(expected.getKey());
-                if (actual == null || !actual.equalsIgnoreCase(expected.getValue())) {
-                    return ZeroResult.fail(ZeroError.Code.CORRUPT_CHECKSUM, COMP,
-                            "Checksum verification failed for archive entry: " + expected.getKey());
+            ZeroProfileValidator.ValidationReport validation =
+                    ZeroProfileValidator.validate(profile, null, null, false);
+            if (validation.hasErrors()) {
+                return ZeroResult.fail(ZeroError.Code.VALIDATION_FAILED, COMP,
+                        "Imported profile failed validation", validation.formatSummary());
+            }
+
+            ZeroOperationLog.global().info(COMP, "import", "Imported .zprofile for " + profile.profileId);
+            // Everything validated: publish the staged payload into the target.
+            if (!absoluteTarget.exists() && !absoluteTarget.mkdirs() && !absoluteTarget.isDirectory()) {
+                return ZeroResult.fail(ZeroError.Code.IO_ERROR, COMP, "Failed creating extract directory");
+            }
+            for (String rel : extractedRelativeFiles) {
+                ZeroResult<File> srcRes = ZeroArchiveSafety.resolveSafeChild(stagingDir, rel);
+                ZeroResult<File> dstRes = ZeroArchiveSafety.resolveSafeChild(absoluteTarget, rel);
+                if (srcRes.isFailure()) return ZeroResult.fail(srcRes.getError());
+                if (dstRes.isFailure()) return ZeroResult.fail(dstRes.getError());
+                File src = srcRes.requireValue();
+                File dst = dstRes.requireValue();
+                File parent = dst.getParentFile();
+                if (parent != null && !parent.exists() && !parent.mkdirs() && !parent.isDirectory()) {
+                    return ZeroResult.fail(ZeroError.Code.IO_ERROR, COMP, "Failed creating extract directory");
+                }
+                if (!src.renameTo(dst)) {
+                    try {
+                        java.nio.file.Files.move(src.toPath(), dst.toPath(),
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    } catch (IOException moveError) {
+                        return ZeroResult.fail(ZeroError.fromException(ZeroError.Code.IO_ERROR, COMP,
+                                "Failed publishing extracted profile file", moveError));
+                    }
                 }
             }
+            return ZeroResult.ok(new ImportResult(manifest, profile, extractedRelativeFiles));
+        } finally {
+            deleteRecursively(stagingDir);
         }
+    }
 
-        ZeroProfileValidator.ValidationReport validation =
-                ZeroProfileValidator.validate(profile, null, null, false);
-        if (validation.hasErrors()) {
-            return ZeroResult.fail(ZeroError.Code.VALIDATION_FAILED, COMP,
-                    "Imported profile failed validation", validation.formatSummary());
+    /** Best-effort recursive delete used to clean the import staging directory. */
+    private static void deleteRecursively(@Nullable File file) {
+        if (file == null || !file.exists()) return;
+        File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) deleteRecursively(child);
         }
-
-        ZeroOperationLog.global().info(COMP, "import", "Imported .zprofile for " + profile.profileId);
-        return ZeroResult.ok(new ImportResult(manifest, profile, extractedRelativeFiles));
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
 
     @NonNull
