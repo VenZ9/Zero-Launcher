@@ -82,9 +82,9 @@ public class CommonApi implements ModpackApi {
                 else continue;
                 totalSize += searchResult.totalResultCount;
             }catch (Exception e) {
-                cancelAllFutures(futures);
+                // One provider failing must not discard results from the other:
+                // keep going and only give up if every provider failed.
                 e.printStackTrace();
-                return null;
             }
         }
         if(!hasSuccessful) {

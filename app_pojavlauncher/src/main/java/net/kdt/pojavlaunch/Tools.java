@@ -1491,12 +1491,14 @@ public final class Tools {
                             String perCustomArgStr = (String) perCustomArg;
                             // Check if there is a duplicate argument on combine
                             if (perCustomArgStr.startsWith("--") && totalArgList.contains(perCustomArgStr)) {
-                                perCustomArg = customVer.arguments.game[i + 1];
-                                if (perCustomArg instanceof String) {
-                                    perCustomArgStr = (String) perCustomArg;
-                                    // If the next is argument value, skip it
-                                    if (!perCustomArgStr.startsWith("--")) {
-                                        nskip++;
+                                if (i + 1 < customVer.arguments.game.length) {
+                                    perCustomArg = customVer.arguments.game[i + 1];
+                                    if (perCustomArg instanceof String) {
+                                        perCustomArgStr = (String) perCustomArg;
+                                        // If the next is argument value, skip it
+                                        if (!perCustomArgStr.startsWith("--")) {
+                                            nskip++;
+                                        }
                                     }
                                 }
                             } else {
@@ -1606,8 +1608,10 @@ public final class Tools {
                 return true; // fake match
             }
         }catch (IOException e) {
-            Log.i("SHA1","Fake-matching a hash due to a read error",e);
-            return true;
+            // A file that cannot be read is not a verified match: returning true
+            // here let corrupted libraries pass the integrity check.
+            Log.i("SHA1","Could not verify hash due to a read error",e);
+            return false;
         }
     }
 
@@ -1682,12 +1686,15 @@ public final class Tools {
     public static String getFileName(Context ctx, Uri uri) {
         Cursor c = ctx.getContentResolver().query(uri, null, null, null, null);
         if(c == null) return uri.getLastPathSegment(); // idk myself but it happens on asus file manager
-        c.moveToFirst();
-        int columnIndex = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-        if(columnIndex == -1) return uri.getLastPathSegment();
-        String fileName = c.getString(columnIndex);
-        c.close();
-        return fileName;
+        try {
+            if (!c.moveToFirst()) return uri.getLastPathSegment();
+            int columnIndex = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+            if(columnIndex == -1) return uri.getLastPathSegment();
+            String fileName = c.getString(columnIndex);
+            return fileName != null ? fileName : uri.getLastPathSegment();
+        } finally {
+            c.close();
+        }
     }
 
     /** Swap the main fragment with another */

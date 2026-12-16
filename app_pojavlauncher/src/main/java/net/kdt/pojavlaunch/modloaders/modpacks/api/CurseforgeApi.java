@@ -80,68 +80,75 @@ public class CurseforgeApi implements ModpackApi{
 
         JsonObject response = mApiHandler.get("mods/search", params, JsonObject.class);
         if(response == null) return null;
-        JsonArray dataArray = response.getAsJsonArray("data");
+        JsonArray dataArray = response.has("data") && response.get("data").isJsonArray()
+                ? response.getAsJsonArray("data") : null;
         if(dataArray == null) return null;
-        JsonObject paginationInfo = response.getAsJsonObject("pagination");
+        JsonObject paginationInfo = response.has("pagination") && response.get("pagination").isJsonObject()
+                ? response.getAsJsonObject("pagination") : null;
         ArrayList<ModItem> modItemList = new ArrayList<>(dataArray.size());
         for(int i = 0; i < dataArray.size(); i++) {
-            JsonObject dataElement = dataArray.get(i).getAsJsonObject();
-            JsonObject logo = dataElement.has("logo") ? dataElement.getAsJsonObject("logo") : null;
-            JsonElement allowModDistribution = dataElement.get("allowModDistribution");
-            // Gson automatically casts null to false, which leans to issues
-            // So, only check the distribution flag if it is non-null
-            boolean restricted = !allowModDistribution.isJsonNull() && !allowModDistribution.getAsBoolean();
-            // For modpacks, skip restricted entries entirely (same as before)
-            // For individual mods, keep them so we can show the CF website dialog
-            if (restricted && searchFilters.isModpack) {
-                Log.i("CurseforgeApi", "Skipping modpack "+dataElement.get("name").getAsString() + " because curseforge sucks");
-                continue;
-            }
-            String thumbnailUrl = (logo != null && logo.has("thumbnailUrl") && !logo.get("thumbnailUrl").isJsonNull())
-                    ? logo.get("thumbnailUrl").getAsString() : "";
-            
-            String author = null;
-            if (dataElement.has("authors")) {
-                JsonArray authors = dataElement.getAsJsonArray("authors");
-                if (authors.size() > 0) author = authors.get(0).getAsJsonObject().get("name").getAsString();
-            }
-            String downloads = dataElement.has("downloadCount") ? dataElement.get("downloadCount").getAsString() : null;
-
-            ModItem modItem = new ModItem(Constants.SOURCE_CURSEFORGE,
-                    searchFilters.isModpack,
-                    dataElement.get("id").getAsString(),
-                    dataElement.get("name").getAsString(),
-                    author,
-                    downloads,
-                    dataElement.get("summary").getAsString(),
-                    thumbnailUrl);
-            modItem.isRestricted = restricted;
-            if (dataElement.has("categories") && dataElement.get("categories").isJsonArray()) {
-                JsonArray categories = dataElement.getAsJsonArray("categories");
-                ArrayList<String> names = new ArrayList<>();
-                for (int c = 0; c < categories.size() && names.size() < 5; c++) {
-                    JsonObject category = categories.get(c).getAsJsonObject();
-                    if (category.has("name") && !category.get("name").isJsonNull()) {
-                        names.add(category.get("name").getAsString());
-                    }
+            try {
+                JsonObject dataElement = dataArray.get(i).getAsJsonObject();
+                JsonObject logo = dataElement.has("logo") ? dataElement.getAsJsonObject("logo") : null;
+                JsonElement allowModDistribution = dataElement.get("allowModDistribution");
+                // Gson automatically casts null to false, which leans to issues
+                // So, only check the distribution flag if it is non-null
+                boolean restricted = !allowModDistribution.isJsonNull() && !allowModDistribution.getAsBoolean();
+                // For modpacks, skip restricted entries entirely (same as before)
+                // For individual mods, keep them so we can show the CF website dialog
+                if (restricted && searchFilters.isModpack) {
+                    Log.i("CurseforgeApi", "Skipping modpack "+dataElement.get("name").getAsString() + " because curseforge sucks");
+                    continue;
                 }
-                modItem.categories = names.toArray(new String[0]);
+                String thumbnailUrl = (logo != null && logo.has("thumbnailUrl") && !logo.get("thumbnailUrl").isJsonNull())
+                        ? logo.get("thumbnailUrl").getAsString() : "";
+            
+                String author = null;
+                if (dataElement.has("authors")) {
+                    JsonArray authors = dataElement.getAsJsonArray("authors");
+                    if (authors.size() > 0) author = authors.get(0).getAsJsonObject().get("name").getAsString();
+                }
+                String downloads = dataElement.has("downloadCount") ? dataElement.get("downloadCount").getAsString() : null;
+
+                ModItem modItem = new ModItem(Constants.SOURCE_CURSEFORGE,
+                        searchFilters.isModpack,
+                        dataElement.get("id").getAsString(),
+                        dataElement.get("name").getAsString(),
+                        author,
+                        downloads,
+                        dataElement.get("summary").getAsString(),
+                        thumbnailUrl);
+                modItem.isRestricted = restricted;
+                if (dataElement.has("categories") && dataElement.get("categories").isJsonArray()) {
+                    JsonArray categories = dataElement.getAsJsonArray("categories");
+                    ArrayList<String> names = new ArrayList<>();
+                    for (int c = 0; c < categories.size() && names.size() < 5; c++) {
+                        JsonObject category = categories.get(c).getAsJsonObject();
+                        if (category.has("name") && !category.get("name").isJsonNull()) {
+                            names.add(category.get("name").getAsString());
+                        }
+                    }
+                    modItem.categories = names.toArray(new String[0]);
+                }
+                // Capture the mod page URL from CF API for use in restriction dialog
+                JsonObject links = dataElement.getAsJsonObject("links");
+                if (links != null && links.has("websiteUrl") && !links.get("websiteUrl").isJsonNull()) {
+                    modItem.websiteUrl = links.get("websiteUrl").getAsString();
+                } else {
+                    // Fallback using slug if available, otherwise numeric id
+                    String slug = dataElement.has("slug") && !dataElement.get("slug").isJsonNull()
+                            ? dataElement.get("slug").getAsString() : modItem.id;
+                    modItem.websiteUrl = "https://www.curseforge.com/minecraft/mc-mods/" + slug;
+                }
+                modItemList.add(modItem);
+            } catch (Exception malformed) {
+                Log.w("CurseforgeApi", "Skipping malformed mod entry", malformed);
             }
-            // Capture the mod page URL from CF API for use in restriction dialog
-            JsonObject links = dataElement.getAsJsonObject("links");
-            if (links != null && links.has("websiteUrl") && !links.get("websiteUrl").isJsonNull()) {
-                modItem.websiteUrl = links.get("websiteUrl").getAsString();
-            } else {
-                // Fallback using slug if available, otherwise numeric id
-                String slug = dataElement.has("slug") && !dataElement.get("slug").isJsonNull()
-                        ? dataElement.get("slug").getAsString() : modItem.id;
-                modItem.websiteUrl = "https://www.curseforge.com/minecraft/mc-mods/" + slug;
-            }
-            modItemList.add(modItem);
         }
         if(curseforgeSearchResult == null) curseforgeSearchResult = new CurseforgeSearchResult();
         curseforgeSearchResult.results = modItemList.toArray(new ModItem[0]);
-        curseforgeSearchResult.totalResultCount = paginationInfo.get("totalCount").getAsInt();
+        curseforgeSearchResult.totalResultCount = paginationInfo != null && paginationInfo.has("totalCount")
+                ? paginationInfo.get("totalCount").getAsInt() : modItemList.size();
         curseforgeSearchResult.previousOffset += dataArray.size();
         return curseforgeSearchResult;
 

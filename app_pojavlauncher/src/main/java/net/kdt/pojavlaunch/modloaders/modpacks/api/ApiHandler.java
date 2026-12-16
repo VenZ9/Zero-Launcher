@@ -58,17 +58,22 @@ public class ApiHandler {
 
     public static String getRaw(Map<String, String> headers, String url) {
         Log.d("ApiHandler", url);
+        HttpURLConnection conn = null;
         try {
-            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            // No timeouts meant a stalled API could hang a worker forever.
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(20000);
             addHeaders(conn, headers);
-            InputStream inputStream = conn.getInputStream();
-            String data = Tools.read(inputStream);
-            Log.d(ApiHandler.class.toString(), data);
-            inputStream.close();
-            conn.disconnect();
-            return data;
+            try (InputStream inputStream = conn.getInputStream()) {
+                String data = Tools.read(inputStream);
+                Log.d(ApiHandler.class.toString(), data);
+                return data;
+            }
         } catch (IOException e) {
             e.printStackTrace();
+        } finally {
+            if (conn != null) conn.disconnect();
         }
         return null;
     }
@@ -78,27 +83,29 @@ public class ApiHandler {
     }
 
     public static String postRaw(Map<String, String> headers, String url, String body) {
+        HttpURLConnection conn = null;
         try {
-            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(20000);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setRequestProperty("Accept", "application/json");
             addHeaders(conn, headers);
             conn.setDoOutput(true);
 
-            OutputStream outputStream = conn.getOutputStream();
             byte[] input = body.getBytes(StandardCharsets.UTF_8);
-            outputStream.write(input, 0, input.length);
-            outputStream.close();
+            try (OutputStream outputStream = conn.getOutputStream()) {
+                outputStream.write(input, 0, input.length);
+            }
 
-            InputStream inputStream = conn.getInputStream();
-            String data = Tools.read(inputStream);
-            inputStream.close();
-
-            conn.disconnect();
-            return data;
+            try (InputStream inputStream = conn.getInputStream()) {
+                return Tools.read(inputStream);
+            }
         } catch (IOException e) {
             e.printStackTrace();
+        } finally {
+            if (conn != null) conn.disconnect();
         }
         return null;
     }

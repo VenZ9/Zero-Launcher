@@ -76,7 +76,8 @@ public class ModrinthApi implements ModpackApi{
 
         JsonObject response = mApiHandler.get("search", params, JsonObject.class);
         if(response == null) return null;
-        JsonArray responseHits = response.getAsJsonArray("hits");
+        JsonArray responseHits = response.has("hits") && response.get("hits").isJsonArray()
+                ? response.getAsJsonArray("hits") : null;
         if(responseHits == null) return null;
 
         ModItem[] items = new ModItem[responseHits.size()];
@@ -138,6 +139,7 @@ public class ModrinthApi implements ModpackApi{
         for (int i = 0; i < response.size(); i++) {
             JsonObject v = response.get(i).getAsJsonObject();
             if (filterMcVersion != null && !filterMcVersion.isEmpty()) {
+                if (!v.has("game_versions") || !v.get("game_versions").isJsonArray()) continue;
                 JsonArray gameVersions = v.get("game_versions").getAsJsonArray();
                 boolean matches = false;
                 for (int j = 0; j < gameVersions.size(); j++) {
@@ -149,6 +151,7 @@ public class ModrinthApi implements ModpackApi{
                 if (!matches) continue;
             }
             if (filterLoader != null && !filterLoader.isEmpty()) {
+                if (!v.has("loaders") || !v.get("loaders").isJsonArray()) continue;
                 JsonArray loaders = v.get("loaders").getAsJsonArray();
                 boolean matches = false;
                 for (int j = 0; j < loaders.size(); j++) {
@@ -177,16 +180,26 @@ public class ModrinthApi implements ModpackApi{
 
         for (int i = 0; i < size; i++) {
             JsonObject version = versions.get(i);
-            names[i]   = version.get("name").getAsString();
-            JsonArray gameVersions = version.get("game_versions").getAsJsonArray();
-            mcNames[i] = gameVersions.get(gameVersions.size() - 1).getAsString(); // newest for display
+            names[i]   = version.has("name") ? version.get("name").getAsString() : "";
+            JsonArray gameVersions = version.has("game_versions") && version.get("game_versions").isJsonArray()
+                    ? version.get("game_versions").getAsJsonArray() : new JsonArray();
+            mcNames[i] = gameVersions.size() == 0 ? ""
+                    : gameVersions.get(gameVersions.size() - 1).getAsString(); // newest for display
             java.util.List<String> mcList = new java.util.ArrayList<>();
             for (int j = 0; j < gameVersions.size(); j++) mcList.add(gameVersions.get(j).getAsString());
             mcListArr[i] = mcList.toArray(new String[0]); // full support list for compat checks
-            urls[i]    = version.get("files").getAsJsonArray().get(0).getAsJsonObject().get("url").getAsString();
+            JsonArray files = version.has("files") && version.get("files").isJsonArray()
+                    ? version.getAsJsonArray("files") : new JsonArray();
+            if (files.size() == 0) {
+                urls[i] = "";
+                hashes[i] = null;
+                depIds[i] = new String[0];
+                depTypes[i] = new String[0];
+                continue;
+            }
+            urls[i]    = files.get(0).getAsJsonObject().get("url").getAsString();
 
-            JsonObject hashesMap = version.getAsJsonArray("files").get(0).getAsJsonObject()
-                    .get("hashes").getAsJsonObject();
+            JsonObject hashesMap = files.get(0).getAsJsonObject().getAsJsonObject("hashes");
             hashes[i] = (hashesMap == null || hashesMap.get("sha1") == null) ? null
                     : hashesMap.get("sha1").getAsString();
 

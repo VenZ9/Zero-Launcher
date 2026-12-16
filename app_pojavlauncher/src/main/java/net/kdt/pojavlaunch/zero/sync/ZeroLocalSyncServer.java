@@ -76,7 +76,10 @@ public final class ZeroLocalSyncServer implements Closeable {
     private volatile ServerSocket mServerSocket;
     private volatile boolean mRunning;
     @Nullable private volatile ZeroSyncPairingService.PairingOffer mActiveOffer;
-    @Nullable private volatile ZeroSyncManifestBuilder.BuiltManifestBundle mLastBundle;
+    // One bundle per peer: two devices syncing at once used to overwrite each
+    // other's manifest between GET_MANIFEST and GET_FILE_CHUNK.
+    private final java.util.concurrent.ConcurrentHashMap<String, ZeroSyncManifestBuilder.BuiltManifestBundle> mBundlesByPeer =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     public ZeroLocalSyncServer(@NonNull ZeroSyncPairingService pairingService,
                                @NonNull List<ZeroSyncManifestBuilder.CategorySourceRoot> sourceRoots) {
@@ -169,7 +172,7 @@ public final class ZeroLocalSyncServer implements Closeable {
                 return;
             }
 
-            WireResponse resp = dispatch(req, claimedPeerId, usedOfferKey, socket.getRemoteSocketAddress().toString());
+            WireResponse resp = dispatch(req, claimedPeerId, usedOfferKey, null);
             byte[] plainResp = GSON.toJson(resp).getBytes(StandardCharsets.UTF_8);
             byte[] encResp = mPairingService.encryptAesGcm(peerKey, plainResp);
             writeBytes(out, encResp);
@@ -181,7 +184,7 @@ public final class ZeroLocalSyncServer implements Closeable {
     private WireResponse dispatch(@Nullable WireRequest req,
                                   @NonNull String claimedPeerId,
                                   boolean usedOfferKey,
-                                  @NonNull String remoteEndpoint) {
+                                  @Nullable String remoteEndpoint) {
         if (req == null || req.op == null) {
             return errorResponse(ZeroError.Code.MALFORMED_DATA.name(), "Missing operation");
         }
@@ -217,7 +220,7 @@ public final class ZeroLocalSyncServer implements Closeable {
             if (built.isFailure()) {
                 return errorResponse(built.getError().code.name(), built.getError().message);
             }
-            mLastBundle = built.requireValue();
+            mBundlesByPeer.put(claimedPeerId, built.requireValue());
             WireResponse ok = new WireResponse();
             ok.ok = true;
             ok.serverDeviceId = self.deviceId;
@@ -227,7 +230,7 @@ public final class ZeroLocalSyncServer implements Closeable {
         }
 
         if ("GET_FILE_CHUNK".equals(req.op)) {
-            ZeroSyncManifestBuilder.BuiltManifestBundle bundle = mLastBundle;
+            ZeroSyncManifestBuilder.BuiltManifestBundle bundle = mBundlesByPeer.get(claimedPeerId);
             if (bundle == null || req.relativePath == null) {
                 return errorResponse(ZeroError.Code.NOT_FOUND.name(), "Manifest must be fetched first");
             }

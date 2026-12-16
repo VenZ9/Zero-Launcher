@@ -207,10 +207,15 @@ public class ProfileIconCache {
     }
 
     private static int getStaticIconResource(String icon) {
-        switch (icon) {
+        if (icon == null) return -1;
+        // LauncherProfiles writes capitalized names ("Fabric", "Forge") while
+        // this switch is lowercase, so every loader icon fell back to grass.
+        switch (icon.toLowerCase(java.util.Locale.ROOT)) {
             case "default": return R.drawable.ic_vanilla_grass; // vanilla / normal instance = grass block
             case "fabric": return R.drawable.ic_fabric;
             case "quilt": return R.drawable.ic_quilt;
+            case "forge": return R.drawable.ic_forge;
+            case "optifine": return R.drawable.ic_optifine;
             default: return -1;
         }
     }
@@ -280,6 +285,12 @@ public class ProfileIconCache {
         if(firstSemicolon == -1 || commaAfterSemicolon == -1) return null;
         String dataEncoding = inputString.substring(firstSemicolon+1, commaAfterSemicolon);
         if(!dataEncoding.equals("base64")) return null;
-        return Base64.decode(inputString.substring(commaAfterSemicolon+1), 0);
+        try {
+            return Base64.decode(inputString.substring(commaAfterSemicolon+1), 0);
+        } catch (IllegalArgumentException malformed) {
+            // A truncated/corrupted profile icon must not crash the launcher.
+            Log.w("ProfileIconCache", "Malformed base64 icon data", malformed);
+            return null;
+        }
     }
 }
