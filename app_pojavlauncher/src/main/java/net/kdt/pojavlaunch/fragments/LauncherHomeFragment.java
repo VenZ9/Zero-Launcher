@@ -19,6 +19,7 @@ import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -235,6 +236,14 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             mBtnLogs.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 openProfileLogs();
+            });
+        }
+        ImageButton sortBtn = view.findViewById(R.id.lh_btn_sort);
+        if (sortBtn != null) {
+            UiMotion.pressFeedback(sortBtn);
+            sortBtn.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                showSortMenu();
             });
         }
 
@@ -1374,6 +1383,31 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
     private android.widget.PopupWindow mMenu = null;
 
+    /** Sort-order chooser for the Home instance list (same pref as Settings → General). */
+    private void showSortMenu() {
+        net.kdt.pojavlaunch.profiles.ProfileSortMode[] modes =
+                net.kdt.pojavlaunch.profiles.ProfileSortMode.values();
+        String[] labels = new String[modes.length];
+        int checked = 0;
+        net.kdt.pojavlaunch.profiles.ProfileSortMode current =
+                net.kdt.pojavlaunch.profiles.ProfileSortMode.current();
+        for (int i = 0; i < modes.length; i++) {
+            labels[i] = modes[i].label;
+            if (modes[i] == current) checked = i;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Sort instances")
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .putString(net.kdt.pojavlaunch.profiles.ProfileSortMode.PREF_KEY, modes[which].id)
+                            .apply();
+                    dialog.dismiss();
+                    loadData();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void showInstanceMenu(@NonNull View anchor, String key, MinecraftProfile profile) {
         Context ctx = getContext();
         if (ctx == null) return;
@@ -1403,6 +1437,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                     LauncherPreferences.DEFAULT_PREF.edit()
                             .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, key).apply();
                     navigateTo(ProfileEditorFragment.class, ProfileEditorFragment.TAG, null);
+                }));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_cs_storage, "Storage",
+                () -> {
+                    Bundle args = new Bundle(1);
+                    args.putString(StorageAnalyzerFragment.ARG_PROFILE_KEY, key);
+                    navigateTo(StorageAnalyzerFragment.class, StorageAnalyzerFragment.TAG, args);
                 }));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_search, "Download Resources",
                 () -> {

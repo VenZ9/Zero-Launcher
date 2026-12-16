@@ -197,9 +197,9 @@ public class CustomCursorRenderer {
                     // Static image
                     Bitmap src = BitmapFactory.decodeFile(path);
                     if (src != null) {
-                        if (scale != 1.0f && scale > 0.1f) {
-                            int newW = (int) (src.getWidth() * scale);
-                            int newH = (int) (src.getHeight() * scale);
+                        if (scale != 1.0f && scale > 0f) {
+                            int newW = Math.max(1, (int) (src.getWidth() * scale));
+                            int newH = Math.max(1, (int) (src.getHeight() * scale));
                             if (newW > 0 && newH > 0) {
                                 Bitmap scaled = Bitmap.createScaledBitmap(src, newW, newH, true);
                                 if (scaled != src) {
@@ -252,9 +252,9 @@ public class CustomCursorRenderer {
             mMovie.draw(mGifCanvas, 0, 0);
             
             Bitmap frame = mGifBitmap;
-            if (mLastScale != 1.0f && mLastScale > 0.1f) {
-                int newW = (int) (frame.getWidth() * mLastScale);
-                int newH = (int) (frame.getHeight() * mLastScale);
+            if (mLastScale != 1.0f && mLastScale > 0f) {
+                int newW = Math.max(1, (int) (frame.getWidth() * mLastScale));
+                int newH = Math.max(1, (int) (frame.getHeight() * mLastScale));
                 if (newW > 0 && newH > 0) {
                     frame = Bitmap.createScaledBitmap(frame, newW, newH, true);
                 }
@@ -303,9 +303,9 @@ public class CustomCursorRenderer {
             float opacity = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_opacity", 100) / 100f;
             
             Bitmap frame = mGifBitmap;
-            if (scale != 1.0f && scale > 0.1f) {
-                int newW = (int) (frame.getWidth() * scale);
-                int newH = (int) (frame.getHeight() * scale);
+            if (scale != 1.0f && scale > 0f) {
+                int newW = Math.max(1, (int) (frame.getWidth() * scale));
+                int newH = Math.max(1, (int) (frame.getHeight() * scale));
                 if (newW > 0 && newH > 0) {
                     frame = Bitmap.createScaledBitmap(frame, newW, newH, true);
                 }

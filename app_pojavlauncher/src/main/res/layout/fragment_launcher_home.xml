@@ -124,6 +124,18 @@
                     app:layout_constraintTop_toTopOf="parent">
 
                     <ImageButton
+                        android:id="@+id/lh_btn_sort"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_zero_icon_circle"
+                        android:contentDescription="Sort instances"
+                        android:padding="9dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_mr_sort"
+                        app:tint="@color/zero_text_secondary" />
+
+                    <ImageButton
                         android:id="@+id/lh_btn_notifications"
                         android:layout_width="38dp"
                         android:layout_height="38dp"

@@ -243,9 +243,9 @@ public class CursorCustomizationFragment extends Fragment {
         // SeekBar listeners
         scaleSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (progress < 25) {
-                    progress = 25;
-                    if (fromUser) seekBar.setProgress(25);
+                if (progress < 1) {
+                    progress = 1;
+                    if (fromUser) seekBar.setProgress(1);
                 }
                 mSizeScale = progress;
                 scaleText.setText(progress + "%");
