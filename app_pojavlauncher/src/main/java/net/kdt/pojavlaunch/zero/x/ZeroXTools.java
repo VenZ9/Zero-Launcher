@@ -30,6 +30,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -399,6 +400,28 @@ public final class ZeroXTools {
         }
     }
 
+    /**
+     * Applies one of the two shipped control layouts. The current
+     * default layout is backed up first, so users can go back.
+     *
+     * @param bedrock true for Minecraft Bedrock-style touch controls,
+     *                false for the stock MJ launcher controls
+     */
+    @NonNull
+    public static String applyControlPreset(@NonNull Context ctx, boolean bedrock) throws Exception {
+        File current = new File(Tools.CTRLMAP_PATH, "default.json");
+        if (current.isFile()) {
+            copy(current, new File(backupsDir(), "default-controls-" + stamp() + ".json"));
+        }
+        Tools.copyAssetFile(ctx, bedrock ? "bedrock.json" : "default.json",
+                Tools.CTRLMAP_PATH, true);
+        return "Applied " + (bedrock
+                ? "Minecraft Bedrock touch controls"
+                : "MJ launcher controls")
+                + ".\n\nReopen the game to reload the layout.\nThe previous layout is in "
+                + backupsDir().getName() + "/.";
+    }
+
     @NonNull
     public static String resetControlLayout(@NonNull Context ctx) throws Exception {
         Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, true);
@@ -572,6 +595,24 @@ public final class ZeroXTools {
         } catch (Throwable ignored) {
         }
         return new File(Tools.DIR_GAME_NEW);
+    }
+
+    /** Zips the active instance's mods/ folder (enabled and disabled jars). */
+    @NonNull
+    public static File backupMods() throws IOException {
+        File mods = new File(activeGameDir(), "mods");
+        if (!mods.isDirectory()) throw new IOException("No mods folder in this instance");
+        File out = new File(backupsDir(), "mods-" + stamp() + ".zip");
+        int[] count = {0};
+        try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(out))) {
+            zipTree(zos, mods, "mods/", count, 0);
+        }
+        if (count[0] == 0) {
+            //noinspection ResultOfMethodCallIgnored
+            out.delete();
+            throw new IOException("No mods installed");
+        }
+        return out;
     }
 
     /** Zips every control layout so a custom setup survives a reset. */
@@ -776,6 +817,151 @@ public final class ZeroXTools {
             }
         }
         return sb.toString().trim();
+    }
+
+    /**
+     * Profiles that point at the same explicit instance folder. (Profiles
+     * without an explicit gameDir all share the global folder on purpose and
+     * are not reported.)
+     */
+    @NonNull
+    public static String instanceDuplicationReport(@NonNull Context ctx) {
+        LauncherProfiles.load();
+        if (LauncherProfiles.mainProfileJson == null
+                || LauncherProfiles.mainProfileJson.profiles == null) {
+            return "No profiles loaded.";
+        }
+        Map<String, List<String>> byDir = new java.util.LinkedHashMap<>();
+        for (Map.Entry<String, MinecraftProfile> e : LauncherProfiles.mainProfileJson.profiles.entrySet()) {
+            MinecraftProfile p = e.getValue();
+            if (p == null || p.gameDir == null || p.gameDir.trim().isEmpty()) continue;
+            String key;
+            try {
+                key = new File(p.gameDir).getCanonicalPath();
+            } catch (Throwable t) {
+                key = p.gameDir;
+            }
+            List<String> names = byDir.get(key);
+            if (names == null) {
+                names = new ArrayList<>();
+                byDir.put(key, names);
+            }
+            names.add(p.name == null ? e.getKey() : p.name);
+        }
+        StringBuilder sb = new StringBuilder();
+        int groups = 0;
+        for (Map.Entry<String, List<String>> e : byDir.entrySet()) {
+            if (e.getValue().size() < 2) continue;
+            groups++;
+            sb.append(e.getValue().size()).append(" profiles share:\n  ")
+                    .append(e.getKey()).append('\n');
+            for (String name : e.getValue()) sb.append("    · ").append(name).append('\n');
+            sb.append('\n');
+        }
+        if (groups == 0) return "No duplicated instances - every explicit game folder belongs to one profile.";
+        sb.append("Tip: give each profile its own folder in the profile editor to isolate mods and worlds.");
+        return sb.toString().trim();
+    }
+
+    /**
+     * Size-grouped SHA-256 scan for identical files. Bounded so a huge game
+     * folder cannot run forever; it only reports, never deletes.
+     */
+    @NonNull
+    public static String duplicateFileReport(@NonNull File root) {
+        final int maxFiles = 5000;
+        final long maxHashBytes = 512L * 1024 * 1024;
+        Map<Long, List<File>> bySize = new java.util.HashMap<>();
+        int[] scanned = {0};
+        collectFilesForDuplicates(root, bySize, scanned, maxFiles, 0);
+        StringBuilder sb = new StringBuilder();
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (Exception e) {
+            return "SHA-256 unavailable on this device.";
+        }
+        Map<String, List<File>> byHash = new java.util.HashMap<>();
+        long hashed = 0;
+        for (Map.Entry<Long, List<File>> group : bySize.entrySet()) {
+            if (group.getValue().size() < 2 || group.getKey() == 0L) continue;
+            if (hashed > maxHashBytes) break;
+            for (File f : group.getValue()) {
+                if (hashed > maxHashBytes) break;
+                try {
+                    String hash = hashFile(f, digest);
+                    hashed += f.length();
+                    if (hash == null) continue;
+                    List<File> same = byHash.get(hash);
+                    if (same == null) {
+                        same = new ArrayList<>();
+                        byHash.put(hash, same);
+                    }
+                    same.add(f);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        long wasted = 0;
+        int groups = 0;
+        for (List<File> same : byHash.values()) {
+            if (same.size() < 2) continue;
+            groups++;
+            wasted += same.get(0).length() * (same.size() - 1);
+            sb.append(formatBytes(same.get(0).length())).append(" × ").append(same.size())
+                    .append('\n');
+            for (File f : same) sb.append("  ").append(f.getAbsolutePath()).append('\n');
+            sb.append('\n');
+        }
+        if (groups == 0) {
+            return "No duplicate files found in\n" + root.getAbsolutePath()
+                    + "\n\n(" + scanned[0] + " files scanned)";
+        }
+        return groups + " duplicate group(s), about " + formatBytes(wasted)
+                + " wasted\n\n" + sb + "(" + scanned[0] + " files scanned; report only, nothing was deleted)";
+    }
+
+    private static void collectFilesForDuplicates(@NonNull File f, @NonNull Map<Long, List<File>> bySize,
+                                                  @NonNull int[] scanned, int maxFiles, int depth) {
+        if (depth > 32 || scanned[0] >= maxFiles) return;
+        if (java.nio.file.Files.isSymbolicLink(f.toPath())) return;
+        if (f.isFile()) {
+            scanned[0]++;
+            List<File> list = bySize.get(f.length());
+            if (list == null) {
+                list = new ArrayList<>();
+                bySize.put(f.length(), list);
+            }
+            list.add(f);
+            return;
+        }
+        File[] kids = f.listFiles();
+        if (kids == null) return;
+        for (File kid : kids) collectFilesForDuplicates(kid, bySize, scanned, maxFiles, depth + 1);
+    }
+
+    @Nullable
+    private static String hashFile(@NonNull File f, @NonNull MessageDigest digest) {
+        try (InputStream in = new FileInputStream(f)) {
+            digest.reset();
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) != -1) digest.update(buf, 0, n);
+            byte[] hash = digest.digest();
+            StringBuilder hex = new StringBuilder(hash.length * 2);
+            for (byte b : hash) hex.append(String.format(Locale.US, "%02x", b));
+            return hex.toString();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    @NonNull
+    private static String formatBytes(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024) + " KB";
+        if (bytes < 1024L * 1024 * 1024) return (bytes / (1024 * 1024)) + " MB";
+        return (bytes / (1024L * 1024 * 1024)) + " GB";
     }
 
     // ───────────────────────── sharing ─────────────────────────

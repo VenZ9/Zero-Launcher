@@ -852,6 +852,17 @@ public class LauncherPreferenceFragment extends Fragment
                                 new String[]{"0", "1", "2", "3", "4"}));
                 break;
             case "Controls":
+                items.add(new SettingItem("control_mode_preset", SettingItem.TYPE_ACTION,
+                        "Control Mode",
+                        "Choose MJ launcher controls or Minecraft Bedrock touch controls", null)
+                        .setAction(() -> new AlertDialog.Builder(requireContext())
+                                .setTitle("Control Mode")
+                                .setItems(new String[]{"MJ Launcher Controls",
+                                        "Minecraft Bedrock Controls"}, (d, which) ->
+                                        showTextTool("Control Mode", () ->
+                                                ZeroXTools.applyControlPreset(requireContext(), which == 1)))
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show()));
                 items.add(new SettingItem("buttonscale", SettingItem.TYPE_SLIDER,
                         "Button size", "Size of the on-screen buttons", 100)
                         .setSliderConfig(20, 200, 10, " %"));
@@ -1462,6 +1473,11 @@ public class LauncherPreferenceFragment extends Fragment
                             "Zip every custom control layout before a reset", null)
                             .setAction(() -> showFileTool("Controls Backup", "application/zip",
                                     ZeroXTools::backupControls)));
+                    xItems.add(new SettingItem("zx_backup_mods", SettingItem.TYPE_ACTION,
+                            "Backup Mods Folder",
+                            "Zip the active instance's mods/ (enabled and disabled)", null)
+                            .setAction(() -> showFileTool("Mods Backup", "application/zip",
+                                    ZeroXTools::backupMods)));
                     xItems.add(new SettingItem("zx_backup_options", SettingItem.TYPE_ACTION,
                             "Backup Game Options",
                             "Copy the active instance's options.txt (video, keybinds, FOV)", null)
@@ -1566,6 +1582,19 @@ public class LauncherPreferenceFragment extends Fragment
                                 }
                                 ZeroXTools.shareFile(requireContext(), crash, "text/plain", "Share crash log");
                             }));
+                    xItems.add(new SettingItem("zx_instance_dupes", SettingItem.TYPE_ACTION,
+                            "Find Duplicated Instances",
+                            "Profiles that point at the same explicit game folder", null)
+                            .setAction(() -> {
+                                final Context c = requireContext();
+                                showTextTool("Duplicated Instances",
+                                        () -> ZeroXTools.instanceDuplicationReport(c));
+                            }));
+                    xItems.add(new SettingItem("zx_file_dupes", SettingItem.TYPE_ACTION,
+                            "Find Duplicate Files",
+                            "Hash-compare files in the game folder and report wasted space (no deletion)", null)
+                            .setAction(() -> showTextTool("Duplicate Files",
+                                    () -> ZeroXTools.duplicateFileReport(new File(Tools.DIR_GAME_HOME)))));
                     xItems.add(new SettingItem("zx_free_space", SettingItem.TYPE_ACTION,
                             "Storage Space Check",
                             "Free space on the game and app-data volumes", null)

@@ -11,6 +11,12 @@ Package id: `com.zerolauncher.x` · version 2.0.0.
   center spark; matching monochrome themed icon and regenerated legacy
   mipmaps (`scripts/render_brand_icons.py`).
 
+## Control Modes
+- **MJ launcher controls** and **Minecraft Bedrock touch controls** presets
+  (Settings -> Controls -> Control Mode). Bedrock layout: left movement
+  joystick, right jump/sneak/sprint, mine/use/drop cluster, inventory/chat/
+  keyboard top-right, ESC/F3 top-left. The previous layout is backed up.
+
 ## Capture
 - **Screenshot modes** (`screenshot_mode`): game F2, clean game frame
   (PixelCopy of the surface), full screen including touch controls
@@ -53,6 +59,10 @@ Package id: `com.zerolauncher.x` · version 2.0.0.
 | Reset Control Layout | Restore stock controls |
 | Restore World Backup | Re-extract a worlds zip into saves/ |
 | Download Source Latency | Ping Mojang, Modrinth, Fabric, CurseForge |
+| Restore World Backup | Re-extract a worlds zip into saves/ |
+| Find Duplicated Instances | Profiles sharing one explicit game folder |
+| Find Duplicate Files | Bounded SHA-256 scan, report only |
+| Backup Mods Folder | Zip mods/ before a big change |
 | Android App / Battery Settings | Intent shortcuts |
 | What's New in X | In-app changelog |
 
