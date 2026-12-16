@@ -342,8 +342,8 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_HOVER_MOVE:
             case MotionEvent.ACTION_MOVE:
-                CallbackBridge.mouseX = (event.getX(mouseCursorIndex) * LauncherPreferences.PREF_SCALE_FACTOR);
-                CallbackBridge.mouseY = (event.getY(mouseCursorIndex) * LauncherPreferences.PREF_SCALE_FACTOR);
+                CallbackBridge.mouseX = CallbackBridge.mapTouchXToWindow(event.getX(mouseCursorIndex));
+                CallbackBridge.mouseY = CallbackBridge.mapTouchYToWindow(event.getY(mouseCursorIndex));
                 CallbackBridge.sendCursorPos(CallbackBridge.mouseX, CallbackBridge.mouseY);
                 return true;
             case MotionEvent.ACTION_SCROLL:
@@ -566,14 +566,53 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         if (supportedRate <= 0f) return;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // ALWAYS, not ONLY_IF_SEAMLESS: raising 60 -> 120 Hz is usually
+                // not seamless, and the "only if seamless" request was silently
+                // ignored, leaving the panel in 60 Hz mode. That is the
+                // "FPS locked at 60" case on high-refresh phones.
                 surface.setFrameRate(supportedRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
-                        Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+                        Surface.CHANGE_FRAME_RATE_ALWAYS);
             } else {
                 surface.setFrameRate(supportedRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
             }
             Log.i(TAG, "Game surface requested supported refresh rate: " + supportedRate + " Hz");
+            applyPreferredDisplayMode(supportedRate);
         } catch (Throwable error) {
             Log.w(TAG, "Unable to set game surface frame rate", error);
+        }
+    }
+
+    /**
+     * Ask the window for a display mode at the wanted refresh rate (same
+     * resolution). {@code Surface.setFrameRate} is only a hint on many OEM
+     * builds; {@code preferredDisplayModeId} is what actually lifts the panel
+     * out of its 60 Hz idle mode for a game.
+     */
+    private void applyPreferredDisplayMode(float desiredHz) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || desiredHz <= 0f) return;
+        Context context = getContext();
+        if (!(context instanceof Activity)) return;
+        try {
+            android.view.Window window = ((Activity) context).getWindow();
+            Display display = window.getWindowManager().getDefaultDisplay();
+            Display.Mode current = display.getMode();
+            Display.Mode best = current;
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode.getPhysicalWidth() != current.getPhysicalWidth()
+                        || mode.getPhysicalHeight() != current.getPhysicalHeight()) continue;
+                if (mode.getRefreshRate() > best.getRefreshRate() + 0.01f
+                        && mode.getRefreshRate() <= desiredHz + 0.01f) {
+                    best = mode;
+                }
+            }
+            if (best.getModeId() != current.getModeId()) {
+                android.view.WindowManager.LayoutParams params = window.getAttributes();
+                params.preferredDisplayModeId = best.getModeId();
+                window.setAttributes(params);
+                Log.i(TAG, "Preferred display mode -> " + best.getRefreshRate() + " Hz");
+            }
+        } catch (Throwable error) {
+            Log.w(TAG, "Unable to request display mode", error);
         }
     }
 

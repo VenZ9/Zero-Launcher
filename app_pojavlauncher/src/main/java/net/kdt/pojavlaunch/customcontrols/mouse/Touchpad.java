@@ -68,7 +68,11 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad, Ex
     /** Enable the touchpad */
     private void _enable(){
         setVisibility(VISIBLE);
-        placeMouseAt(currentDisplayMetrics.widthPixels / 2f, currentDisplayMetrics.heightPixels / 2f);
+        // Centre in the actual view: display metrics can differ from this view
+        // (cutouts, insets, keyboard), which started the cursor off-centre.
+        float width = getWidth() > 0 ? getWidth() : currentDisplayMetrics.widthPixels;
+        float height = getHeight() > 0 ? getHeight() : currentDisplayMetrics.heightPixels;
+        placeMouseAt(width / 2f, height / 2f);
     }
 
     /** Disable the touchpad and hides the mouse */
@@ -93,7 +97,9 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad, Ex
     }
 
     private void sendMousePosition() {
-        CallbackBridge.sendCursorPos((mMouseX * LauncherPreferences.PREF_SCALE_FACTOR), (mMouseY * LauncherPreferences.PREF_SCALE_FACTOR));
+        CallbackBridge.sendCursorPos(
+                CallbackBridge.mapTouchXToWindow(mMouseX),
+                CallbackBridge.mapTouchYToWindow(mMouseY));
     }
 
     private void updateMousePosition() {
@@ -202,8 +208,13 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad, Ex
 
     @Override
     public void applyMotionVector(float x, float y) {
-        mMouseX = Math.max(0, Math.min(currentDisplayMetrics.widthPixels, mMouseX + x * LauncherPreferences.PREF_MOUSESPEED));
-        mMouseY = Math.max(0, Math.min(currentDisplayMetrics.heightPixels, mMouseY + y * LauncherPreferences.PREF_MOUSESPEED));
+        // Bounds are the view's, not the display's: the cursor is drawn in this
+        // view, and clamping to a larger display let it drift off the game area
+        // so a click landed somewhere else than the visible pointer.
+        float maxX = getWidth() > 0 ? getWidth() : currentDisplayMetrics.widthPixels;
+        float maxY = getHeight() > 0 ? getHeight() : currentDisplayMetrics.heightPixels;
+        mMouseX = Math.max(0, Math.min(maxX, mMouseX + x * LauncherPreferences.PREF_MOUSESPEED));
+        mMouseY = Math.max(0, Math.min(maxY, mMouseY + y * LauncherPreferences.PREF_MOUSESPEED));
         updateMousePosition();
     }
 

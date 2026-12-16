@@ -98,6 +98,29 @@ public class CallbackBridge {
         return scale > 0f ? value / scale : value;
     }
 
+    /**
+     * Map a touch coordinate (view pixels) to the game window (framebuffer
+     * pixels). The game window is the fixed-size surface buffer, which is the
+     * view size scaled by the resolution ratio, so deriving the ratio from the
+     * real sizes stays correct even when rounding or a resized container makes
+     * the raw preference inaccurate. This is the single authority for the
+     * cursor mapping: the drawn cursor and the click position must agree.
+     */
+    public static float mapTouchXToWindow(float viewX) {
+        MinecraftGLSurface surface = getMinecraftGLSurface();
+        int viewWidth = surface == null ? 0 : surface.getWidth();
+        return viewWidth > 0 ? viewX * windowWidth / (float) viewWidth
+                : viewX * LauncherPreferences.PREF_SCALE_FACTOR;
+    }
+
+    /** Y counterpart of {@link #mapTouchXToWindow(float)}. */
+    public static float mapTouchYToWindow(float viewY) {
+        MinecraftGLSurface surface = getMinecraftGLSurface();
+        int viewHeight = surface == null ? 0 : surface.getHeight();
+        return viewHeight > 0 ? viewY * windowHeight / (float) viewHeight
+                : viewY * LauncherPreferences.PREF_SCALE_FACTOR;
+    }
+
     public static void sendCursorPos(float x, float y) {
         mouseX = x;
         mouseY = y;
