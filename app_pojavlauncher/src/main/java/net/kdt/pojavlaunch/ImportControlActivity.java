@@ -32,6 +32,8 @@ public class ImportControlActivity extends Activity {
     private Uri mUriData;
     private boolean mHasIntentChanged = true;
     private volatile boolean mIsFileVerified = false;
+    /** Upper bound for an imported control layout (JSON, normally a few KB). */
+    private static final long MAX_IMPORT_BYTES = 8L * 1024 * 1024;
 
     private EditText mEditText;
 
@@ -130,16 +132,24 @@ public class ImportControlActivity extends Activity {
      * Copy a the file from the Intent data with a provided name into the controlmap folder.
      */
     private void importControlFile(){
-        InputStream is;
-        try {
-            is = getContentResolver().openInputStream(mUriData);
-            OutputStream os = new FileOutputStream(Tools.CTRLMAP_PATH + "/" + "TMP_IMPORT_FILE" + ".json");
-            IOUtils.copy(is, os);
-
-            os.close();
-            is.close();
+        File tmpFile = new File(Tools.CTRLMAP_PATH + "/TMP_IMPORT_FILE.json");
+        try (InputStream is = getContentResolver().openInputStream(mUriData);
+             OutputStream os = new FileOutputStream(tmpFile)) {
+            if (is == null) throw new IOException("Cannot open import stream");
+            byte[] buffer = new byte[8192];
+            long copied = 0;
+            int read;
+            while ((read = is.read(buffer)) != -1) {
+                copied += read;
+                // A control layout is a few KB of JSON. Cap the import so an
+                // external VIEW/SEND intent cannot fill the disk.
+                if (copied > MAX_IMPORT_BYTES) throw new IOException("Control file too large");
+                os.write(buffer, 0, read);
+            }
         } catch (IOException e) {
             e.printStackTrace();
+            //noinspection ResultOfMethodCallIgnored
+            tmpFile.delete();
         }
     }
 

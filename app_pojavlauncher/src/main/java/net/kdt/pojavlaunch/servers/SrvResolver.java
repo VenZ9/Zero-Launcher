@@ -71,9 +71,11 @@ public final class SrvResolver {
         }
     }
 
+    private static final java.security.SecureRandom sRandom = new java.security.SecureRandom();
+
     private static byte[] buildQuery(String name) {
         ByteBuffer b = ByteBuffer.allocate(512);
-        int id = new Random().nextInt(0xFFFF);
+        int id = sRandom.nextInt(0xFFFF);
         b.putShort((short) id);
         b.putShort((short) 0x0100); // standard query, recursion desired
         b.putShort((short) 1);      // qdcount

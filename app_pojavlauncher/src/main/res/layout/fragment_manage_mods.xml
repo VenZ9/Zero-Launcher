@@ -70,6 +70,17 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/manage_mods_graph"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_zero_btn_ghost"
+            android:contentDescription="Mod dependencies"
+            android:padding="9dp"
+            android:src="@drawable/ic_layers"
+            app:tint="@color/zero_accent_light" />
+
+        <ImageButton
             android:id="@+id/manage_mods_add"
             android:layout_width="34dp"
             android:layout_height="34dp"

@@ -369,6 +369,14 @@ public final class Tools {
 
     public static void launchMinecraft(final AppCompatActivity activity, MinecraftAccount minecraftAccount,
                                        MinecraftProfile minecraftProfile, String versionId, int versionJavaRequirement) throws Throwable {
+        // Home ordering data: count this launch for "Most played" and drop
+        // cached instance sizes so "Largest first" refreshes next time.
+        try {
+            net.kdt.pojavlaunch.profiles.ProfileSortMode.recordLaunch(activity,
+                    LauncherPreferences.DEFAULT_PREF.getString(
+                            LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null));
+            net.kdt.pojavlaunch.profiles.ProfileSortMode.invalidateSizes();
+        } catch (Throwable ignored) {}
         int freeDeviceMemory = getFreeDeviceMemory(activity);
         int localeString;
         int freeAddressSpace = Architecture.is32BitsDevice() ? getMaxContinuousAddressSpaceSize() : -1;
@@ -407,8 +415,21 @@ public final class Tools {
         File gamedir = Tools.getGameDirPath(minecraftProfile);
         String runtimeName = Tools.pickRuntime(minecraftProfile, versionJavaRequirement);
         Runtime runtime = MultiRTUtils.forceReread(runtimeName);
-        File controlFile = minecraftProfile.controlFile == null ? new File(Tools.CTRLDEF_FILE)
-                : new File(Tools.CTRLMAP_PATH, minecraftProfile.controlFile);
+        File controlFile;
+        try {
+            controlFile = minecraftProfile.controlFile == null
+                    ? new File(Tools.CTRLDEF_FILE)
+                    : new File(Tools.CTRLMAP_PATH, minecraftProfile.controlFile).getCanonicalFile();
+            // A profile (possibly synced from another device) must not point the
+            // launch at an arbitrary JSON outside the controlmap directory.
+            String controlRoot = new File(Tools.CTRLMAP_PATH).getCanonicalPath() + File.separator;
+            if (!controlFile.getPath().startsWith(controlRoot)) {
+                Log.w("ProfileLaunch", "controlFile escapes controlmap, using default: " + minecraftProfile.controlFile);
+                controlFile = new File(Tools.CTRLDEF_FILE);
+            }
+        } catch (IOException e) {
+            controlFile = new File(Tools.CTRLDEF_FILE);
+        }
         sLaunchSnapshot = net.kdt.pojavlaunch.performance.LaunchSnapshot.create(
                 minecraftProfile, gamedir, versionId, runtimeName, Tools.LOCAL_RENDERER,
                 minecraftAccount, controlFile);

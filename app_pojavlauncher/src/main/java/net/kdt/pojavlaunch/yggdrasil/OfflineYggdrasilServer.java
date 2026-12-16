@@ -79,10 +79,16 @@ public class OfflineYggdrasilServer {
         Log.i(TAG, "Cape Hash: " + (cape != null ? cape.getHash() : "null"));
     }
 
+    /** Hard cap for a request body: this server is a localhost helper, not a file host. */
+    private static final int MAX_REQUEST_BODY = 256 * 1024;
+
     public synchronized int start() {
         if (running) return port;
         try {
-            serverSocket = new ServerSocket(0); // Binds to any free port
+            // Loopback only: the game talks to this bridge on 127.0.0.1, and
+            // nothing on the LAN should be able to read profile data or push
+            // bodies at it.
+            serverSocket = new ServerSocket(0, 50, java.net.InetAddress.getLoopbackAddress()); // Binds to any free port
             port = serverSocket.getLocalPort();
             running = true;
             serverThread = new Thread(this::runServerLoop, "OfflineYggdrasilServerThread");
@@ -137,6 +143,7 @@ public class OfflineYggdrasilServer {
              BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
              OutputStream output = socket.getOutputStream();
              BufferedOutputStream bos = new BufferedOutputStream(output)) {
+            socket.setSoTimeout(10_000);
 
             String line = reader.readLine();
             if (line == null || line.isEmpty()) return;
@@ -165,9 +172,11 @@ public class OfflineYggdrasilServer {
                 }
             }
 
-            // Read request body if present (for POST endpoints)
+            // Read request body if present (for POST endpoints). The length is
+            // clamped so a hostile header cannot allocate the heap away.
             String requestBody = null;
             if (contentLength > 0) {
+                contentLength = Math.min(contentLength, MAX_REQUEST_BODY);
                 char[] buf = new char[contentLength];
                 int totalRead = 0;
                 while (totalRead < contentLength) {

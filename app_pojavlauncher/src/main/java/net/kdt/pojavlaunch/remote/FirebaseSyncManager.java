@@ -358,13 +358,25 @@ public final class FirebaseSyncManager {
         }
         if (tvProgressText != null) tvProgressText.setText("Downloading update... 0%");
         if (progressBar != null) progressBar.setProgress(0);
+        // Updates are only ever fetched over TLS from the URL the
+        // announcement carries; a cleartext URL would let anyone on the
+        // network serve the download.
+        if (urlStr == null || !urlStr.toLowerCase(java.util.Locale.ROOT).startsWith("https://")) {
+            if (tvProgressText != null) tvProgressText.setText("Update failed: insecure URL");
+            if (btnUpdate != null) { btnUpdate.setText("RETRY"); btnUpdate.setEnabled(true); }
+            if (btnLater != null) btnLater.setVisibility(View.VISIBLE);
+            return;
+        }
 
         new Thread(() -> {
             File apkFile = null;
             try {
                 File dir = act.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                 if (dir == null || !dir.exists()) dir = act.getCacheDir();
-                apkFile = new File(dir, "Zero_Launcher_" + version + ".apk");
+                // The version string comes from the remote database: keep it
+                // from steering the file path anywhere but this directory.
+                String safeVersion = version == null ? "latest" : version.replaceAll("[^A-Za-z0-9._-]", "_");
+                apkFile = new File(dir, "Zero_Launcher_" + safeVersion + ".apk");
                 if (apkFile.exists()) apkFile.delete();
 
                 URL url = new URL(urlStr);
@@ -454,6 +466,21 @@ public final class FirebaseSyncManager {
             }
             return;
         }
+        if (!hasSameSigningCertificate(act, apkFile)) {
+            Log.e(TAG, "Refusing to install an APK that is not signed by this app's key");
+            act.runOnUiThread(() -> {
+                try {
+                    new AlertDialog.Builder(act)
+                            .setTitle("Installation Error")
+                            .setMessage("The downloaded update is not signed by the official Zero Launcher key, so it was discarded.")
+                            .setPositiveButton("OK", null)
+                            .show();
+                } catch (Throwable ignored) {}
+            });
+            //noinspection ResultOfMethodCallIgnored
+            apkFile.delete();
+            return;
+        }
         try {
             Intent installIntent = new Intent(Intent.ACTION_VIEW);
             Uri apkUri;
@@ -480,6 +507,42 @@ public final class FirebaseSyncManager {
                     } catch (Throwable ignored) {}
                 });
             }
+        }
+    }
+
+    /**
+     * True when the downloaded APK is signed by at least one certificate that
+     * also signs the installed app. Android would reject a foreign-signed
+     * update anyway; checking first gives a clear message and deletes the file.
+     */
+    private static boolean hasSameSigningCertificate(Activity act, File apkFile) {
+        try {
+            android.content.pm.PackageManager pm = act.getPackageManager();
+            android.content.pm.PackageInfo archive = pm.getPackageArchiveInfo(
+                    apkFile.getAbsolutePath(), android.content.pm.PackageManager.GET_SIGNATURES);
+            android.content.pm.PackageInfo self = pm.getPackageInfo(
+                    act.getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES);
+            if (archive == null || archive.signatures == null || self.signatures == null
+                    || archive.signatures.length == 0 || self.signatures.length == 0) return false;
+            java.util.Set<String> archiveCerts = new java.util.HashSet<>();
+            for (android.content.pm.Signature s : archive.signatures) archiveCerts.add(sha256Hex(s.toByteArray()));
+            for (android.content.pm.Signature s : self.signatures) {
+                if (archiveCerts.contains(sha256Hex(s.toByteArray()))) return true;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Could not verify update signature", t);
+        }
+        return false;
+    }
+
+    private static String sha256Hex(byte[] data) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(data);
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) sb.append(String.format(java.util.Locale.ROOT, "%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
         }
     }
 

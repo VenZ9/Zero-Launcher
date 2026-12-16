@@ -154,6 +154,26 @@ public class MinecraftDownloader {
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0, R.string.newdl_starting);
         SpeedCalculator speedCalculator = new SpeedCalculator();
 
+        // Fail before writing anything when the device cannot hold the install.
+        long estimatedBytes = 512L * 1024 * 1024;
+        if (verInfo != null) {
+            if (verInfo.assetIndex != null && verInfo.assetIndex.totalSize > 0) {
+                estimatedBytes += verInfo.assetIndex.totalSize;
+            }
+            if (verInfo.downloads != null && verInfo.downloads.get("client") != null) {
+                estimatedBytes += Math.max(0, verInfo.downloads.get("client").size);
+            }
+            if (verInfo.libraries != null) {
+                for (DependentLibrary library : verInfo.libraries) {
+                    if (library.downloads != null && library.downloads.artifact != null) {
+                        estimatedBytes += Math.max(0, library.downloads.artifact.size);
+                    }
+                }
+            }
+        }
+        net.kdt.pojavlaunch.utils.DiskSpaceGuard.ensureFreeSpace(
+                new File(Tools.DIR_GAME_NEW), estimatedBytes, "Minecraft " + versionName);
+
         mTargetJarFile = createGameJarPath(versionName);
         mScheduledDownloadTasks = new ArrayList<>();
         mDeclaredNatives = new ArrayList<>();

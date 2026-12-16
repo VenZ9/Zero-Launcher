@@ -61,22 +61,24 @@ public class ShortcutActivity extends Activity {
             return;
         }
 
-        final String profileKey = intent.getStringExtra(EXTRA_PROFILE_KEY);
         final String shortcutId = intent.getStringExtra(EXTRA_SHORTCUT_ID);
-        final ShortcutType action = resolveAction(intent);
-
-        if (profileKey == null || profileKey.isEmpty()) {
+        // Trust the registry, not the intent extras: the activity is exported,
+        // so any app could otherwise force a launch or switch the active
+        // profile. A real home-screen shortcut carries an id we created.
+        ShortcutRecord record = shortcutId == null
+                ? null : ShortcutRegistry.find(getApplicationContext(), shortcutId);
+        if (record == null || record.profileKey == null || record.profileKey.isEmpty()) {
             openLauncher(null, null);
             return;
         }
+        final String profileKey = record.profileKey;
+        final ShortcutType action = ShortcutType.fromId(record.actionId);
 
         // Record the tap so "Manage shortcuts" can sort by popularity.
-        if (shortcutId != null) {
-            try {
-                ShortcutRegistry.recordUsage(getApplicationContext(), shortcutId);
-            } catch (Exception e) {
-                Log.w(TAG, "Could not record shortcut usage", e);
-            }
+        try {
+            ShortcutRegistry.recordUsage(getApplicationContext(), shortcutId);
+        } catch (Exception e) {
+            Log.w(TAG, "Could not record shortcut usage", e);
         }
 
         // Premium boot interstitial — only real game launches get the visible
@@ -171,19 +173,6 @@ public class ShortcutActivity extends Activity {
             chip.setVisibility(android.view.View.VISIBLE);
             animateIn(chip, 60);
         }
-    }
-
-    /**
-     * Work out which action to run, tolerating shortcuts from older builds.
-     */
-    @NonNull
-    private ShortcutType resolveAction(@NonNull Intent intent) {
-        String actionId = intent.getStringExtra(EXTRA_ACTION);
-        if (actionId != null) return ShortcutType.fromId(actionId);
-
-        // Pre-multi-action shortcut: the boolean decided launch vs just open.
-        boolean autoLaunch = intent.getBooleanExtra(EXTRA_AUTO_LAUNCH, true);
-        return autoLaunch ? ShortcutType.LAUNCH : ShortcutType.OPEN_PROFILE;
     }
 
     @Nullable

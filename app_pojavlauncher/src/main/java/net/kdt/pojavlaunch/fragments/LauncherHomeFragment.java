@@ -1013,6 +1013,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 profiles.add(p);
             }
         }
+        // Sort off the UI thread: the LARGEST mode walks instance folders.
+        net.kdt.pojavlaunch.profiles.ProfileSortMode.apply(getContext(), keys, profiles);
         Tools.runOnUiThread(() -> {
             if (!isAdded()) return;
             mKeys = keys;

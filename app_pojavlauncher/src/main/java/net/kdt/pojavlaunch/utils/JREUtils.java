@@ -410,6 +410,42 @@ public class JREUtils {
         }
     }
 
+    /**
+     * Argument flags whose values are credentials. The value is either the next
+     * list element (version JSON shape: {@code --accessToken <token>}) or after
+     * an '=' ({@code --accessToken=<token>}).
+     */
+    private static boolean isSensitiveArg(String arg) {
+        if (arg == null) return false;
+        return arg.regionMatches(true, 0, "--accessToken", 0, 13)
+                || arg.regionMatches(true, 0, "--session", 0, 9)
+                || arg.regionMatches(true, 0, "--clientId", 0, 10)
+                || arg.regionMatches(true, 0, "--xuid", 0, 6)
+                || arg.regionMatches(true, 0, "--auth", 0, 6);
+    }
+
+    private static String redactArgForLog(String arg, boolean redactWhole) {
+        if (arg == null) return "null";
+        if (redactWhole) return "[REDACTED]";
+        int eq = arg.indexOf('=');
+        if (eq >= 0 && isSensitiveArg(arg)) {
+            return arg.substring(0, eq + 1) + "[REDACTED]";
+        }
+        return arg;
+    }
+
+    private static String redactArgsForLog(List<String> args) {
+        StringBuilder sb = new StringBuilder("[");
+        boolean redactNext = false;
+        for (int i = 0; i < args.size(); i++) {
+            String raw = args.get(i);
+            if (i > 0) sb.append(", ");
+            sb.append(redactArgForLog(raw, redactNext));
+            redactNext = isSensitiveArg(raw) && raw.indexOf('=') < 0;
+        }
+        return sb.append(']').toString();
+    }
+
     public static void launchJavaVM(final AppCompatActivity activity, final Runtime runtime,
                                     File gameDirectory, final List<String> JVMArgs,
                                     final String userArgsString) throws Throwable {
@@ -697,7 +733,7 @@ public class JREUtils {
 
         userArgs.addAll(JVMArgs);
         activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg,LauncherPreferences.PREF_RAM_ALLOCATION), Toast.LENGTH_SHORT).show());
-        System.out.println(JVMArgs);
+        System.out.println(redactArgsForLog(JVMArgs));
 
         initJavaRuntime(runtimeHome);
         JREUtils.setupExitMethod(activity.getApplication());
@@ -706,10 +742,16 @@ public class JREUtils {
         userArgs.add(0,"java"); //argv[0] is the program name according to C standard.
 
         try {
-            // Log final argument list for debugging
+            // Log final argument list for debugging. Credentials (access token,
+            // legacy session id, client id, xuid, authlib values) are redacted:
+            // this log lives in external storage and is uploaded to mclo.gs by
+            // the in-app log viewer.
             Logger.appendToLog("=== FINAL JVM ARGS ===");
+            boolean redactNext = false;
             for (int i = 0; i < userArgs.size(); i++) {
-                Logger.appendToLog("arg[" + i + "]: " + userArgs.get(i));
+                String raw = userArgs.get(i);
+                Logger.appendToLog("arg[" + i + "]: " + redactArgForLog(raw, redactNext));
+                redactNext = isSensitiveArg(raw) && raw.indexOf('=') < 0;
             }
             Logger.appendToLog("=== END JVM ARGS ===");
 

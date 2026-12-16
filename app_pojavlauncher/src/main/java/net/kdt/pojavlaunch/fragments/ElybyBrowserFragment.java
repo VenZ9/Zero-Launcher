@@ -59,6 +59,10 @@ public class ElybyBrowserFragment extends Fragment {
             settings.setDomStorageEnabled(true);
             settings.setLoadWithOverviewMode(true);
             settings.setUseWideViewPort(true);
+            // Login pages need JS, but nothing here should touch local files.
+            settings.setAllowFileAccess(false);
+            settings.setAllowContentAccess(false);
+            if (android.os.Build.VERSION.SDK_INT >= 26) settings.setSafeBrowsingEnabled(true);
             mWebView.setWebViewClient(new WebViewClient());
             mWebView.setWebChromeClient(new WebChromeClient());
             mWebView.loadUrl("https://ely.by/login");

@@ -83,6 +83,8 @@ public class DownloadUtils {
 
     public static void downloadFileMonitored(String urlInput, File outputFile, @Nullable byte[] buffer,
                                              Tools.DownloaderFeedback monitor) throws IOException {
+        // Wi-Fi-only mode waits here, once per file, before any socket opens.
+        DownloadThrottle.awaitWifiIfRequired();
         // RESILIENT TURBO: transient SocketTimeout/SocketException on congested
         // mobile radios must not kill a whole install. Retry with a short
         // backoff; user cancellation is never retried.
@@ -287,6 +289,7 @@ public class DownloadUtils {
                 DownloadControl.checkpoint(controlKey);
                 overall += current;
                 fos.write(buffer, 0, current);
+                DownloadThrottle.acquire(current);
                 if (monitor != null) monitor.updateProgress(overall, (int) Math.min(Integer.MAX_VALUE, length));
             }
             conn.disconnect();
@@ -438,6 +441,7 @@ public class DownloadUtils {
                             while ((n = in.read(buf)) != -1) {
                                 DownloadControl.checkpoint(controlKey);
                                 raf.write(buf, 0, n);
+                                DownloadThrottle.acquire(n);
                                 cursor += n;
                                 offsets.set(idx, cursor);
                                 long now = android.os.SystemClock.elapsedRealtime();

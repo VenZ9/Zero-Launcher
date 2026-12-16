@@ -38,6 +38,11 @@ public class ProfileLogActivity extends AppCompatActivity {
     private static final String MCLOGS_ENDPOINT = "https://api.mclo.gs/1/log";
     private static final int MAX_LINES = 25_000;
     private static final int MAX_CHARS = 10 * 1024 * 1024;
+    /** Credential flags in launch arguments: flag, separator, value. */
+    private static final java.util.regex.Pattern LAUNCH_SECRET_ARG =
+            java.util.regex.Pattern.compile(
+                    "(--(?:accessToken|session|clientId|xuid|auth\\w*))(=|\\s+)(\\S+)",
+                    java.util.regex.Pattern.CASE_INSENSITIVE);
 
     private TextView mLogText, mMeta, mZoomValue;
     private ProgressBar mLoading;
@@ -203,7 +208,20 @@ public class ProfileLogActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Strip credentials before a log leaves the device. Launch arguments carry
+     * the Minecraft access token / legacy session id next to their flag, and
+     * older logs may still contain them from builds before source-side
+     * redaction.
+     */
+    private static String redactCredentials(String content) {
+        if (content == null) return null;
+        String out = LAUNCH_SECRET_ARG.matcher(content).replaceAll("$1$2[REDACTED]");
+        return net.kdt.pojavlaunch.zero.core.ZeroSecretRedactor.redact(out);
+    }
+
     private String uploadToMclogs(String content) throws Exception {
+        content = redactCredentials(content);
         HttpURLConnection conn = (HttpURLConnection) new URL(MCLOGS_ENDPOINT).openConnection();
         conn.setRequestMethod("POST"); conn.setConnectTimeout(15000); conn.setReadTimeout(20000);
         conn.setDoOutput(true);

@@ -129,6 +129,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
+    /**
+     * Last IME height applied to the game container, in pixels. -1 forces the
+     * first layout pass through the handler even when no keyboard is visible.
+     */
+    private int mLastImeHeight = -1;
 
     /** Floating capture pill, added above the game surface only while recording. */
     private View mRecordingOverlay;
@@ -230,6 +235,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // Start the service a bit early
         ContextCompat.startForegroundService(this, gameServiceIntent);
         initLayout(R.layout.activity_basemain);
+        installImeAwareLayout();
         CallbackBridge.addGrabListener(touchpad);
         CallbackBridge.addGrabListener(minecraftGLView);
 
@@ -551,6 +557,54 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             DiscordRPC.clear();
         } catch (Throwable ignored) {}
         ContextExecutor.clearActivity();
+    }
+
+    /**
+     * Keep the Minecraft window above the soft keyboard.
+     *
+     * <p>The chat line is drawn by the game at the bottom of its GL surface, so an
+     * overlay IME hides exactly the text the player is typing. The game window is
+     * immersive/fullscreen (layout flags set), so adjustResize cannot shrink it
+     * automatically. Instead we measure the IME from the visible display frame,
+     * shrink the game container by that amount and tell GLFW the new size through
+     * the native bridge, which makes Minecraft reflow its GUI above the
+     * keyboard.</p>
+     */
+    private void installImeAwareLayout() {
+        final View root = findViewById(android.R.id.content);
+        if (root == null || mControlLayout == null) return;
+        // We handle the keyboard ourselves; otherwise the system may pan the
+        // whole game surface before our listener ever runs.
+        getWindow().setSoftInputMode(
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            if (isFinishing() || isDestroyed() || mControlLayout == null) return;
+            android.graphics.Rect visibleFrame = new android.graphics.Rect();
+            root.getWindowVisibleDisplayFrame(visibleFrame);
+            int windowHeight = root.getRootView().getHeight();
+            int imeHeight = windowHeight - visibleFrame.bottom;
+            // Small gaps are navigation-bar or rounding noise; a keyboard takes
+            // a real chunk of the screen.
+            if (imeHeight < windowHeight / 8) imeHeight = 0;
+            if (imeHeight == mLastImeHeight) return;
+            mLastImeHeight = imeHeight;
+
+            ViewGroup.LayoutParams lp = mControlLayout.getLayoutParams();
+            lp.height = imeHeight == 0
+                    ? ViewGroup.LayoutParams.MATCH_PARENT
+                    : Math.max(1, windowHeight - imeHeight);
+            mControlLayout.setLayoutParams(lp);
+            mControlLayout.requestLayout();
+            mControlLayout.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                Tools.updateWindowSize(MainActivity.this);
+                // GLFW window-size callback -> Minecraft recomputes its GUI
+                // scale, so the chat input lands directly above the keyboard.
+                CallbackBridge.sendUpdateWindowSize(
+                        CallbackBridge.physicalWidth, CallbackBridge.physicalHeight);
+                if (minecraftGLView != null) minecraftGLView.refreshSize();
+            });
+        });
     }
 
     @Override

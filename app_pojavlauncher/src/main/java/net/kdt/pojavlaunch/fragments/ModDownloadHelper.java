@@ -85,6 +85,14 @@ public class ModDownloadHelper {
 
         File destDir = getDestinationDir(context, contentType, profileKey);
         if (!destDir.exists()) destDir.mkdirs();
+        try {
+            // Worlds and packs unpack to several times their download size.
+            net.kdt.pojavlaunch.utils.DiskSpaceGuard.ensureFreeSpace(
+                    destDir, 256L * 1024 * 1024, contentType);
+        } catch (IOException e) {
+            Toast.makeText(context, e.getMessage(), Toast.LENGTH_LONG).show();
+            return;
+        }
 
         String filename = sanitizeName(name) + getFileExtension(contentType);
         File destFile = new File(destDir, filename);
@@ -127,19 +135,24 @@ public class ModDownloadHelper {
         };
 
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            context.registerReceiver(receiver, filter);
-        }
+        // The download id check is weak on its own; never let other apps spoof
+        // this broadcast, on any API level.
+        androidx.core.content.ContextCompat.registerReceiver(context, receiver, filter,
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     private static boolean extractZip(File zipFile, File destDir) {
         try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
             ZipEntry entry;
             byte[] buffer = new byte[4096];
+            final String destRoot = destDir.getCanonicalPath() + File.separator;
             while ((entry = zis.getNextEntry()) != null) {
-                File outFile = new File(destDir, entry.getName());
+                // Zip-slip guard: downloaded content must stay inside destDir.
+                File outFile = new File(destDir, entry.getName()).getCanonicalFile();
+                if (!outFile.getPath().startsWith(destRoot)) {
+                    zis.closeEntry();
+                    return false;
+                }
                 if (entry.isDirectory()) {
                     outFile.mkdirs();
                 } else {

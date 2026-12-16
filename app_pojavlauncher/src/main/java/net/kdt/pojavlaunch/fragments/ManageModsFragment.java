@@ -49,6 +49,7 @@ public class ManageModsFragment extends Fragment
         // control at all.
         ImageButton backButton  = view.findViewById(R.id.manage_mods_back);
         ImageButton addButton   = view.findViewById(R.id.manage_mods_add);
+        ImageButton graphButton = view.findViewById(R.id.manage_mods_graph);
         TextView    title       = view.findViewById(R.id.manage_mods_title);
         RecyclerView recycler   = view.findViewById(R.id.manage_mods_recycler);
         View        emptyState  = view.findViewById(R.id.manage_mods_empty);
@@ -115,6 +116,12 @@ public class ManageModsFragment extends Fragment
         itemAnimator.setSupportsChangeAnimations(false); // toggle repaints in place — no ghost flicker
         recycler.setItemAnimator(itemAnimator);
         recycler.setAdapter(adapter);
+
+        // Graph → dependency report for the installed mods.
+        if (graphButton != null) {
+            graphButton.setOnClickListener(v ->
+                    net.kdt.pojavlaunch.modloaders.ModDependencyAnalyzer.showReport(requireActivity(), getModsDir()));
+        }
 
         // Page entrance — header drops in, actions get springy press feedback.
         View header = view.findViewById(R.id.manage_mods_header);

@@ -84,6 +84,13 @@ public class ModpackInstaller {
     }
 
     public static ModLoader importModpack(File modpackFile, int apiSource, InstallFunction installFunction) throws IOException, NoSuchAlgorithmException {
+        if (modpackFile != null) {
+            // A pack expands to roughly its archive size in mods plus overrides.
+            net.kdt.pojavlaunch.utils.DiskSpaceGuard.ensureFreeSpace(
+                    new File(Tools.DIR_GAME_HOME),
+                    modpackFile.length() * 3 + 512L * 1024 * 1024,
+                    "modpack " + modpackFile.getName());
+        }
         // O3 (CS integration): the caller (LauncherActivity) already streamed the
         // DocumentsUI content into a local cache file, so everything below is
         // plain fast file I/O — no repeated content-provider opens, and the

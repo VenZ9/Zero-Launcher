@@ -149,10 +149,11 @@ public class FolderProvider extends DocumentsProvider {
 
     @Override
     public String createDocument(String parentDocumentId, String mimeType, String displayName) throws FileNotFoundException {
-        File newFile = new File(parentDocumentId, displayName);
+        File parent = getFileForDocId(parentDocumentId);
+        File newFile = resolveChild(parent, displayName);
         int noConflictId = 2;
         while (newFile.exists()) {
-            newFile = new File(parentDocumentId, displayName + " (" + noConflictId++ + ")");
+            newFile = resolveChild(parent, displayName + " (" + noConflictId++ + ")");
         }
         try {
             boolean succeeded;
@@ -177,7 +178,7 @@ public class FolderProvider extends DocumentsProvider {
         File sourceFile = getFileForDocId(documentId);
         File sourceParent = sourceFile.getParentFile();
         if(sourceParent == null) throw new FileNotFoundException("Cannot rename root");
-        File targetFile = new File(getDocIdForFile(sourceParent) + "/" + displayName);
+        File targetFile = resolveChild(sourceParent, displayName);
         if(!sourceFile.renameTo(targetFile)){
             throw new FileNotFoundException("Couldn't rename the document with id" + documentId);
         }
@@ -186,8 +187,9 @@ public class FolderProvider extends DocumentsProvider {
 
     @Override
     public String moveDocument(String sourceDocumentId, String sourceParentDocumentId, String targetParentDocumentId) throws FileNotFoundException {
-        File sourceFile = getFileForDocId(sourceParentDocumentId + sourceDocumentId);
-        File targetFile = new File(targetParentDocumentId + sourceDocumentId);
+        File sourceFile = getFileForDocId(sourceDocumentId);
+        File targetParent = getFileForDocId(targetParentDocumentId);
+        File targetFile = resolveChild(targetParent, sourceFile.getName());
         if(!sourceFile.renameTo(targetFile)){
             throw new FileNotFoundException("Failed to move the document with id " + sourceFile.getPath());
         }
@@ -196,7 +198,7 @@ public class FolderProvider extends DocumentsProvider {
 
     @Override
     public void removeDocument(String documentId, String parentDocumentId) throws FileNotFoundException {
-        deleteDocument(parentDocumentId + "/" + documentId);
+        deleteDocument(documentId);
     }
 
     @Override
@@ -264,7 +266,12 @@ public class FolderProvider extends DocumentsProvider {
 
     @Override
     public boolean isChildDocument(String parentDocumentId, String documentId) {
-        return documentId.startsWith(parentDocumentId);
+        try {
+            String parent = getFileForDocId(parentDocumentId).getCanonicalPath() + File.separator;
+            return getFileForDocId(documentId).getCanonicalPath().startsWith(parent);
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     /**
@@ -279,11 +286,43 @@ public class FolderProvider extends DocumentsProvider {
 
     /**
      * Get the file given a document id (the reverse of {@link #getDocIdForFile(File)}).
+     *
+     * <p>Document ids are absolute paths, so containment is enforced here: a
+     * caller holding a grant for one folder must not escape it with {@code ..}
+     * and reach accounts, preferences or other app data.</p>
      */
-    private static File getFileForDocId(String docId) throws FileNotFoundException {
+    private File getFileForDocId(String docId) throws FileNotFoundException {
         final File f = new File(docId);
+        try {
+            String root = BASE_DIR.getCanonicalPath();
+            String path = f.getCanonicalPath();
+            if (!path.equals(root) && !path.startsWith(root + File.separator)) {
+                throw new FileNotFoundException("Document outside launcher storage");
+            }
+        } catch (IOException e) {
+            throw new FileNotFoundException("Unresolvable document id: " + docId);
+        }
         if (!f.exists()) throw new FileNotFoundException(f.getAbsolutePath() + " not found");
         return f;
+    }
+
+    /** Resolve a user-supplied display name inside a parent directory, rejecting traversal. */
+    private File resolveChild(File parent, String displayName) throws FileNotFoundException {
+        if (displayName == null || displayName.isEmpty()
+                || displayName.contains("/") || displayName.contains("\\")
+                || displayName.equals(".") || displayName.equals("..")) {
+            throw new FileNotFoundException("Invalid document name");
+        }
+        try {
+            File child = new File(parent, displayName).getCanonicalFile();
+            String parentRoot = parent.getCanonicalPath() + File.separator;
+            if (!child.getPath().startsWith(parentRoot)) {
+                throw new FileNotFoundException("Document name escapes parent");
+            }
+            return child;
+        } catch (IOException e) {
+            throw new FileNotFoundException("Unresolvable document name: " + displayName);
+        }
     }
 
     private static String getMimeType(File file) {

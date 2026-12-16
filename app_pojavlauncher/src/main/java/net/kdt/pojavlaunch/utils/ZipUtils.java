@@ -38,13 +38,19 @@ public class ZipUtils {
      */
     public static void zipExtract(ZipFile zipFile, String dirName, File destination) throws IOException {
         Enumeration<? extends ZipEntry> zipEntries = zipFile.entries();
+        final String destinationRoot = destination.getCanonicalPath() + File.separator;
 
         int dirNameLen = dirName.length();
         while(zipEntries.hasMoreElements()) {
             ZipEntry zipEntry = zipEntries.nextElement();
             String entryName = zipEntry.getName();
             if(!entryName.startsWith(dirName) || zipEntry.isDirectory()) continue;
-            File zipDestination = new File(destination, entryName.substring(dirNameLen));
+            File zipDestination = new File(destination, entryName.substring(dirNameLen)).getCanonicalFile();
+            // Zip-slip guard: an entry such as "../../shared_prefs/x.xml" must
+            // never escape the extraction directory.
+            if (!zipDestination.getPath().startsWith(destinationRoot)) {
+                throw new IOException("Zip entry escapes destination: " + entryName);
+            }
             FileUtils.ensureParentDirectory(zipDestination);
             try (InputStream inputStream = zipFile.getInputStream(zipEntry);
                  OutputStream outputStream = new FileOutputStream(zipDestination)) {

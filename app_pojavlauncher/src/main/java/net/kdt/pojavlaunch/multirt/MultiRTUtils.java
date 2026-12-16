@@ -237,6 +237,7 @@ public class MultiRTUtils {
 
     private static void uncompressTarXZ(final InputStream tarFileInputStream, final File dest) throws IOException {
         net.kdt.pojavlaunch.utils.FileUtils.ensureDirectory(dest);
+        final String destRoot = dest.getCanonicalPath() + File.separator;
 
         byte[] buffer = new byte[131072]; // TURBO: big blocks make JRE unpack visibly faster
         TarArchiveInputStream tarIn = new TarArchiveInputStream(
@@ -250,13 +251,25 @@ public class MultiRTUtils {
             // publishProgress(null, "Unpacking " + tarEntry.getName());
             ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, 100, R.string.global_unpacking, tarEntryName);
 
-            File destPath = new File(dest, tarEntry.getName());
+            File destPath = new File(dest, tarEntryName).getCanonicalFile();
+            // Tar-slip guard: runtime archives must never write outside their
+            // runtime directory (this path unpacks downloaded archives).
+            if (!destPath.getPath().startsWith(destRoot)) {
+                Log.w("MultiRT", "Skipping tar entry outside runtime dir: " + tarEntryName);
+                tarEntry = tarIn.getNextTarEntry();
+                continue;
+            }
             net.kdt.pojavlaunch.utils.FileUtils.ensureParentDirectory(destPath);
             if (tarEntry.isSymbolicLink()) {
                 try {
-                    // android.system.Os
-                    // Libcore one support all Android versions
-                    Os.symlink(tarEntry.getName(), tarEntry.getLinkName());
+                    // Only link to targets that stay inside the runtime dir.
+                    String linkName = tarEntry.getLinkName();
+                    File linkTarget = new File(destPath.getParentFile(), linkName).getCanonicalFile();
+                    if (linkTarget.getPath().startsWith(destRoot)) {
+                        Os.symlink(linkName, destPath.getAbsolutePath());
+                    } else {
+                        Log.w("MultiRT", "Skipping symlink escaping runtime dir: " + tarEntryName + " -> " + linkName);
+                    }
                 } catch (Throwable e) {
                     Log.e("MultiRT", e.toString());
                 }

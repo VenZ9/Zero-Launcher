@@ -1122,6 +1122,15 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mHdrRuntime = view.findViewById(R.id.vprof_hdr_runtime_text);
         mHdrLastPlayed = view.findViewById(R.id.vprof_hdr_lastplayed_text);
         mHdrSize = view.findViewById(R.id.vprof_hdr_size_text);
+        if (mHdrSize != null) {
+            // The size chip doubles as the entry point to the storage breakdown.
+            mHdrSize.setOnClickListener(v -> {
+                if (mProfileKey == null) return;
+                Bundle args = new Bundle();
+                args.putString(StorageAnalyzerFragment.ARG_PROFILE_KEY, mProfileKey);
+                navigateToFragment(StorageAnalyzerFragment.class, StorageAnalyzerFragment.TAG, args);
+            });
+        }
         mScrollView = view.findViewById(R.id.vprof_studio_scroll);
         mHeroContainer = null; // v4: hero banner removed (was the scroll-jank source)
         mRamSeekbar = view.findViewById(R.id.vprof_ram_seekbar);

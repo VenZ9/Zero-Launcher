@@ -105,7 +105,10 @@ public class LauncherPreferenceFragment extends Fragment
     /** Keys shown on the four simple pages (filtered out of Advanced so nothing appears twice). */
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
+            net.kdt.pojavlaunch.profiles.ProfileSortMode.PREF_KEY,
             "downloadSource", "force_english", "verifyManifest", "notification_permission_request",
+            net.kdt.pojavlaunch.utils.DownloadThrottle.PREF_WIFI_ONLY,
+            net.kdt.pojavlaunch.utils.DownloadThrottle.PREF_SPEED_LIMIT,
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "renderer", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -762,6 +765,12 @@ public class LauncherPreferenceFragment extends Fragment
                 items.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                         "Animations", "Turn launcher animations on or off", "full")
                         .setDropdownOptions(new String[]{"On", "Off"}, new String[]{"full", "off"}));
+                items.add(new SettingItem(net.kdt.pojavlaunch.profiles.ProfileSortMode.PREF_KEY,
+                        SettingItem.TYPE_DROPDOWN,
+                        "Instance order", "How instances are sorted on Home", "custom")
+                        .setDropdownOptions(
+                                new String[]{"Custom order", "Recently played", "Most played", "Largest first", "Name (A-Z)"},
+                                new String[]{"custom", "recent", "most_played", "largest", "name"}));
                 items.add(new SettingItem("launcher_transition_style", SettingItem.TYPE_DROPDOWN,
                         "Page transitions", "How screens move when you navigate", "slide")
                         .setDropdownOptions(new String[]{"Slide (Default)", "Zoom", "Jelly Bounce", "Bounce", "Fade", "None"},
@@ -772,6 +781,15 @@ public class LauncherPreferenceFragment extends Fragment
                 items.add(new SettingItem("downloadSource", SettingItem.TYPE_DROPDOWN,
                         "Download server", "Where game files are downloaded from", "default")
                         .setDropdownOptions(new String[]{"Default", "Mirror (China)"}, new String[]{"default", "china"}));
+                items.add(new SettingItem(net.kdt.pojavlaunch.utils.DownloadThrottle.PREF_WIFI_ONLY,
+                        SettingItem.TYPE_SWITCH,
+                        "Wi-Fi only downloads", "Wait for Wi-Fi instead of using mobile data", false));
+                items.add(new SettingItem(net.kdt.pojavlaunch.utils.DownloadThrottle.PREF_SPEED_LIMIT,
+                        SettingItem.TYPE_DROPDOWN,
+                        "Download speed limit", "Cap how much bandwidth downloads use", "0")
+                        .setDropdownOptions(
+                                new String[]{"Unlimited", "1 MB/s", "2 MB/s", "5 MB/s", "10 MB/s"},
+                                new String[]{"0", "1", "2", "5", "10"}));
                 items.add(new SettingItem("force_english", SettingItem.TYPE_SWITCH,
                         "Force English", "Override system language to English", false));
                 items.add(new SettingItem("verifyManifest", SettingItem.TYPE_SWITCH,
@@ -1188,6 +1206,12 @@ public class LauncherPreferenceFragment extends Fragment
 
                 case "Maintenance":
                     List<SettingItem> advItems = new ArrayList<>();
+                    advItems.add(new SettingItem("storage_analyzer", SettingItem.TYPE_ACTION,
+                            "Storage analyzer",
+                            "See what takes space and clean logs, crash reports and caches",
+                            null).setAction(() -> Tools.swapFragment(requireActivity(),
+                            net.kdt.pojavlaunch.fragments.StorageAnalyzerFragment.class,
+                            net.kdt.pojavlaunch.fragments.StorageAnalyzerFragment.TAG, null)));
                     advItems.add(new SettingItem("check_for_update_adv_btn", SettingItem.TYPE_ACTION,
                             "Check for Update",
                             "Check online for the latest Zero Launcher release",

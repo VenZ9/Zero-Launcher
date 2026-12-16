@@ -13,8 +13,10 @@ import static net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_SCALE_FACTOR;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -32,6 +34,8 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
     private final android.os.Handler mSessionStatsHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private TextView mSessionFps;
+    /** Live progress line for the 60 second benchmark. */
+    private TextView mBenchmarkStatus;
     private final Runnable mSessionStatsTick = new Runnable() {
         @Override public void run() {
             if (mSessionFps == null || mDialogContent == null
@@ -77,6 +81,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mSessionFps.setTextColor(0xFFB9A0E8); mSessionFps.setTextSize(12);
         mSessionFps.setPadding(12, 8, 12, 8);
         if (mDialogContent instanceof ViewGroup) ((ViewGroup) mDialogContent).addView(mSessionFps, 0);
+        addBenchmarkRow();
         mSessionStatsHandler.removeCallbacks(mSessionStatsTick);
         mSessionStatsHandler.post(mSessionStatsTick);
         Tools.runOnUiThread(() -> {
@@ -85,10 +90,37 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         });
     }
 
+    /** One-tap 60 second benchmark next to the live FPS readout. */
+    private void addBenchmarkRow() {
+        if (!(mDialogContent instanceof ViewGroup)) return;
+        Context ctx = mDialogContent.getContext();
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(12, 0, 12, 6);
+
+        TextView run = new TextView(ctx);
+        run.setText("BENCHMARK 60s");
+        run.setTextSize(11);
+        run.setTextColor(0xFFA78BFA);
+        run.setBackgroundResource(R.drawable.bg_zero_btn_ghost);
+        run.setPadding(14, 8, 14, 8);
+        run.setOnClickListener(v -> net.kdt.pojavlaunch.performance.BenchmarkSession.start(ctx, mBenchmarkStatus));
+
+        mBenchmarkStatus = new TextView(ctx);
+        mBenchmarkStatus.setTextColor(0xFF71717A);
+        mBenchmarkStatus.setTextSize(11);
+
+        row.addView(run);
+        row.addView(mBenchmarkStatus);
+        ((ViewGroup) mDialogContent).addView(row, 1);
+    }
+
     @Override
     protected void onDestroy() {
         mSessionStatsHandler.removeCallbacks(mSessionStatsTick);
         mSessionFps = null;
+        mBenchmarkStatus = null;
         removeListeners();
     }
 
