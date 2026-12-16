@@ -187,7 +187,7 @@
             android:launchMode="singleTop"
             android:process=":game"
             android:screenOrientation="sensorLandscape"
-            android:windowSoftInputMode="adjustNothing" />
+            android:windowSoftInputMode="adjustResize" />
 
         <provider
             android:name=".scoped.FolderProvider"
