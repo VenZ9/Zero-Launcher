@@ -43,7 +43,7 @@ public final class SchedulingPolicy {
 
     /** Thread names worth boosting on a Minecraft client; matched case-insensitively. */
     private static final String[] RENDER_THREAD_NAMES = {
-            "render thread", "client main thread", "main", "sodium", "egl", "gl4es", "zink",
+            "render thread", "client main", "main", "sodium", "egl", "gl4es", "zink",
             "lwjgl", "server thread"
     };
 
@@ -150,7 +150,14 @@ public final class SchedulingPolicy {
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            int threadsBefore = touched.size();
             scanThreads();
+            // The ADPF session covers a fixed tid list: when the JVM spawns game
+            // threads after begin(), the session must be rebuilt to include them.
+            if (touched.size() != threadsBefore) {
+                closeHintSession();
+                openHintSession();
+            }
             List<Runnable> copy;
             synchronized (tickListeners) {
                 copy = new ArrayList<>(tickListeners);
@@ -318,7 +325,14 @@ public final class SchedulingPolicy {
         try {
             android.view.Display d = null;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                d = appContext.getDisplay();
+                if (appContext instanceof Activity) {
+                    d = appContext.getDisplay();
+                } else {
+                    // Application.getDisplay() throws on API 30+: go through DisplayManager.
+                    android.hardware.display.DisplayManager dm =
+                            (android.hardware.display.DisplayManager) appContext.getSystemService(android.content.Context.DISPLAY_SERVICE);
+                    if (dm != null) d = dm.getDisplay(android.view.Display.DEFAULT_DISPLAY);
+                }
             } else if (appContext instanceof Activity) {
                 d = ((Activity) appContext).getWindowManager().getDefaultDisplay();
             }

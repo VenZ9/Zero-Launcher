@@ -279,7 +279,7 @@ public final class RendererSafety {
         final String safeLabel = rendererLabel(activity, switched ? safe : renderer);
         final String finalSafe = safe;
         activity.runOnUiThread(() -> {
-            if (activity.isFinishing()) return;
+            if (activity.isFinishing() || activity.isDestroyed()) return;
             String msg = switched
                     ? activity.getString(R.string.renderer_native_fallback_message, safeLabel)
                     : activity.getString(R.string.renderer_native_fallback_no_alt_message, safeLabel);
