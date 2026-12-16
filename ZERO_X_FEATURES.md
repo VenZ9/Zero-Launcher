@@ -51,6 +51,8 @@ Package id: `com.zerolauncher.x` · version 2.0.0.
 | Backup Controls / Options | Control layouts zip, `options.txt` copy |
 | Enable / Disable All Mods | Bulk mod toggles |
 | Reset Control Layout | Restore stock controls |
+| Restore World Backup | Re-extract a worlds zip into saves/ |
+| Download Source Latency | Ping Mojang, Modrinth, Fabric, CurseForge |
 | Android App / Battery Settings | Intent shortcuts |
 | What's New in X | In-app changelog |
 

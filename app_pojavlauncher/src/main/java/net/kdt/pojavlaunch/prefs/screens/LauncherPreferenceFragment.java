@@ -1570,6 +1570,23 @@ public class LauncherPreferenceFragment extends Fragment
                             "Storage Space Check",
                             "Free space on the game and app-data volumes", null)
                             .setAction(() -> showTextTool("Storage", ZeroXTools::freeSpaceReport)));
+                    xItems.add(new SettingItem("zx_source_latency", SettingItem.TYPE_ACTION,
+                            "Download Source Latency",
+                            "Reachability and ping for Mojang, Modrinth, Fabric and CurseForge", null)
+                            .setAction(() -> showTextTool("Download Sources",
+                                    ZeroXTools::sourceLatencyReport)));
+                    xItems.add(new SettingItem("zx_restore_worlds", SettingItem.TYPE_ACTION,
+                            "Restore World Backup",
+                            "Extract a worlds-*.zip back into saves/ (existing files are kept)", null)
+                            .setAction(() -> showBackupPicker("Restore worlds", "worlds-", ".zip",
+                                    file -> new AlertDialog.Builder(requireContext())
+                                            .setTitle("Restore " + file.getName() + "?")
+                                            .setMessage("Files are written into the active instance's saves/ folder. Existing worlds are not deleted.")
+                                            .setPositiveButton("Restore", (d, w) -> showTextTool(
+                                                    "Worlds Restore",
+                                                    () -> ZeroXTools.restoreWorldBackup(file)))
+                                            .setNegativeButton(android.R.string.cancel, null)
+                                            .show())));
                     xItems.add(new SettingItem("zx_open_screenshots", SettingItem.TYPE_ACTION,
                             "Open Screenshots Folder",
                             "PNGs captured by the game or the launcher", null)

@@ -28,6 +28,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -708,6 +709,73 @@ public final class ZeroXTools {
         } catch (Throwable t) {
             openAppSettings(ctx);
         }
+    }
+
+    /** Restores a worlds-*.zip into the active instance's saves/ (existing files are kept). */
+    @NonNull
+    public static String restoreWorldBackup(@NonNull File zipFile) throws Exception {
+        File saves = new File(activeGameDir(), "saves");
+        String root = saves.getCanonicalPath() + File.separator;
+        int restored = 0;
+        try (java.util.zip.ZipInputStream zis =
+                     new java.util.zip.ZipInputStream(new FileInputStream(zipFile))) {
+            java.util.zip.ZipEntry entry;
+            byte[] buf = new byte[64 * 1024];
+            while ((entry = zis.getNextEntry()) != null) {
+                String name = entry.getName();
+                if (!name.startsWith("saves/")) continue;
+                String rel = name.substring("saves/".length());
+                if (rel.isEmpty() || !net.kdt.pojavlaunch.zero.core.ZeroArchiveSafety.isSafeRelativePath(rel)) continue;
+                File out = new File(saves, rel).getCanonicalFile();
+                if (!out.getPath().startsWith(root)) continue; // zip-slip guard
+                if (entry.isDirectory()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    out.mkdirs();
+                    continue;
+                }
+                File parent = out.getParentFile();
+                //noinspection ResultOfMethodCallIgnored
+                if (parent != null) parent.mkdirs();
+                try (OutputStream os = new FileOutputStream(out)) {
+                    int n;
+                    while ((n = zis.read(buf)) != -1) os.write(buf, 0, n);
+                }
+                restored++;
+            }
+        }
+        return restored + " world file(s) restored into\n" + saves;
+    }
+
+    /** Reachability + latency of the services a launch talks to. */
+    @NonNull
+    public static String sourceLatencyReport() {
+        String[][] sources = {
+                {"Mojang", "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"},
+                {"Modrinth", "https://api.modrinth.com/v2/tag/game_version"},
+                {"Fabric", "https://meta.fabricmc.net/v2/versions"},
+                {"CurseForge", "https://api.curseforge.com/v1/games"},
+        };
+        StringBuilder sb = new StringBuilder();
+        for (String[] source : sources) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new java.net.URL(source[1]).openConnection();
+                conn.setConnectTimeout(4000);
+                conn.setReadTimeout(6000);
+                conn.setRequestProperty("User-Agent", "ZeroLauncherX/health");
+                long start = android.os.SystemClock.elapsedRealtime();
+                int code = conn.getResponseCode();
+                long ms = android.os.SystemClock.elapsedRealtime() - start;
+                sb.append(source[0]).append(": HTTP ").append(code)
+                        .append("  ·  ").append(ms).append(" ms").append('\n');
+            } catch (Throwable t) {
+                sb.append(source[0]).append(": unreachable (")
+                        .append(t.getClass().getSimpleName()).append(')').append('\n');
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+        return sb.toString().trim();
     }
 
     // ───────────────────────── sharing ─────────────────────────
