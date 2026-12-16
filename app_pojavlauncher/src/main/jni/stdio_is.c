@@ -25,6 +25,7 @@ static int pfd[2];
 static pthread_t logger;
 static jmethodID logger_onEventLogged;
 static volatile jobject logListener = NULL;
+static pthread_mutex_t logListener_mutex = PTHREAD_MUTEX_INITIALIZER;
 static int latestlog_fd = -1;
 
 
@@ -45,15 +46,22 @@ static void *logger_thread() {
     ssize_t  rsize;
     char buf[2050];
     while((rsize = read(pfd[0], buf, sizeof(buf)-1)) > 0) {
+        buf[rsize] = 0x00; // terminate before recordBuffer() scans the string
         bool shouldRecordString = recordBuffer(buf, rsize); //record with newline int latestlog
         if(buf[rsize-1]=='\n') {
-            rsize=rsize-1; //truncate
+            buf[rsize-1]=0x00; //truncate
         }
-        buf[rsize]=0x00;
-        if(shouldRecordString && logListener != NULL) {
-            writeString = (*env)->NewStringUTF(env, buf); //send to app without newline
-            (*env)->CallVoidMethod(env, logListener, logger_onEventLogged, writeString);
-            (*env)->DeleteLocalRef(env, writeString);
+        if(shouldRecordString) {
+            pthread_mutex_lock(&logListener_mutex);
+            jobject listener = logListener != NULL
+                    ? (*env)->NewLocalRef(env, logListener) : NULL;
+            pthread_mutex_unlock(&logListener_mutex);
+            if(listener != NULL) {
+                writeString = (*env)->NewStringUTF(env, buf); //send to app without newline
+                (*env)->CallVoidMethod(env, listener, logger_onEventLogged, writeString);
+                (*env)->DeleteLocalRef(env, writeString);
+                (*env)->DeleteLocalRef(env, listener);
+            }
         }
     }
     (*dvm)->DetachCurrentThread(dvm);
@@ -77,25 +85,29 @@ Java_net_kdt_pojavlaunch_Logger_begin(JNIEnv *env, __attribute((unused)) jclass 
     setvbuf(stderr, 0, _IONBF, 0); // make stderr unbuffered
 
     /* create the pipe and redirect stdout and stderr */
-    pipe(pfd);
+    if (pipe(pfd) != 0) {
+        (*env)->ThrowNew(env, ioeClass, strerror(errno));
+        return;
+    }
     dup2(pfd[1], 1);
     dup2(pfd[1], 2);
 
     /* open latestlog.txt for writing */
     const char* logFilePath = (*env)->GetStringUTFChars(env, logPath, NULL);
     latestlog_fd = open(logFilePath, O_WRONLY | O_TRUNC);
+    (*env)->ReleaseStringUTFChars(env, logPath, logFilePath);
     if(latestlog_fd == -1) {
-        latestlog_fd = 0;
         (*env)->ThrowNew(env, ioeClass, strerror(errno));
         return;
     }
-    (*env)->ReleaseStringUTFChars(env, logPath, logFilePath);
 
     /* spawn the logging thread */
     int result = pthread_create(&logger, 0, logger_thread, 0);
     if(result != 0) {
         close(latestlog_fd);
+        latestlog_fd = -1;
         (*env)->ThrowNew(env, ioeClass, strerror(result));
+        return;
     }
     pthread_detach(logger);
 }
@@ -143,19 +155,28 @@ JNIEXPORT void JNICALL Java_net_kdt_pojavlaunch_Logger_appendToLog(JNIEnv *env, 
     (*env)->GetStringUTFRegion(env, text, 0, (*env)->GetStringLength(env, text), newChars);
     newChars[appendStringLength] = '\n';
     newChars[appendStringLength+1] = 0;
-    if(recordBuffer(newChars, appendStringLength+1) && logListener != NULL) {
-        (*env)->CallVoidMethod(env, logListener, logger_onEventLogged, text);
+    if(recordBuffer(newChars, appendStringLength+1)) {
+        pthread_mutex_lock(&logListener_mutex);
+        jobject listener = logListener != NULL
+                ? (*env)->NewLocalRef(env, logListener) : NULL;
+        pthread_mutex_unlock(&logListener_mutex);
+        if(listener != NULL) {
+            (*env)->CallVoidMethod(env, listener, logger_onEventLogged, text);
+            (*env)->DeleteLocalRef(env, listener);
+        }
     }
 }
 
 JNIEXPORT void JNICALL
 Java_net_kdt_pojavlaunch_Logger_setLogListener(JNIEnv *env, __attribute((unused)) jclass clazz, jobject log_listener) {
+    pthread_mutex_lock(&logListener_mutex);
     jobject logListenerLocal = logListener;
     if(log_listener == NULL) {
         logListener = NULL;
     }else{
         logListener = (*env)->NewGlobalRef(env, log_listener);
     }
+    pthread_mutex_unlock(&logListener_mutex);
     if(logListenerLocal != NULL) (*env)->DeleteGlobalRef(env, logListenerLocal);
 }
 

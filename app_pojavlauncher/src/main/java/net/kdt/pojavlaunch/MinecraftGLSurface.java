@@ -658,9 +658,10 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
 
         new Thread(() -> {
             try {
-                // Wait until the listener is attached
+                // Wait until the listener is attached. A while loop: wait() can wake
+                // spuriously, and a single if() then dereferenced null.
                 synchronized(mSurfaceReadyListenerLock) {
-                    if(mSurfaceReadyListener == null) mSurfaceReadyListenerLock.wait();
+                    while(mSurfaceReadyListener == null) mSurfaceReadyListenerLock.wait();
                 }
 
                 mSurfaceReadyListener.isReady();

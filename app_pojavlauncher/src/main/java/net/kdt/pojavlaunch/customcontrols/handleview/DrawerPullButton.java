@@ -30,7 +30,7 @@ public class DrawerPullButton extends View {
 
     private void init() {
         // The in-game drawer handle is the only settings affordance on screen, so it
-        // now carries the Zero Launcher mark instead of a generic system gear.
+        // now carries the Zero Launcher X mark instead of a generic system gear.
         // No tint: the logo is two-tone (#E6E9EE ring + #A78BFA beam).
         mDrawable = VectorDrawableCompat.create(getResources(), R.drawable.ic_zero_handle, null);
         setAlpha(0.95f); setClickable(true); setFocusable(true);

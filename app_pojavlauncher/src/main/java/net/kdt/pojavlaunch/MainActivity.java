@@ -541,6 +541,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // We bound to GameService in onCreate; a destroyed activity that stays
+        // bound leaks the service connection (and the activity with it).
+        try {
+            unbindService(this);
+        } catch (IllegalArgumentException ignored) {
+            // Not bound (or already unbound) - nothing to release.
+        }
         stopRecordingOverlayTicker();
         // A destroyed game activity must not leave a projection running over a black screen.
         if (ScreenCaptureService.isRecording()) {
@@ -1176,7 +1183,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (NumberFormatException e) { folder.mkdir(); }
 
         if (hasMods("sodium"))
-            Logger.appendToLog("WARNING: Sodium is being used. Zero Launcher supports it, but if you encounter visual glitches or crashes, report them in our community!");
+            Logger.appendToLog("WARNING: Sodium is being used. Zero Launcher X supports it, but if you encounter visual glitches or crashes, report them in our community!");
         Tools.printLauncherInfo(versionId, Tools.isValidString(minecraftProfile.javaArgs) ? minecraftProfile.javaArgs : LauncherPreferences.PREF_CUSTOM_JAVA_ARGS, Tools.getTotalDeviceMemory(this));
         if(Tools.LOCAL_RENDERER.equals("opengles_mobileglues")) {
             try {
@@ -1207,7 +1214,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             String presenceVersion = DiscordRPC.versionLabel(
                     minecraftProfile != null ? minecraftProfile.lastVersionId : versionId);
             DiscordRPC.updatePresence("Playing Minecraft", "Version: " + presenceVersion,
-                    null, "Zero Launcher");
+                    null, "Zero Launcher X");
         } catch (Throwable ignored) {}
         Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
         //Note that we actually stall in the above function, even if the game crashes. But let's be safe.

@@ -77,7 +77,10 @@ public class OptiFineDownloadTask implements Runnable, Tools.DownloaderFeedback,
             if(runCatching()) mListener.onDownloadFinished(mDestinationFile);
             else notifyUnavailableOnce();   // never fail silently
         }catch (IOException e) {
-            mListener.onDownloadError(e);
+            if (!mListenerNotified) {
+                mListenerNotified = true;
+                mListener.onDownloadError(e);
+            }
         }
         ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
     }

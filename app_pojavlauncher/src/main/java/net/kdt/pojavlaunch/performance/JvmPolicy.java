@@ -126,6 +126,10 @@ public final class JvmPolicy {
         if (policy.experimentalJvmFlags && policy.mode == PerformanceMode.MAXIMUM && policy.game.isModern()
                 && (policy.gcPlan == PerformancePolicy.GcPlan.G1_LOW_PAUSE
                 || policy.gcPlan == PerformancePolicy.GcPlan.G1_THROUGHPUT)) {
+            // G1NewSizePercent/G1MaxNewSizePercent are experimental flags: without
+            // this unlock HotSpot refuses to start. MANAGED_JVM_PREFIXES purges any
+            // user-supplied unlock first, so it must be emitted here.
+            out.add("-XX:+UnlockExperimentalVMOptions");
             out.add("-XX:G1NewSizePercent=40");
             out.add("-XX:G1MaxNewSizePercent=60");
         }

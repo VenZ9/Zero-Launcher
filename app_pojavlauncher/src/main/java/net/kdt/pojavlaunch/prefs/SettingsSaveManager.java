@@ -37,10 +37,12 @@ public class SettingsSaveManager {
         if (draftPrefs.contains(key)) {
             Object value = draftPrefs.getAll().get(key);
             putInEditor(editor, key, value);
+            editor.commit();
+            SharedSettings.mirror(context, key, value);
         } else {
             editor.remove(key);
+            editor.commit();
         }
-        editor.commit();
     }
 
     public static void commitChanges(Context context) {
@@ -54,6 +56,9 @@ public class SettingsSaveManager {
             putInEditor(editor, key, value);
         }
         editor.commit();
+        // The draft is the source of truth for a bulk save, so mirror every shared
+        // key into the cross-process file too - otherwise :game keeps stale values.
+        SharedSettings.mirrorAll(context, draftPrefs.getAll());
         LauncherPreferences.loadPreferences(context);
     }
 

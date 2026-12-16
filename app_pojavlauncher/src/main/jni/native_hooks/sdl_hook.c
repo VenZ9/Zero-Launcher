@@ -15,7 +15,13 @@ static bool custom_SDL_InitSubSystem_Func(uint32_t flags) {
     // Call notifyLauncher on SDL_InitSubSystem, this sets up all the JNI stuff needed by SDL.
     JNIEnv *dvm_env;
     dvm_env = get_attached_env(pojav_environ->dalvikJavaVMPtr);
-    if (dvm_env == ((void *) 0)) {printf("SDL_InitSubSystem notify to launcher-side integration failed!\n");}
+    if (dvm_env == NULL) {
+        printf("SDL_InitSubSystem notify to launcher-side integration failed!\n");
+        // Still run the original init; only the launcher notification is lost.
+        bool r = BYTEHOOK_CALL_PREV(custom_SDL_InitSubSystem_Func, SDL_InitSubSystem_Func, flags);
+        BYTEHOOK_POP_STACK();
+        return r;
+    }
 
     // Just in case of bozo
     jint safeFlags;

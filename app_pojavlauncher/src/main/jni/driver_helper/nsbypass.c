@@ -58,15 +58,20 @@ static void* find_branch_label(void* func_start) {
     // round down the pointer to get the start of the function's page
     void* func_page_start = (void*)(((uintptr_t)func_start) & ~(page_size-1));
     // remap to r-x to bypass "execute only" protections on MIUI
-    mprotect(func_page_start, page_size, PROT_READ | PROT_EXEC);
+    if (mprotect(func_page_start, page_size, PROT_READ | PROT_EXEC) != 0) {
+        return NULL;
+    }
     uint32_t* bl_addr = func_start;
     // search for the "branch to label" opcode
     while((*bl_addr & OP_MS) != BL_OP) {
         bl_addr++; // walk through memory until we find it or die
     }
     // offset the address to find where the "branch to label" instrunction
-    // points to.
-    return ((char*)bl_addr) + (*bl_addr & BL_IM) * 4;
+    // points to. BL immediates are signed and relative, so sign-extend the
+    // 26-bit field before scaling by 4 (a plain mask drops the sign bit and
+    // jumps forward on backward branches).
+    int32_t bl_offset = ((int32_t)(*bl_addr << 6)) >> 6;
+    return ((char*)bl_addr) + bl_offset * 4;
 }
 
 bool linker_ns_load(const char* lib_search_path) {
@@ -75,8 +80,16 @@ bool linker_ns_load(const char* lib_search_path) {
     return false;
 #else
     loader_dlopen_t loader_dlopen = find_branch_label(&dlopen);
-    // reprotecting the functions removes protection from indirect jumps
-    mprotect(loader_dlopen, page_size, PROT_WRITE | PROT_READ | PROT_EXEC);
+    if (loader_dlopen == NULL) {
+        return false;
+    }
+    // reprotecting the functions removes protection from indirect jumps;
+    // mprotect needs a page-aligned address, and the function may straddle
+    // the page boundary.
+    void* ld_page = (void*)(((uintptr_t)loader_dlopen) & ~(page_size-1));
+    if (mprotect(ld_page, page_size * 2, PROT_WRITE | PROT_READ | PROT_EXEC) != 0) {
+        return false;
+    }
     void* ld_android_handle = loader_dlopen("ld-android.so", RTLD_LAZY, &dlopen);
     if(ld_android_handle == NULL) {
         return false;
@@ -132,12 +145,11 @@ bool patch_elf_soname(int patchfd, int realfd, uint16_t patchid) {
     if(fstat(realfd, &realstat)) return false;
     if(ftruncate64(patchfd, realstat.st_size) == -1) return false;
     char* target = mmap(NULL, realstat.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, patchfd, 0);
-    if(!target) return false;
+    if(target == MAP_FAILED) return false;
     if(read(realfd, target, realstat.st_size) != realstat.st_size) {
         munmap(target, realstat.st_size);
         return false;
     }
-    close(realfd);
 
 
     ELF_EHDR *ehdr = (ELF_EHDR*)target;
@@ -161,6 +173,7 @@ bool patch_elf_soname(int patchfd, int realfd, uint16_t patchid) {
             }
         }
     }
+    munmap(target, realstat.st_size);
     return false;
 }
 
@@ -171,7 +184,8 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
     char pathbuf[PATH_MAX];
     static uint16_t patch_id;
     int patch_fd, real_fd;
-    snprintf(pathbuf,PATH_MAX,"%s/%d_p.so", tmpdir, patch_id);
+    uint16_t this_patch_id = patch_id++;
+    snprintf(pathbuf,PATH_MAX,"%s/%d_p.so", tmpdir, this_patch_id);
     patch_fd = open(pathbuf, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR);
     if(patch_fd == -1) return NULL;
     snprintf(pathbuf,PATH_MAX,"%s/%s", SEARCH_PATH, name);
@@ -180,9 +194,10 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
         close(patch_fd);
         return NULL;
     }
-    if(!patch_elf_soname(patch_fd, real_fd, patch_id)) {
+    bool patched = patch_elf_soname(patch_fd, real_fd, this_patch_id);
+    close(real_fd);
+    if(!patched) {
         close(patch_fd);
-        close(real_fd);
         return NULL;
     }
     android_dlextinfo extinfo;
@@ -190,6 +205,9 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
     extinfo.library_fd = patch_fd;
     extinfo.library_namespace = driver_namespace;
     snprintf(pathbuf, PATH_MAX, "/proc/self/fd/%d", patch_fd);
-    return android_dlopen_ext(pathbuf, flags, &extinfo);
+    void* result = android_dlopen_ext(pathbuf, flags, &extinfo);
+    // android_dlopen_ext maps the library itself; the fd is no longer needed.
+    close(patch_fd);
+    return result;
 #endif
 }

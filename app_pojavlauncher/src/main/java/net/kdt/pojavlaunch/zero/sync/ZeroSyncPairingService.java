@@ -163,7 +163,8 @@ public final class ZeroSyncPairingService {
             offer.base64SharedKey = params.get("k");
             offer.expiresAtEpochMs = Long.parseLong(params.get("exp"));
             offer.pairingCode = params.get("c");
-            if (!ZeroId.isSafeIdentifier(offer.deviceId) || offer.host == null || offer.port <= 0) {
+            if (!ZeroId.isSafeIdentifier(offer.deviceId) || offer.host == null || offer.port <= 0
+                    || offer.pairingCode == null || offer.pairingCode.trim().isEmpty()) {
                 return ZeroResult.fail(ZeroError.Code.VALIDATION_FAILED, COMP, "Incomplete pairing URI fields");
             }
             byte[] keyBytes = decodeBase64Url(offer.base64SharedKey);
@@ -184,8 +185,8 @@ public final class ZeroSyncPairingService {
             return ZeroResult.fail(ZeroError.Code.UNAUTHORIZED_PEER, COMP,
                     "Pairing QR/code expired; ask peer to generate a fresh code");
         }
-        if (offer.pairingCode != null && userEnteredCode != null
-                && !offer.pairingCode.equals(userEnteredCode.trim())) {
+        if (offer.pairingCode == null || userEnteredCode == null
+                || !offer.pairingCode.equals(userEnteredCode.trim())) {
             return ZeroResult.fail(ZeroError.Code.UNAUTHORIZED_PEER, COMP,
                     "Verification code mismatch; pairing aborted");
         }

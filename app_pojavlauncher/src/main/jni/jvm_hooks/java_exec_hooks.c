@@ -30,7 +30,14 @@ static void replaceLibPathInEnvBlock(JNIEnv *env, jbyteArray* envBlock, jint* en
         env_block_replacement_warning = true;
     }
     char envStr[1024];
-    jsize new_envl = snprintf(envStr, sizeof(envStr) / sizeof(char), "LD_LIBRARY_PATH=%s%cPATH=%s", directory, 0 ,directory) + 1;
+    int written = snprintf(envStr, sizeof(envStr), "LD_LIBRARY_PATH=%s%cPATH=%s", directory, 0, directory);
+    // snprintf returns the untruncated length; using it to size the JNI array
+    // would read past envStr for long paths.
+    if (written < 0 || (size_t) written >= sizeof(envStr)) {
+        printf("exec_hooks WARN: env block too long for LD_LIBRARY_PATH\n");
+        return;
+    }
+    jsize new_envl = (jsize) written + 1;
     jbyteArray newBlock = (*env)->NewByteArray(env, new_envl);
     (*env)->SetByteArrayRegion(env, newBlock, 0, new_envl, (jbyte*) envStr);
     *envBlock = newBlock;
@@ -42,12 +49,18 @@ static void replaceLibPathInEnvBlock(JNIEnv *env, jbyteArray* envBlock, jint* en
  * which is used to handle the "open" command and "ffmpeg" invocations
  */
 static jint hooked_ProcessImpl_forkAndExec(JNIEnv *env, jobject process, jint mode, jbyteArray helperpath, jbyteArray prog, jbyteArray argBlock, jint argc, jbyteArray envBlock, jint envc, jbyteArray dir, jintArray std_fds, jboolean redirectErrorStream) {
-    const char *pProg = (char *)((*env)->GetByteArrayElements(env, prog, NULL));
-    const char* pProgBaseName = basename(pProg);
+    jsize progLen = (*env)->GetArrayLength(env, prog);
+    char *progCopy = (char *) malloc((size_t) progLen + 1);
+    if (progCopy == NULL) return -1;
+    (*env)->GetByteArrayRegion(env, prog, 0, progLen, (jbyte *) progCopy);
+    progCopy[progLen] = '\0';
+    // basename() may modify its input, so run it on our private copy -
+    // never on the Java byte[] elements buffer.
+    const char* pProgBaseName = basename(progCopy);
     const size_t basename_len = strlen(pProgBaseName);
-    char prog_basename[basename_len];
+    char prog_basename[basename_len + 1];
     memcpy(&prog_basename, pProgBaseName, basename_len + 1);
-    (*env)->ReleaseByteArrayElements(env, prog, (jbyte *)pProg, 0);
+    free(progCopy);
 
     if(strcmp(prog_basename, "xdg-open") == 0) {
         // When invoking xdg-open, send the open URL into Android
@@ -63,7 +76,13 @@ static jint hooked_ProcessImpl_forkAndExec(JNIEnv *env, jobject process, jint mo
         // they may interfere with ffmpeg dependencies.
         const char* ffmpeg_path = getenv("POJAV_FFMPEG_PATH");
         if(ffmpeg_path != NULL) {
-            replaceLibPathInEnvBlock(env, &envBlock, &envc, dirname(ffmpeg_path));
+            // dirname() mutates its argument in place; passing getenv() storage
+            // truncated ffmpeg_path before it was converted below.
+            char* ffmpegCopy = strdup(ffmpeg_path);
+            if (ffmpegCopy != NULL) {
+                replaceLibPathInEnvBlock(env, &envBlock, &envc, dirname(ffmpegCopy));
+                free(ffmpegCopy);
+            }
             prog = stringToBytes(env, ffmpeg_path);
         }
     }

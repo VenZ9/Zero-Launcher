@@ -64,7 +64,7 @@ public final class UpdateChecker {
             conn.setConnectTimeout(TIMEOUT_MS);
             conn.setReadTimeout(TIMEOUT_MS);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
-            conn.setRequestProperty("User-Agent", "ZeroLauncher/" + BuildConfig.VERSION_NAME);
+            conn.setRequestProperty("User-Agent", "ZeroLauncherX/" + BuildConfig.VERSION_NAME);
 
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) {

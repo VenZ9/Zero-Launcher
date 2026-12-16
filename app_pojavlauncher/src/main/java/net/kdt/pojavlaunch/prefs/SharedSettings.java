@@ -59,6 +59,22 @@ public final class SharedSettings {
             "timeLongPressTrigger",
             "resolutionRatio",
             "renderer",
+            // performance engine + renderer toggles read by the game process
+            "perfMode",
+            "force_vsync",
+            "mg_renderer_setting_fsr",
+            "alternate_surface",
+            "perfGcStrategy",
+            "perfGcPauseMs",
+            "perfTargetHz",
+            "perfThermalGuard",
+            "perfShaderCacheMb",
+            "perfCodeCacheMb",
+            "perfStringDedup",
+            "perfAlwaysPreTouch",
+            "perfExperimentalFlags",
+            "perfMesaGlthread",
+            "perfMesaNoError",
             // written by the game process during launch
             "allocation",
     };

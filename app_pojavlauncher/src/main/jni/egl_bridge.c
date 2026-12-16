@@ -174,13 +174,21 @@ int pojavInitOpenGL() {
             setenv("MESA_ANDROID_NO_KMS_SWRAST", "1", 1);
         }
         set_gl_bridge_tbl();
-    } else if (strcmp(renderer, "vulkan_zink") == 0) {
+    } else if (strcmp(renderer, "vulkan_zink") == 0
+            || strcmp(renderer, "gallium_freedreno") == 0
+            || strcmp(renderer, "gallium_panfrost") == 0) {
         pojav_environ->config_renderer = RENDERER_VK_ZINK;
-        load_vulkan();
-        setenv("GALLIUM_DRIVER","zink",1);
+        if (strcmp(renderer, "vulkan_zink") == 0) {
+            load_vulkan();
+            setenv("GALLIUM_DRIVER","zink",1);
+        }
+        // Freedreno/Panfrost load their own Mesa driver; setting
+        // GALLIUM_DRIVER=zink here would override the user's choice.
         set_osm_bridge_tbl();
     } else printf("EGLBridge: Renderer was not configured as a bridge. Consider adding \"opengles\" to the start of renderer name if it crashes");
-    if(br_init()) {
+    // br_init is a bridge-table function pointer: an unconfigured renderer
+    // leaves it NULL, and calling it used to SIGSEGV before the game started.
+    if(br_init != NULL && br_init()) {
         br_setup_window();
     }
     return 0;
@@ -216,7 +224,9 @@ EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
             if (renderer == NULL) renderer = "opengles2";
             if (strncmp("opengles", renderer, 8) == 0) {
                 pojav_environ->config_renderer = RENDERER_GL4ES;
-            } else if (strcmp(renderer, "vulkan_zink") == 0) {
+            } else if (strcmp(renderer, "vulkan_zink") == 0
+                    || strcmp(renderer, "gallium_freedreno") == 0
+                    || strcmp(renderer, "gallium_panfrost") == 0) {
                 pojav_environ->config_renderer = RENDERER_VK_ZINK;
             }
             /* Nothing to do: initialization is called in pojavCreateContext */

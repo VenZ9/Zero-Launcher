@@ -143,8 +143,14 @@ public final class ZeroProfileValidator {
             String loaderLower = record.modLoader.trim().toLowerCase(Locale.ROOT);
             String mcLower = record.mcVersionId.trim().toLowerCase(Locale.ROOT);
             // Warn/error if a profile declares one loader while pointing at an incompatible explicit version ID.
+            // "neoforge" contains "forge", so match the most specific loader first and skip
+            // a plain "forge" comparison for NeoForge version IDs.
             for (String other : new String[]{"fabric", "forge", "neoforge", "quilt"}) {
-                if (!other.equals(loaderLower) && mcLower.contains(other)) {
+                if (other.equals(loaderLower)) continue;
+                boolean versionHasLoader = "forge".equals(other)
+                        ? mcLower.contains("forge") && !mcLower.contains("neoforge")
+                        : mcLower.contains(other);
+                if (versionHasLoader) {
                     issues.add(new ValidationIssue(IssueSeverity.ERROR, IssueCategory.ENVIRONMENT,
                             "Mod loader (" + record.modLoader + ") conflicts with version ID (" + record.mcVersionId + ")"));
                 }

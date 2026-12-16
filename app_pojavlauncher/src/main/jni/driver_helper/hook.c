@@ -27,13 +27,13 @@ __attribute__((visibility("default"), used)) void app__pojav_linkerhook_pass_han
 }
 
 __attribute__((visibility("default"), used)) void *android_dlopen_ext(const char *filename, int flags, const android_dlextinfo *extinfo) {
-    if(!strstr(filename, "vulkan."))
+    if(filename == NULL || !strstr(filename, "vulkan."))
         return android_dlopen_ext_p(filename, flags, extinfo, &android_dlopen_ext);
     return ready_handle;
 }
 
 __attribute__((visibility("default"), used)) void *android_load_sphal_library(const char *filename, int flags) {
-    if(strstr(filename, "vulkan.")) {
+    if(filename != NULL && strstr(filename, "vulkan.")) {
         return ready_handle;
     }
     //printf("__loader_android_get_exported_namespace = %p\n__loader_android_dlopen_ext = %p\n", __loader_android_get_exported_namespace,

@@ -20,7 +20,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
- * Isometric 3D voxel showcase view for the Zero Launcher Hero card.
+ * Isometric 3D voxel showcase view for the Zero Launcher X Hero card.
  *
  * Renders floating purple/violet and dark obsidian isometric voxel cubes
  * with fine wireframe face subdivisions over an isometric base plane and

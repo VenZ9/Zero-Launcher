@@ -329,7 +329,7 @@ public class CallbackBridge {
                         // Notifies SDL of native surface res which is needed for proper input handling
                         SDLActivity.getSDLSurface().surfaceChanged();
                     }
-                    Logger.appendToLog("Zero Launcher: SDL support enabled!");
+                    Logger.appendToLog("Zero Launcher X: SDL support enabled!");
                     return true;
                 }
         }

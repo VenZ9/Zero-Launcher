@@ -217,12 +217,22 @@ public class CapeRepository {
         return list;
     }
 
+    /** Cape ids become file names; reject anything that could escape the collection dir. */
+    @Nullable
+    private static String safeCapeFileId(@Nullable String capeId) {
+        if (capeId == null || capeId.isEmpty()) return null;
+        if (capeId.contains("/") || capeId.contains("\\") || capeId.contains("..")) return null;
+        return capeId;
+    }
+
     public synchronized boolean isCapeSaved(@NonNull CapeItem item) {
         return isCapeSaved(item.getId());
     }
 
     public synchronized boolean isCapeSaved(@NonNull String capeId) {
-        File file = new File(mCollectionDir, capeId + ".png");
+        String safeId = safeCapeFileId(capeId);
+        if (safeId == null) return false;
+        File file = new File(mCollectionDir, safeId + ".png");
         if (file.exists()) return true;
         List<CapeItem> list = getCollectionCapes();
         for (CapeItem ci : list) {
@@ -239,7 +249,11 @@ public class CapeRepository {
                     public void onBitmapLoaded(Bitmap bitmap) {
                         mExecutor.execute(() -> {
                             try {
-                                File targetPng = new File(mCollectionDir, item.getId() + ".png");
+                                String safeId = safeCapeFileId(item.getId());
+                                if (safeId == null) {
+                                    throw new IllegalArgumentException("Unsafe cape id");
+                                }
+                                File targetPng = new File(mCollectionDir, safeId + ".png");
                                 try (FileOutputStream fos = new FileOutputStream(targetPng)) {
                                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
                                 }
@@ -290,7 +304,9 @@ public class CapeRepository {
 
     public synchronized void removeFromCollection(@NonNull String capeId) {
         try {
-            File targetPng = new File(mCollectionDir, capeId + ".png");
+            String safeId = safeCapeFileId(capeId);
+            if (safeId == null) return;
+            File targetPng = new File(mCollectionDir, safeId + ".png");
             if (targetPng.exists()) targetPng.delete();
 
             List<CapeItem> collection = getCollectionCapes();

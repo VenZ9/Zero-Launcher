@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.Random;
-import java.util.Set;
 
 public class ProfileFixer {
     private static final Random random = new Random();
@@ -24,7 +23,7 @@ public class ProfileFixer {
             );
             JSONObject profilesArray = minecraftProfiles.getJSONObject("profiles");
             profileName = findProfileName(profileName, profilesArray);
-            oldProfile = profileName != null ? minecraftProfiles.getJSONObject(profileName) : null;
+            oldProfile = profileName != null ? profilesArray.getJSONObject(profileName) : null;
         }catch (IOException | JSONException e) {
             System.out.println("Failed to store Forge profile: "+e);
         }
@@ -61,21 +60,21 @@ public class ProfileFixer {
             }
     }
 
-    private static void fixupModpackProfile(String profileId, String expectedVersionId, JSONObject profilesArray) {
+    private static void fixupModpackProfile(String profileId, String expectedVersionId, JSONObject profilesArray) throws JSONException {
         System.out.println("Fixing up modpack profile version ID...");
         JSONObject modloaderProfile = profilesArray.optJSONObject(profileId);
         if(modloaderProfile == null) {
-            System.out.println("Failed to find the modloader profile, keys:" + profilesArray.keySet().toString());
+            System.out.println("Failed to find the modloader profile, keys:" + keysOf(profilesArray).toString());
             return;
         }
         String modloaderVersionId = modloaderProfile.optString("lastVersionId");
         if(modloaderVersionId == null) {
-            System.out.println("Failed to find the modloader profile version, keys:" + modloaderProfile.keySet().toString());
+            System.out.println("Failed to find the modloader profile version, keys:" + keysOf(modloaderProfile).toString());
             return;
         }
         System.out.println("Expected version ID: "+expectedVersionId+" Modloader version ID: "+modloaderVersionId);
         if(expectedVersionId.equals(modloaderVersionId)) return;
-        for(String profileKey : profilesArray.keySet()) {
+        for(String profileKey : keysOf(profilesArray)) {
             if(profileKey.equals(profileId)) continue;
             JSONObject profile = profilesArray.getJSONObject(profileKey);
             if(!expectedVersionId.equals(profile.optString("lastVersionId"))) continue;
@@ -84,8 +83,15 @@ public class ProfileFixer {
         }
     }
 
+    private static java.util.List<String> keysOf(JSONObject obj) {
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        java.util.Iterator<String> it = obj.keys();
+        while (it.hasNext()) keys.add(it.next());
+        return keys;
+    }
+
     private static String findProfileName(String profileId, JSONObject profilesArray) {
-        Set<String> profiles = profilesArray.keySet();
+        java.util.List<String> profiles = keysOf(profilesArray);
         for(String profile : profiles) {
             if(profile.equalsIgnoreCase(profileId)) return profile;
         }

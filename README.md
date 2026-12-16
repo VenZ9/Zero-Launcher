@@ -1,6 +1,6 @@
 <div align="center">
 
-# Zero Launcher
+# Zero Launcher X
 
 ### Premium Minecraft: Java Edition for Android
 
@@ -18,9 +18,9 @@
 
 ## Overview
 
-**Zero Launcher** (`com.zerolauncher.app`) runs **Minecraft: Java Edition** on Android phones, tablets, and handhelds. It pairs a native ARM64 runtime with selectable graphics translation backends and a hardware-aware JVM tuner, wrapped in a dark **Obsidian / Electric Violet** interface built for touch.
+**Zero Launcher X** (`com.zerolauncher.x`) runs **Minecraft: Java Edition** on Android phones, tablets, and handhelds. It pairs a native ARM64 runtime with selectable graphics translation backends and a hardware-aware JVM tuner, wrapped in a dark **Obsidian / Electric Violet** interface built for touch.
 
-Zero Launcher is an independent open-source project. It is not affiliated with Mojang Studios or Microsoft. A valid Minecraft: Java Edition account is required to join online servers.
+Zero Launcher X is an independent open-source project. It is not affiliated with Mojang Studios or Microsoft. A valid Minecraft: Java Edition account is required to join online servers.
 
 ---
 
@@ -30,7 +30,7 @@ Zero Launcher is an independent open-source project. It is not affiliated with M
 The launcher inspects the device's CPU cores, RAM, and thermal profile and derives a safe launch policy: heap sizing, garbage-collector selection, JIT code-cache limits, `ActiveProcessorCount`, and optional thermal/ADPF hints. Explicit user or profile JVM arguments always win.
 
 ### Renderer Safe Mode
-Every renderer choice is tracked per profile. If Minecraft fails twice in a row with the same renderer, Zero Launcher offers a one-tap switch to a compatible fallback (`opengles2` → `opengles3_KW` → `opengles3_ltw` → `opengles_mobileglues`). Native EGL/JVM bootstrap failures are caught before they can hard-crash the process, the profile is updated automatically, and the player is told to reopen the game. The crash streak clears on a clean exit or a deliberate renderer change.
+Every renderer choice is tracked per profile. If Minecraft fails twice in a row with the same renderer, Zero Launcher X offers a one-tap switch to a compatible fallback (`opengles2` → `opengles3_KW` → `opengles3_ltw` → `opengles_mobileglues`). Native EGL/JVM bootstrap failures are caught before they can hard-crash the process, the profile is updated automatically, and the player is told to reopen the game. The crash streak clears on a clean exit or a deliberate renderer change.
 
 ### Discord Rich Presence
 Show off your game status with dynamic Rich Presence, including the Minecraft version, playtime timer, and community links.
@@ -57,7 +57,7 @@ Enable **e4mc** per profile to host a Minecraft LAN world without port forwardin
 
 1. Download the latest signed APK from **[GitHub Releases](https://github.com/VenZ9/Zero-Launcher/releases)**.
 2. Allow installation from your browser or file manager when prompted.
-3. Open Zero Launcher, sign in with Microsoft (or add a local/ Ely.by account), create an instance, and press **Play**.
+3. Open Zero Launcher X, sign in with Microsoft (or add a local/ Ely.by account), create an instance, and press **Play**.
 
 **Requirements:** Android 5.0 (API 21) or newer. ARM64 devices are recommended for the MobileGlues/ANGLE path.
 
@@ -76,8 +76,8 @@ Enable **e4mc** per profile to host a Minecraft LAN world without port forwardin
 | Gradle | 8.13 (wrapper included) |
 
 ```bash
-git clone --recursive https://github.com/VenZ9/Zero-Launcher.git
-cd Zero-Launcher
+git clone --recursive https://github.com/VenZ9/Zero-Launcher-X.git
+cd Zero-Launcher-X
 
 # Debug APK
 ./gradlew :app_pojavlauncher:assembleDebug
@@ -91,12 +91,12 @@ cd Zero-Launcher
 
 Release signing is optional for local builds. Set `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` to sign with your own keystore; CI does the same from GitHub Secrets.
 
-The GitHub Actions workflow (`.github/workflows/build.yml`) builds **only a signed release APK**, runs R8/ProGuard minification, and uploads it as the `ZeroLauncher-Release` artifact.
+The GitHub Actions workflow (`.github/workflows/build.yml`) builds **only a signed release APK**, runs R8/ProGuard minification, and uploads it as the `ZeroLauncherX-Release` artifact.
 
 ---
 
 ## License
 
-Zero Launcher is released under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Zero Launcher X is released under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 Built on the work of the open-source community, including **PojavLauncher**, **Amethyst**, and **CS Launcher Plus**. Renderer binaries retain their upstream licenses and notices.

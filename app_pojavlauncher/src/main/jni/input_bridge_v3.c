@@ -176,9 +176,10 @@ void pojavStartPumping() {
     size_t counter = atomic_load_explicit(&pojav_environ->eventCounter, memory_order_acquire);
     size_t index = pojav_environ->outEventIndex;
 
-    unsigned targetIndex = index + counter;
-    if (targetIndex >= EVENT_WINDOW_SIZE)
-        targetIndex -= EVENT_WINDOW_SIZE;
+    // Modulo, not a single subtraction: if the producer ran ahead by more than
+    // one full window the old code left targetIndex outside the ring and the
+    // pump loop never terminated.
+    size_t targetIndex = (index + counter) % EVENT_WINDOW_SIZE;
 
     // Only accessed by one unique thread, no need for atomic store
     pojav_environ->inEventCount = counter;
@@ -203,7 +204,7 @@ void pojavStopPumping() {
     pojav_environ->outEventIndex = pojav_environ->outTargetIndex;
 
     // New events may have arrived while pumping, so remove only the difference before the start and end of execution
-    atomic_fetch_sub_explicit(&pojav_environ->eventCounter, pojav_environ->inEventCount, memory_order_acquire);
+    atomic_fetch_sub_explicit(&pojav_environ->eventCounter, pojav_environ->inEventCount, memory_order_release);
     // Make sure the next frame won't send mouse or monitor updates if it's unnecessary
     pojav_environ->shouldUpdateMouse = false;
     // Only reset the update flag if the monitor size was consumed by pojavStartPumping. This
@@ -250,6 +251,11 @@ Java_org_lwjgl_glfw_GLFW_glfwSetCursorPos(__attribute__((unused)) JNIEnv *env, _
 
 
 void sendData(int type, int i1, int i2, int i3, int i4) {
+    // Drop instead of overwriting unread events: without this the counter can
+    // run past the ring size and the consumer's index math wraps incorrectly.
+    if (atomic_load_explicit(&pojav_environ->eventCounter, memory_order_acquire) >= EVENT_WINDOW_SIZE) {
+        return;
+    }
     GLFWInputEvent *event = &pojav_environ->events[pojav_environ->inEventIndex];
     event->type = type;
     event->i1 = i1;
@@ -260,7 +266,8 @@ void sendData(int type, int i1, int i2, int i3, int i4) {
     if (++pojav_environ->inEventIndex >= EVENT_WINDOW_SIZE)
         pojav_environ->inEventIndex -= EVENT_WINDOW_SIZE;
 
-    atomic_fetch_add_explicit(&pojav_environ->eventCounter, 1, memory_order_acquire);
+    // Release: the event fields above must be visible before the counter bump.
+    atomic_fetch_add_explicit(&pojav_environ->eventCounter, 1, memory_order_release);
 }
 
 void critical_set_stackqueue(jboolean use_input_stack_queue) {

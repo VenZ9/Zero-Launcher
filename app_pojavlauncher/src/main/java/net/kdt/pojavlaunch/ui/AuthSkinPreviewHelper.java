@@ -18,7 +18,7 @@ import net.kdt.pojavlaunch.R;
 
 /**
  * Shared controller for the split-pane 3D skin preview card used across all
- * Zero Launcher authentication screens (Local, Microsoft, Ely.by).
+ * Zero Launcher X authentication screens (Local, Microsoft, Ely.by).
  */
 public final class AuthSkinPreviewHelper {
 

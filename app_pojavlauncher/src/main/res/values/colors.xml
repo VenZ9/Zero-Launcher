@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Zero Launcher Design System (Purple/Violet) -->
+    <!-- Zero Launcher X Design System (Purple/Violet) -->
     <color name="zero_bg">#09090B</color>
     <color name="zero_surface">#18181B</color>
     <color name="zero_surface_elevated">#202026</color>
@@ -86,7 +86,7 @@
     <color name="ar_text_primary">#E0F7FA</color>
     <color name="ar_text_secondary">#80C8D4</color>
 
-    <!-- ── Zero Launcher Premium Theme (Dark Gaming Theme) ── -->
+    <!-- ── Zero Launcher X Premium Theme (Dark Gaming Theme) ── -->
     <!-- Base backgrounds -->
     <color name="bg_primary">@color/zero_bg</color>
     <color name="bg_launcher_dark">@color/zero_bg</color>

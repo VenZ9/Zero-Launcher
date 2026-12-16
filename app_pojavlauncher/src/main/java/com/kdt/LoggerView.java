@@ -411,7 +411,7 @@ public class LoggerView extends ConstraintLayout {
         ClipboardManager clipboard =
                 (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
-            clipboard.setPrimaryClip(ClipData.newPlainText("Zero Launcher game log", text));
+            clipboard.setPrimaryClip(ClipData.newPlainText("Zero Launcher X game log", text));
         }
         Toast.makeText(getContext(), R.string.cs_log_copied, Toast.LENGTH_SHORT).show();
     }
@@ -424,7 +424,7 @@ public class LoggerView extends ConstraintLayout {
         }
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
-        send.putExtra(Intent.EXTRA_SUBJECT, "Zero Launcher — Game Log");
+        send.putExtra(Intent.EXTRA_SUBJECT, "Zero Launcher X — Game Log");
         send.putExtra(Intent.EXTRA_TEXT, text);
         try {
             getContext().startActivity(Intent.createChooser(

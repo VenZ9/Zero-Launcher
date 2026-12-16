@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zero Launcher premium progress bar: cyan accent fill on dark surface track -->
+<!-- Zero Launcher X premium progress bar: cyan accent fill on dark surface track -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Dark surface track with subtle border -->

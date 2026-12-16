@@ -1012,11 +1012,11 @@ public class LauncherActivity extends BaseActivity {
             // so pass the activity explicitly or init() would see null.
             DiscordRPC.init(this, DiscordRPC.DEFAULT_APP_ID);
             DiscordRPC.updatePresence("In Launcher", "Version: " + presenceVersion,
-                    null, "Zero Launcher");
+                    null, "Zero Launcher X");
         } catch (Throwable ignored) {}
     }
 
-    /** Cinematic Zero Launcher startup reveal animation (skippable on tap). */
+    /** Cinematic Zero Launcher X startup reveal animation (skippable on tap). */
     private void showWelcomeBack() {
         if (mWelcomeShown || isFinishing() || isDestroyed()) return;
         if (!hasWindowFocus()) {

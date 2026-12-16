@@ -74,7 +74,11 @@ public class NativesExtractor {
                 // Entry name is actually the full path, so we need to strip the path before extraction
                 entryName = FileUtils.getFileName(entryName);
                 // getFileName may make the file name null, avoid that case.
-                if(entryName == null || LIBRARY_BLACKLIST.contains(entryName)) continue;
+                if(entryName == null) continue;
+                // getFileName keeps the leading separator of "/libopenal.so", while the
+                // blacklist holds bare names - normalize before comparing.
+                if(entryName.startsWith("/")) entryName = entryName.substring(1);
+                if(LIBRARY_BLACKLIST.contains(entryName)) continue;
 
                 processEntry(entryCopyStream, entry, new File(mDestinationDir, entryName), buffer);
             }

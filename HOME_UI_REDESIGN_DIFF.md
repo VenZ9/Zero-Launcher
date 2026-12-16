@@ -20,7 +20,7 @@ Audited facts this proposal is based on:
 
 | Removed menu item | New home | Reached by |
 |---|---|---|
-| About Zero Launcher | Left dock (already exists) | `lh_nav_about` |
+| About Zero Launcher X | Left dock (already exists) | `lh_nav_about` |
 | Skin Studio | Left dock (**new**) | `lh_nav_skin` |
 | View Launch Logs | Top bar, next to account chip (**new**) | `lh_btn_logs` |
 | All Instances | Manager card menu (already exists) | "Manage Instances" → `InstancePickerFragment` |
@@ -240,7 +240,7 @@ The click body is the **exact existing** `openProfileLogs()` used by the old "Vi
 -        float dp = getResources().getDisplayMetrics().density;
 -
 -        LinearLayout panel = createPopupPanel(ctx, dp);
--        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_nav_about, "About Zero Launcher",
+-        panel.addView(menuRow(ctx, dp, R.drawable.ic_zero_nav_about, "About Zero Launcher X",
 -                () -> navigateTo(AboutFragment.class, AboutFragment.TAG, null)));
 -        panel.addView(menuRow(ctx, dp, R.drawable.ic_profile_player, "Skin Studio",
 -                () -> navigateTo(SkinLibraryOverviewFragment.class, SkinLibraryOverviewFragment.TAG, null)));

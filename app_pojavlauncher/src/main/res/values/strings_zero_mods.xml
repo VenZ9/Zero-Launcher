@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Zero Launcher — Mods, Browser & Download Manager strings -->
+    <!-- Zero Launcher X — Mods, Browser & Download Manager strings -->
     <string name="zero_mods_browse_subtitle">Mods, resource packs and shaders for this profile</string>
     <string name="zero_mods_storefront_kicker">STOREFRONT</string>
     <string name="zero_mods_download_title">Download Mods</string>

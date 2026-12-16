@@ -37,13 +37,14 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Zero Launcher — Firebase real-time sync (admin panel driven).
+ * Zero Launcher X — Firebase real-time sync (admin panel driven).
  *
  * Uses the official Firebase SDK (google-services.json):
  *   • announcements  → /announcements/{id}   (popup / card / page, markdown)
@@ -62,6 +63,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class FirebaseSyncManager {
 
     private static final String TAG = "FirebaseSync";
+
+    /** API 21-safe stand-in for java.util.function.Consumer (API 24+). */
+    private interface JsonCallback {
+        void accept(JSONObject obj);
+    }
     private static final String PREF = "firebase_sync";
     private static final String PREF_ENABLED = "firebase_sync_enabled";
     private static final String PREF_URL = "firebase_db_url";
@@ -180,7 +186,7 @@ public final class FirebaseSyncManager {
     }
 
     private static void attach(FirebaseDatabase db, String path,
-                               java.util.function.Consumer<JSONObject> onData) {
+                               JsonCallback onData) {
         DatabaseReference ref = db.getReference(path);
         ref.addValueEventListener(new ValueEventListener() {
             @Override public void onDataChange(DataSnapshot snapshot) {
@@ -383,7 +389,7 @@ public final class FirebaseSyncManager {
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setConnectTimeout(15000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "ZeroLauncher-Updater/" + version);
+                conn.setRequestProperty("User-Agent", "ZeroLauncherX-Updater/" + version);
                 conn.connect();
 
                 int responseCode = conn.getResponseCode();
@@ -472,7 +478,7 @@ public final class FirebaseSyncManager {
                 try {
                     new AlertDialog.Builder(act)
                             .setTitle("Installation Error")
-                            .setMessage("The downloaded update is not signed by the official Zero Launcher key, so it was discarded.")
+                            .setMessage("The downloaded update is not signed by the official Zero Launcher X key, so it was discarded.")
                             .setPositiveButton("OK", null)
                             .show();
                 } catch (Throwable ignored) {}
@@ -560,7 +566,7 @@ public final class FirebaseSyncManager {
                 list.add(a);
             } catch (Throwable ignored) {}
         }
-        list.sort((a, b) -> Boolean.compare(b.optBoolean("pinned"), a.optBoolean("pinned")));
+        Collections.sort(list, (a, b) -> Boolean.compare(b.optBoolean("pinned"), a.optBoolean("pinned")));
         for (JSONObject a : list) {
             String id = a.optString("id", "ann_" + a.optLong("createdAt", 0));
             String seenKey = id + "_" + a.optLong("updatedAt", a.optLong("createdAt", 0));
@@ -667,7 +673,7 @@ public final class FirebaseSyncManager {
                 nList.add(n);
             } catch (Throwable ignored) {}
         }
-        nList.sort((a, b) -> Long.compare(b.optLong("createdAt", 0), a.optLong("createdAt", 0)));
+        Collections.sort(nList, (a, b) -> Long.compare(b.optLong("createdAt", 0), a.optLong("createdAt", 0)));
         if (!nList.isEmpty()) {
             JSONObject n = nList.get(0);
             return new HomeBannerItem(
@@ -693,7 +699,7 @@ public final class FirebaseSyncManager {
                 aList.add(a);
             } catch (Throwable ignored) {}
         }
-        aList.sort((a, b) -> Boolean.compare(b.optBoolean("pinned"), a.optBoolean("pinned")));
+        Collections.sort(aList, (a, b) -> Boolean.compare(b.optBoolean("pinned"), a.optBoolean("pinned")));
         if (!aList.isEmpty()) {
             JSONObject a = aList.get(0);
             return new HomeBannerItem(
@@ -721,7 +727,7 @@ public final class FirebaseSyncManager {
         if (hasUpdate()) {
             checkForUpdate(act);
         } else {
-            CsPopup.show(act, "✅ Zero Launcher is up to date!");
+            CsPopup.show(act, "✅ Zero Launcher X is up to date!");
         }
     }
 }

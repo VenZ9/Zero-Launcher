@@ -164,12 +164,30 @@ public class FileBrowserActivity extends AppCompatActivity {
 
     private void load(File dir) {
         if (dir == null) return;
+        // A directory reached through a symlink must not let the browser walk
+        // outside the folder it was opened with.
+        try {
+            File canonicalRoot = mRoot.getCanonicalFile();
+            File canonicalDir = dir.getCanonicalFile();
+            String rootPath = canonicalRoot.getPath();
+            String dirPath = canonicalDir.getPath();
+            if (!dirPath.equals(rootPath) && !dirPath.startsWith(rootPath + File.separator)) {
+                Toast.makeText(this, "That folder is outside the opened directory",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            dir = canonicalDir;
+        } catch (Exception e) {
+            Toast.makeText(this, "This folder cannot be read", Toast.LENGTH_SHORT).show();
+            return;
+        }
         mCurrent = dir;
         mPathView.setText(dir.getAbsolutePath());
+        final File loadDir = dir;
 
         final int token = ++mLoadToken;
         mLoader.execute(() -> {
-            File[] listed = dir.listFiles();
+            File[] listed = loadDir.listFiles();
             final List<File> entries = new ArrayList<>();
             if (listed != null) {
                 entries.addAll(Arrays.asList(listed));
@@ -380,12 +398,15 @@ public class FileBrowserActivity extends AppCompatActivity {
             for (Uri uri : uris) {
                 try {
                     File destination = uniqueFile(targetDir, displayName(uri));
-                    try (InputStream in = getContentResolver().openInputStream(uri);
-                         OutputStream out = new FileOutputStream(destination)) {
+                    // Open the source first: a failing pick must not leave a
+                    // zero-byte file behind.
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
                         if (in == null) throw new java.io.IOException("No stream for " + uri);
-                        byte[] buffer = new byte[64 * 1024];
-                        int read;
-                        while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+                        try (OutputStream out = new FileOutputStream(destination)) {
+                            byte[] buffer = new byte[64 * 1024];
+                            int read;
+                            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+                        }
                     }
                     copied++;
                 } catch (Throwable t) {

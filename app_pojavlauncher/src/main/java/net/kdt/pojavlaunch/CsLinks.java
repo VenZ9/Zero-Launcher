@@ -18,12 +18,12 @@ import androidx.annotation.NonNull;
  */
 public final class CsLinks {
 
-    /** Zero Launcher community Discord. */
+    /** Zero Launcher X community Discord. */
     public static final String DISCORD = "https://discord.gg/PkF4EjyyAJ";
     /** Same channel as {@code CsClientPromoDialog}. */
     public static final String YOUTUBE = "https://youtube.com/@craft-studio-official";
     public static final String WEBSITE = "https://cs-launchel.vercel.app/";
-    /** Zero Launcher source repository. */
+    /** Zero Launcher X source repository. */
     public static final String GITHUB = "https://github.com/VenZ9/Zero-Launcher";
 
     private CsLinks() {}

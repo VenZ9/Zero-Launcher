@@ -141,7 +141,7 @@ public final class ScreenshotHelper {
             values.put(MediaStore.Images.Media.DISPLAY_NAME, file.getName());
             values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
             values.put(MediaStore.Images.Media.RELATIVE_PATH,
-                    Environment.DIRECTORY_PICTURES + "/Zero Launcher");
+                    Environment.DIRECTORY_PICTURES + "/Zero Launcher X");
             values.put(MediaStore.Images.Media.IS_PENDING, 1);
 
             uri = context.getContentResolver()

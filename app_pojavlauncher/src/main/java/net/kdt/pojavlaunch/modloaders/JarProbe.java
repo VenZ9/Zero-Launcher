@@ -383,7 +383,7 @@ public final class JarProbe {
                     case 8: p.putString(k, u2(b, i)); i += 2; break;   // String
                     case 7: case 16: case 19: case 20: i += 2; break;
                     case 15: i += 3; break;        // MethodHandle: kind + ref
-                    case 3: case 4: case 9: case 10: case 11: case 12: case 17: i += 4; break;
+                    case 3: case 4: case 9: case 10: case 11: case 12: case 17: case 18: i += 4; break;
                     case 5: case 6: i += 8; k++; break;   // longs/doubles take two slots
                     default: return null;           // unknown tag: stop, do not guess
                 }

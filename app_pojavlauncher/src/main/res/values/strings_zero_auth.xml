@@ -36,7 +36,7 @@
     <string name="zero_auth_ms_heading">LOGIN TO MICROSOFT</string>
     <string name="zero_auth_ms_desc">Sign in with your official Xbox/Microsoft account.</string>
     <string name="zero_auth_ms_cta">Login with Microsoft</string>
-    <string name="zero_auth_ms_footer">Opens official Microsoft login in a secure embedded browser. Zero Launcher only receives your final session token.</string>
+    <string name="zero_auth_ms_footer">Opens official Microsoft login in a secure embedded browser. Zero Launcher X only receives your final session token.</string>
 
     <!-- Ely.by Login -->
     <string name="zero_auth_ely_eyebrow">ELY.BY ACCOUNT</string>

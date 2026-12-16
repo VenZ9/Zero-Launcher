@@ -1,4 +1,4 @@
-name: Build Zero Launcher
+name: Build Zero Launcher X
 
 on:
   push:
@@ -51,6 +51,6 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: ZeroLauncher-Release
+        name: ZeroLauncherX-Release
         path: app_pojavlauncher/build/outputs/apk/release/*.apk
         if-no-files-found: error

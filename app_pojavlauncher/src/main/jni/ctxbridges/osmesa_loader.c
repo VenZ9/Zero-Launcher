@@ -21,7 +21,16 @@ void (*glReadPixels_p) (GLint x, GLint y, GLsizei width, GLsizei height, GLenum 
 void* (*OSMesaGetProcAddress_p)(const char* funcName);
 
 bool dlsym_OSMesa() {
-    void* dl_handle = loader_dlopen("libOSMesa.so.8", "libOSMesa.so", RTLD_LOCAL | RTLD_LAZY);
+    // Honour a configured OSMesa build before the generic names: Freedreno and
+    // Panfrost ship versioned libOSMesa_*.so files.
+    const char* configured = getenv("POJAV_OSMESA_LIB");
+    if (configured == NULL || configured[0] == '\0') configured = getenv("LIBGL_GL");
+    void* dl_handle;
+    if (configured != NULL && configured[0] != '\0') {
+        dl_handle = loader_dlopen((char*)configured, (char*)configured, RTLD_LOCAL | RTLD_LAZY);
+    } else {
+        dl_handle = loader_dlopen("libOSMesa.so.8", "libOSMesa.so", RTLD_LOCAL | RTLD_LAZY);
+    }
     if(dl_handle == NULL) return false;
     OSMesaGetProcAddress_p = dlsym(dl_handle, "OSMesaGetProcAddress");
     if(OSMesaGetProcAddress_p == NULL) {

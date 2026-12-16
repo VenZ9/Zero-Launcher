@@ -85,6 +85,10 @@ public final class ZeroSecretRedactor {
             return true;
         }
         Matcher m3 = CLI_MC_TOKEN.matcher(text);
-        return m3.find() && !REDACTED_TOKEN.equals(m3.group(2));
+        if (m3.find() && !REDACTED_TOKEN.equals(m3.group(2))) {
+            return true;
+        }
+        Matcher m4 = KV_SECRET_FIELD.matcher(text);
+        return m4.find() && !REDACTED_TOKEN.equals(m4.group(2));
     }
 }

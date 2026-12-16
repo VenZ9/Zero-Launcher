@@ -58,7 +58,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans"
                 android:includeFontPadding="false"
-                android:text="Zero Launcher analysed why Minecraft stopped"
+                android:text="Zero Launcher X analysed why Minecraft stopped"
                 android:textColor="@color/zero_text_secondary"
                 android:textSize="11.5sp" />
         </LinearLayout>

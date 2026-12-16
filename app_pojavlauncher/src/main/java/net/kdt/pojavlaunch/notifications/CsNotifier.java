@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * Zero Launcher — advanced in-app notification system.
+ * Zero Launcher X — advanced in-app notification system.
  *
  * Floating stacked cards (top-end, cutout/status-inset aware) for downloads,
  * game-launch phases, runtime installs, profile operations, account switches,

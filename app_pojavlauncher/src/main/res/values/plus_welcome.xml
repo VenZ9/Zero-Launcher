@@ -2,7 +2,7 @@
 <resources>
     <string name="plus_welcome_title">ZERO LAUNCHER</string>
     <string name="plus_welcome_subtitle">OBSIDIAN EDITION  ·  FOR MOBILE</string>
-    <string name="plus_welcome_hero">Welcome to\nZero Launcher</string>
+    <string name="plus_welcome_hero">Welcome to\nZero Launcher X</string>
     <string name="plus_welcome_intro">Engineered for peak mobile FPS, unified mod &amp; instance management, and zero bloat.</string>
     <string name="plus_welcome_kicker">POWER FEATURES READY</string>
     <string name="plus_welcome_cancel">Cancel</string>
@@ -10,7 +10,7 @@
     <string name="plus_welcome_continue">START THE QUICK TOUR</string>
     <string name="plus_welcome_note">You can revisit this tour from Settings → About at any time.</string>
 
-    <string name="plus_welcome_body">Welcome to Zero Launcher. Key highlights:\n\n• ACCOUNTS — sign in with Microsoft, Ely.by, or play offline.\n• PROFILES — every Minecraft version from 1.8 to 1.21+, plus Fabric, Forge, NeoForge, Quilt and modpacks.\n• ZERO ENGINE — tuned GC strategies, ADPF core scheduling, Mesa shader cache, and live thermal guard.\n• CONTROLS — customizable HUD, keystrokes overlay, touch controls, and gamepad mapping.\n• UPDATES — instant in-app update checks and crash diagnostics.</string>
+    <string name="plus_welcome_body">Welcome to Zero Launcher X. Key highlights:\n\n• ACCOUNTS — sign in with Microsoft, Ely.by, or play offline.\n• PROFILES — every Minecraft version from 1.8 to 1.21+, plus Fabric, Forge, NeoForge, Quilt and modpacks.\n• ZERO ENGINE — tuned GC strategies, ADPF core scheduling, Mesa shader cache, and live thermal guard.\n• CONTROLS — customizable HUD, keystrokes overlay, touch controls, and gamepad mapping.\n• UPDATES — instant in-app update checks and crash diagnostics.</string>
 
     <string name="plus_welcome_g_accounts">A</string>
     <string name="plus_welcome_t_accounts">Accounts &amp; 3D Skin Preview</string>

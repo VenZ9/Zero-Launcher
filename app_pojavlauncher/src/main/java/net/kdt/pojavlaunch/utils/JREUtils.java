@@ -236,7 +236,10 @@ public class JREUtils {
 
 
         // The OPEN GL version is changed according
-        envMap.put("LIBGL_ES", (String) ExtraCore.getValue(ExtraConstants.OPEN_GL_VERSION));
+        String glVersion = (String) ExtraCore.getValue(ExtraConstants.OPEN_GL_VERSION);
+        // Never insert null: containsKey() would then skip the fallback detection
+        // below and Os.setenv would throw.
+        if (glVersion != null && !glVersion.isEmpty()) envMap.put("LIBGL_ES", glVersion);
 
         envMap.put("FORCE_VSYNC", String.valueOf(LauncherPreferences.PREF_FORCE_VSYNC));
 
@@ -496,7 +499,7 @@ public class JREUtils {
             Logger.appendToLog("=== OFFLINE SKIN SYSTEM: PRE-LAUNCH ===");
             Logger.appendToLog("Username: " + username);
             Logger.appendToLog("UUID (from account): " + uuid);
-            Logger.appendToLog("UUID (no dashes): " + uuid.replace("-", ""));
+            Logger.appendToLog("UUID (no dashes): " + (uuid == null ? "null" : uuid.replace("-", "")));
             Logger.appendToLog("Skin path: " + skinPath);
             Logger.appendToLog("Skin file exists: " + skinFile.exists());
             if (skinFile.exists()) Logger.appendToLog("Skin file size: " + skinFile.length() + " bytes");
@@ -643,22 +646,21 @@ public class JREUtils {
         // documented escape hatch — it means "let the JVM decide" and is now actually honoured.
         String gcVariant = LauncherPreferences.DEFAULT_PREF.getString("developer_gc_variant", "current_cs");
         for (String prefix : MANAGED_JVM_PREFIXES) purgeArg(userArgs, prefix);
-        if (!hasCustomXmx) {
-            // Hardware-smart GC: G1 on Android 10+ (API 29), SerialGC on older devices.
-            // Added after the purge so the smart choice wins over any stale user flag.
+        if ("ergonomic_defaults".equals(gcVariant)) {
+            // Escape hatch: no managed GC flags at all, let the JVM decide.
+            Log.i("ProfileLaunch", "GC benchmark variant: JVM ergonomic defaults (policy "
+                    + (perfPolicy == null ? "none" : perfPolicy.mode.key) + ")");
+        } else if (perfPolicy != null && !perfPolicy.jvmFlags().isEmpty()) {
+            // The resolved policy owns GC selection and tuning. It used to be skipped
+            // whenever the user had no custom -Xmx, so the policy was silently ignored.
+            for (String flag : perfPolicy.jvmFlags()) userArgs.add(flag);
+            userArgs.add("-XX:+PerfDisableSharedMem");
+            Log.i("ProfileLaunch", "Performance policy " + perfPolicy.mode.key + " JVM flags: " + perfPolicy.jvmFlags());
+        } else {
+            // No policy on this launch path: hardware-smart fallback.
             userArgs.add(smartGc);
             userArgs.add("-XX:+PerfDisableSharedMem");
             Log.i("ProfileLaunch", "Smart JVM GC: " + smartGc + " (API " + Build.VERSION.SDK_INT + ")");
-        } else if (perfPolicy == null) {
-            userArgs.add("-XX:+UseG1GC");
-            userArgs.add("-XX:MaxGCPauseMillis=100");
-            userArgs.add("-XX:+PerfDisableSharedMem");
-            Log.i("ProfileLaunch", "No performance policy on this launch path; using the launcher's proven G1 default");
-        } else if ("ergonomic_defaults".equals(gcVariant)) {
-            Log.i("ProfileLaunch", "GC benchmark variant: JVM ergonomic defaults (policy " + perfPolicy.mode.key + ")");
-        } else {
-            for (String flag : perfPolicy.jvmFlags()) userArgs.add(flag);
-            Log.i("ProfileLaunch", "Performance policy " + perfPolicy.mode.key + " JVM flags: " + perfPolicy.jvmFlags());
         }
         userArgs.add("-Dlog4j2.formatMsgNoLookups=true");
         // OSHI probes /proc, udev and the utmp/termios API while Minecraft builds a

@@ -23,9 +23,9 @@ public final class DiscordRPC {
 
     private static final String TAG = "DiscordRPC";
 
-    /** Discord application id used for the Zero Launcher presence. */
+    /** Discord application id used for the Zero Launcher X presence. */
     public static final String DEFAULT_APP_ID = "1578668840529956935";
-    public static final String APP_NAME = "Zero Launcher";
+    public static final String APP_NAME = "Zero Launcher X";
 
     /** Presence buttons. Discord shows a button only when both label and https url are set. */
     public static final String BUTTON1_LABEL = "Join Discord";

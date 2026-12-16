@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     Zero Launcher — Premium Design System (Phase-2 LOCK, final)
+     Zero Launcher X — Premium Design System (Phase-2 LOCK, final)
      Master reference = Controller Customisation page:
        • Base obsidian           #09090B
        • Graphite gradients      #F21B1B22 → #F2131318
@@ -25,7 +25,7 @@
     <color name="cs_glass_stroke">#26FFFFFF</color>
     <color name="cs_glass_stroke_soft">#1AFFFFFF</color>
 
-    <!-- Primary accent — platinum silver (the Zero Launcher identity) -->
+    <!-- Primary accent — platinum silver (the Zero Launcher X identity) -->
     <color name="cs_accent">#7C3AED</color>
     <color name="cs_accent_deep">#6D28D9</color>
     <color name="cs_accent_light">#A78BFA</color>

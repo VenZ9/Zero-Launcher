@@ -20,7 +20,7 @@ import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
- * About page — Zero Launcher brand identity, owner/lead developer credit,
+ * About page — Zero Launcher X brand identity, owner/lead developer credit,
  * open-source attributions (PojavLauncher, CS Launcher Plus, Amethyst, bundled libraries),
  * community links, and GPLv3 legal notice.
  */

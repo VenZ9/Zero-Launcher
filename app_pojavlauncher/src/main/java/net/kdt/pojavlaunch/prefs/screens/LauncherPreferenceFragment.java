@@ -684,7 +684,7 @@ public class LauncherPreferenceFragment extends Fragment
         rootItems.add(new SettingItem("cat_maintenance", SettingItem.TYPE_CATEGORY_LINK,
                 "Maintenance", "Shader cache cleanup, factory reset & compatibility flags", "Maintenance"));
         rootItems.add(new SettingItem("cat_about", SettingItem.TYPE_CATEGORY_LINK,
-                "About", "Zero Launcher version, GPLv3 license & upstream attributions", "About"));
+                "About", "Zero Launcher X version, GPLv3 license & upstream attributions", "About"));
         return rootItems;
     }
 
@@ -760,7 +760,7 @@ public class LauncherPreferenceFragment extends Fragment
                 items.add(new SettingItem("perf_presets_general", SettingItem.TYPE_PRESET_PANEL,
                         "Quick Device Optimizer", "1-Click auto-tuning for your device", null));
                 items.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
-                        "Check for updates", "See if a newer Zero Launcher is available", null)
+                        "Check for updates", "See if a newer Zero Launcher X is available", null)
                         .setAction(() -> net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity())));
                 items.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                         "Animations", "Turn launcher animations on or off", "full")
@@ -1015,7 +1015,7 @@ public class LauncherPreferenceFragment extends Fragment
                     launcherItems.add(new SettingItem("perf_presets_launcher", SettingItem.TYPE_PRESET_PANEL, "Performance Presets", "", null));
                     launcherItems.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
                             "Check for Update",
-                            "Check online for the latest Zero Launcher release",
+                            "Check online for the latest Zero Launcher X release",
                             null).setAction(() -> {
                         net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
                     }));
@@ -1214,7 +1214,7 @@ public class LauncherPreferenceFragment extends Fragment
                             net.kdt.pojavlaunch.fragments.StorageAnalyzerFragment.TAG, null)));
                     advItems.add(new SettingItem("check_for_update_adv_btn", SettingItem.TYPE_ACTION,
                             "Check for Update",
-                            "Check online for the latest Zero Launcher release",
+                            "Check online for the latest Zero Launcher X release",
                             null).setAction(() -> {
                         net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
                     }));
@@ -1241,7 +1241,7 @@ public class LauncherPreferenceFragment extends Fragment
                                 .show();
                     }));
                     advItems.add(new SettingItem("open_about_from_maint", SettingItem.TYPE_ACTION,
-                            "About Zero Launcher & Attributions",
+                            "About Zero Launcher X & Attributions",
                             "Version details, GPLv3 license, and upstream attributions", null)
                             .setAction(() -> Tools.swapFragment(requireActivity(),
                                     net.kdt.pojavlaunch.fragments.AboutFragment.class,
@@ -2130,7 +2130,7 @@ public class LauncherPreferenceFragment extends Fragment
                         }
                     });
 
-                    // O9 (Zero Launcher interaction): tapping the value chip (e.g.
+                    // O9 (Zero Launcher X interaction): tapping the value chip (e.g.
                     // "4096 MB") opens a dialog to type an exact number, clamped
                     // to the slider's min/max — no more dragging through steps.
                     tvVal.setClickable(true);

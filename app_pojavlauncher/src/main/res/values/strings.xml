@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- App name part -->
-    <string name="app_name" translatable="false">Zero Launcher</string>
+    <string name="app_name" translatable="false">Zero Launcher X</string>
 
     <!-- Action bar part -->
 
@@ -21,7 +21,7 @@
     <string name="alerttitle_installmod">Select a mod installer</string>
 
     <!-- Error messages -->
-    <string name="error_fatal">Zero Launcher has unexpectedly crashed</string>
+    <string name="error_fatal">Zero Launcher X has unexpectedly crashed</string>
     <string name="error_no_version">No version!</string>
     <string name="error_show_more">Show more</string>
     <string name="error_show_less">Show less</string>
@@ -263,14 +263,14 @@
     <string name="renderer_safe_mode_switch">Yes, switch</string>
     <string name="renderer_safe_mode_keep">No, keep it</string>
     <string name="renderer_safe_mode_settings">Settings</string>
-    <string name="renderer_native_fallback_message">The graphics renderer failed to start. Zero Launcher switched this profile to %1$s — reopen the game to try again.</string>
+    <string name="renderer_native_fallback_message">The graphics renderer failed to start. Zero Launcher X switched this profile to %1$s — reopen the game to try again.</string>
     <string name="renderer_native_fallback_no_alt_message">The graphics renderer (%1$s) failed to start and no alternative compatible renderer was found. Open Settings to choose a different renderer.</string>
     <string name="arc_capes_title">Cosmetica Capes</string>
     <string name="arc_capes_desc">Enables capes from Cosmetica (previously Arc). For more information please visit https://cosmetica.cc. Requires OptiFine.</string>
     <string name="color_default_hex" translatable="false">FFFF0000</string>
     <string name="notif_channel_name">General</string>
     <string name="notif_channel_id" translatable="false">channel_id</string>
-    <string name="lazy_service_default_title">Zero Launcher Foreground Service</string>
+    <string name="lazy_service_default_title">Zero Launcher X Foreground Service</string>
     <string name="mcl_setting_veroption_installed">Installed</string>
     <string name="use_global_default">(Use global default)</string>
     <string name="default_control">Default controlmap</string>
@@ -320,7 +320,7 @@
     <string name="cs_navtip_settings">Settings</string>
 
     <!-- ── Launch screen: black stage + optional user GIF (video removed) ── -->
-    <string name="cs_about_title">About Zero Launcher</string>
+    <string name="cs_about_title">About Zero Launcher X</string>
     <string name="cs_launch_color_set">Launch color set</string>
     <string name="cs_launch_color_reset">Launch color reset to black</string>
     <string name="cs_about_name">ZERO LAUNCHER</string>
@@ -334,7 +334,7 @@
     <string name="cs_about_credit_badge">GPLv3</string>
     <string name="cs_about_pojav_name">PojavLauncher</string>
     <string name="cs_about_pojav_role">PojavLauncherTeam/PojavLauncher · Boardwalk by zhuowei · GPLv3</string>
-    <string name="cs_about_pojav_desc">The foundational open-source Minecraft: Java Edition launcher for Android, built upon the original Boardwalk concept by zhuowei. Zero Launcher preserves PojavLauncher\'s core runtime heritage and GPLv3 freedoms.</string>
+    <string name="cs_about_pojav_desc">The foundational open-source Minecraft: Java Edition launcher for Android, built upon the original Boardwalk concept by zhuowei. Zero Launcher X preserves PojavLauncher\'s core runtime heritage and GPLv3 freedoms.</string>
     <string name="cs_about_cslauncher_name">CS Launcher Plus</string>
     <string name="cs_about_cslauncher_role">Craft Studio Development Group · ROHIT_45 · GPLv3</string>
     <string name="cs_about_cslauncher_desc">Derivative upstream project by Craft Studio Development Group (ROHIT_45). In accordance with the project NOTICE and GNU GPLv3, all inherited modifications and upstream notices are preserved under GPLv3.</string>
@@ -354,9 +354,9 @@
     <string name="cs_about_github_title">GitHub</string>
     <string name="cs_about_github_sub">Open source software — GNU GPLv3</string>
     <string name="cs_about_legal_heading">License &amp; Notice</string>
-    <string name="cs_about_legal_text">Zero Launcher is free, open-source software licensed under the GNU General Public License v3.0 (GPLv3). It builds upon CS Launcher Plus (Craft Studio Development Group / ROHIT_45), Amethyst (AngelAuraMC/Amethyst-Android), PojavLauncher (PojavLauncherTeam/PojavLauncher), and the original Boardwalk by zhuowei.
+    <string name="cs_about_legal_text">Zero Launcher X is free, open-source software licensed under the GNU General Public License v3.0 (GPLv3). It builds upon CS Launcher Plus (Craft Studio Development Group / ROHIT_45), Amethyst (AngelAuraMC/Amethyst-Android), PojavLauncher (PojavLauncherTeam/PojavLauncher), and the original Boardwalk by zhuowei.
 
-"Minecraft" and "Mojang" are trademarks or registered trademarks of Mojang Synergies AB / Microsoft Corporation. Zero Launcher is an independent open-source project and is NOT affiliated with, endorsed by, approved by, or sponsored by Mojang Studios or Microsoft Corporation. To play online you need a legitimate Minecraft: Java Edition account.
+"Minecraft" and "Mojang" are trademarks or registered trademarks of Mojang Synergies AB / Microsoft Corporation. Zero Launcher X is an independent open-source project and is NOT affiliated with, endorsed by, approved by, or sponsored by Mojang Studios or Microsoft Corporation. To play online you need a legitimate Minecraft: Java Edition account.
 
 Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENSE], GL4ES, MobileGlues, Mesa/Zink, OpenJDK, ByteHook, JNA, Apache Commons, Gson, Material Components, and Noto Sans / Minecraftia [LICENSE_OFL.txt]) remain under their respective licenses. See NOTICE and LICENSE in the repository for full details.</string>
     <string name="cs_about_footer">ZERO LAUNCHER • OPEN SOURCE • GPLv3</string>
@@ -458,7 +458,7 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="preference_gyro_sample_rate_title">Gyroscope sampling rate</string>
     <string name="preference_gyro_sample_rate_description">If you have performance issues with gyroscope controls, increase this.</string>
     <string name="microsoft_login_retry_later">Too many requests, please try again later.</string>
-    <string name="storage_required">Zero Launcher requires external storage to be attached. Please reconnect it and restart the app.</string>
+    <string name="storage_required">Zero Launcher X requires external storage to be attached. Please reconnect it and restart the app.</string>
     <string name="mcl_setting_title_buttonallcaps">Only use capital letters in button labels</string>
     <string name="mcl_setting_subtitle_buttonallcaps">Disable this if you want to use lowercase letters in your controls.</string>
     <string name="create_profile">Create new profile</string>
@@ -579,7 +579,7 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="preference_category_miscellaneous">Miscellaneous settings</string>
     <string name="preference_category_video">Video settings</string>
     <string name="notification_permission_dialog_title">Permission request</string>
-    <string name="notification_permission_dialog_text">Zero Launcher requires a permission to post notifications to prevent game/modpack downloads from stopping when you leave the app. Without this permission, Android may shut down your downloads when you put Zero Launcher in background mode.</string>
+    <string name="notification_permission_dialog_text">Zero Launcher X requires a permission to post notifications to prevent game/modpack downloads from stopping when you leave the app. Without this permission, Android may shut down your downloads when you put Zero Launcher X in background mode.</string>
     <string name="notification_permission_toast">You can always change your mind later by going into Settings</string>
     <string name="preference_ask_for_notification_title">Allow notifications</string>
     <string name="preference_ask_for_notification_description">Click to re-request the notification permission, required for game/modpack background downloads to work properly.</string>
@@ -602,7 +602,7 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="log_view_button_output_on">LOG</string>
     <string name="log_view_label_log_output">ZERO LAUNCHER • LIVE GAME LOG</string>
 
-    <!-- Zero Launcher live game log console -->
+    <!-- Zero Launcher X live game log console -->
     <string name="zero_log_title" translatable="false">ZERO LAUNCHER // LIVE LOG</string>
     <string name="zero_log_live" translatable="false">LIVE</string>
     <string name="zero_log_scroll" translatable="false">SCROLL</string>
@@ -707,7 +707,7 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="mg_renderer_summary_computeShaderext">May help with shaderpack glitches. Disable if not needed, can cause crashes.</string>
     <string name="mg_renderer_title_multidrawCompute">Use Compute Multidraw Emulation</string>
     <string name="mg_renderer_summary_multidrawCompute">Uses compute shaders for multidraw emulation</string>
-    <string name="app_short_name" translatable="false">Zero Launcher</string>
+    <string name="app_short_name" translatable="false">Zero Launcher X</string>
     <string name="demo_versions_supported">Only Vanilla 1.3.1 and above are supported on demo accounts</string>
     <string name="demo_unsupported">Demo Profile not supported</string>
     <string name="change_account">Please change accounts to use this function</string>
@@ -972,13 +972,13 @@ Third-party components (LWJGL3, Caciocavallo, ANGLE [BSD 3-Clause / ANGLE_LICENS
     <string name="shortcut_remove">Remove</string>
     <string name="shortcut_remove_confirm">Remove “%1$s”? The icon will stop working, and you may need to drag it off your home screen manually.</string>
     <string name="shortcut_remove_all">Remove all</string>
-    <string name="shortcut_remove_all_confirm">Remove every shortcut created by Zero Launcher? This cannot be undone.</string>
+    <string name="shortcut_remove_all_confirm">Remove every shortcut created by Zero Launcher X? This cannot be undone.</string>
     <string name="shortcut_removed">Shortcut removed</string>
 
     <!-- Shortcut states -->
     <string name="shortcut_already_exists">A shortcut for this action already exists. Creating another copy.</string>
     <string name="shortcut_pin_unsupported">Your home screen app does not support pinned shortcuts, so this shortcut cannot be created.</string>
-    <string name="shortcut_disabled_message">This shortcut was removed in Zero Launcher.</string>
+    <string name="shortcut_disabled_message">This shortcut was removed in Zero Launcher X.</string>
     <string name="shortcut_profile_missing">That profile no longer exists. The shortcut has been removed.</string>
     <string name="shortcut_folder_missing">This profile\'s game folder could not be found.</string>
 

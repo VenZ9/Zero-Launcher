@@ -1,6 +1,6 @@
 # ANGLE Bundling and Renderer Integration
 
-Status: ANGLE 2.1.1 libraries are bundled for four Android ABIs. MobileGlues in-process borrowing is wired for ABIs where Zero also packages the MobileGlues backend (armeabi-v7a, x86, and x86_64). This checkout has no arm64-v8a `libmobileglues.so`, so ARM64 can load the bundled ANGLE libraries but cannot run the MobileGlues + ANGLE path. The MobileGlues companion app's Zero Launcher discovery remains blocked by its package allowlist. LTW does not currently consume ANGLE through its upstream EGL-loading path; it must not be advertised as ANGLE-backed until a tested LTW integration is added.
+Status: ANGLE 2.1.1 libraries are bundled for four Android ABIs. MobileGlues in-process borrowing is wired for ABIs where Zero also packages the MobileGlues backend (armeabi-v7a, x86, and x86_64). This checkout has no arm64-v8a `libmobileglues.so`, so ARM64 can load the bundled ANGLE libraries but cannot run the MobileGlues + ANGLE path. The MobileGlues companion app's Zero Launcher X discovery remains blocked by its package allowlist. LTW does not currently consume ANGLE through its upstream EGL-loading path; it must not be advertised as ANGLE-backed until a tested LTW integration is added.
 
 ## Zalith binary provenance
 

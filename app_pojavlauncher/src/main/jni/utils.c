@@ -46,6 +46,7 @@ void free_char_array(JNIEnv *env, jobjectArray jstringArray, const char **charAr
 		row = (jstring) (*env)->GetObjectArrayElement(env, jstringArray, i);
 		(*env)->ReleaseStringUTFChars(env, row, charArray[i]);
 	}
+	free(charArray);
 }
 
 jstring convertStringJVM(JNIEnv* srcEnv, JNIEnv* dstEnv, jstring srcStr) {
@@ -88,6 +89,7 @@ JNIEXPORT jint JNICALL Java_android_os_OpenJDKNativeRegister_nativeRegisterNativ
 	void *symbol = dlsym(RTLD_DEFAULT, register_symbol_c);
 	if (symbol == NULL) {
 		printf("dlsym %s failed: %s\n", register_symbol_c, dlerror());
+		(*env)->ReleaseStringUTFChars(env, registerSymbol, register_symbol_c);
 		return -1;
 	}
 	
@@ -116,8 +118,11 @@ JNIEXPORT void JNICALL Java_net_kdt_pojavlaunch_utils_JREUtils_setLdLibraryPath(
 	
 	android_update_LD_LIBRARY_PATH = (android_update_LD_LIBRARY_PATH_t) updateLdLibPath;
 	const char* ldLibPathUtf = (*env)->GetStringUTFChars(env, ldLibraryPath, 0);
-	android_update_LD_LIBRARY_PATH(ldLibPathUtf);
+	if (android_update_LD_LIBRARY_PATH != NULL && ldLibPathUtf != NULL) {
+		android_update_LD_LIBRARY_PATH((char*) ldLibPathUtf);
+	}
 	(*env)->ReleaseStringUTFChars(env, ldLibraryPath, ldLibPathUtf);
+	if (libdl_handle != NULL) dlclose(libdl_handle);
 }
 
 JNIEXPORT jboolean JNICALL Java_net_kdt_pojavlaunch_utils_JREUtils_dlopen(JNIEnv *env, jclass clazz, jstring name) {

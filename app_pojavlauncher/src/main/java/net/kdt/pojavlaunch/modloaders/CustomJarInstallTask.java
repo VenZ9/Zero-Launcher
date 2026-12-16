@@ -97,7 +97,10 @@ public class CustomJarInstallTask implements Runnable,
             }
             mListener.onDownloadFinished(local);
         } catch (Exception e) {
-            mListener.onDownloadError(e);
+            if (!mListenerNotified) {
+                mListenerNotified = true;
+                mListener.onDownloadError(e);
+            }
         } finally {
             ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
         }

@@ -170,7 +170,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
 
             mSelectedGamePosition = position;
             mSelectedGameVersion = selected.version;
-            Log.d("ZeroLauncher", "Game Version selected: " + mSelectedGameVersion);
+            Log.d("ZeroLauncherX", "Game Version selected: " + mSelectedGameVersion);
 
             ArrayAdapter<FabricVersion> spinnerAdapter = (ArrayAdapter<FabricVersion>) mGameVersionSpinner.getAdapter();
             if (spinnerAdapter == null) {
@@ -202,7 +202,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
 
             // CRITICAL: Programmatic setSelection() does NOT fire OnItemSelectedListener.
             // We must explicitly trigger loader version fetch here.
-            Log.d("ZeroLauncher", "Triggering loader version fetch for: " + mSelectedGameVersion);
+            Log.d("ZeroLauncherX", "Triggering loader version fetch for: " + mSelectedGameVersion);
             cancelFutureChecked(mLoaderVersionFuture);
             updateLoaderVersions();
         });
@@ -317,7 +317,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         proxy.attachListener(this);
         setListenerProxy(proxy);
         if (mStartButton != null) mStartButton.setEnabled(false);
-        Log.d("ZeroLauncher", "Installation Started: " + gameVersion + " / " + loaderVersion);
+        Log.d("ZeroLauncherX", "Installation Started: " + gameVersion + " / " + loaderVersion);
         new Thread(fabricDownloadTask).start();
     }
 
@@ -455,7 +455,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         Log.d("FabricInstall", "STEP 6: Installation finished");
         Tools.runOnUiThread(()->{
             if (!isFragmentUiAvailable()) return;
-            Log.d("ZeroLauncher", "Installation Finished");
+            Log.d("ZeroLauncherX", "Installation Finished");
             net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.load();
             ModloaderListenerProxy proxy = getListenerProxy();
             if (proxy != null) proxy.detachListener();
@@ -543,7 +543,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
             if (!isFragmentUiAvailable() || adapterView.getAdapter() == null) return;
             mSelectedLoaderVersion = ((FabricVersion) adapterView.getAdapter().getItem(i)).version;
-            Log.d("ZeroLauncher", "Selected Loader Version = " + mSelectedLoaderVersion);
+            Log.d("ZeroLauncherX", "Selected Loader Version = " + mSelectedLoaderVersion);
             mStartButton.setEnabled(true);
         }
 
@@ -558,28 +558,28 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     class LoadLoaderVersionsTask implements SelfReferencingFuture.FutureInterface {
         @Override
         public void run(Future<?> myFuture) {
-            Log.i("ZeroLauncher", "LoadLoaderVersionsTask START for game version: " + mSelectedGameVersion);
+            Log.i("ZeroLauncherX", "LoadLoaderVersionsTask START for game version: " + mSelectedGameVersion);
             try {
                 mLoaderVersionArray = mFabriclikeUtils.downloadLoaderVersions(mSelectedGameVersion);
                 if (mLoaderVersionArray != null) {
-                    Log.i("ZeroLauncher", "LoadLoaderVersionsTask SUCCESS: loaded " + mLoaderVersionArray.length + " loader versions");
+                    Log.i("ZeroLauncherX", "LoadLoaderVersionsTask SUCCESS: loaded " + mLoaderVersionArray.length + " loader versions");
                     onFinished(myFuture);
                 } else {
-                    Log.e("ZeroLauncher", "LoadLoaderVersionsTask FAILED: downloadLoaderVersions returned null");
+                    Log.e("ZeroLauncherX", "LoadLoaderVersionsTask FAILED: downloadLoaderVersions returned null");
                     onException(myFuture, null);
                 }
             } catch (IOException e) {
-                Log.e("ZeroLauncher", "LoadLoaderVersionsTask FAILED with IOException", e);
+                Log.e("ZeroLauncherX", "LoadLoaderVersionsTask FAILED with IOException", e);
                 onException(myFuture, e);
             }
         }
         private void onFinished(Future<?> myFuture) {
             Tools.runOnUiThread(()->{
                 if(myFuture.isCancelled() || !isFragmentUiAvailable()) {
-                    Log.w("ZeroLauncher", "LoadLoaderVersionsTask onFinished: skipped (cancelled or UI unavailable)");
+                    Log.w("ZeroLauncherX", "LoadLoaderVersionsTask onFinished: skipped (cancelled or UI unavailable)");
                     return;
                 }
-                Log.d("ZeroLauncher", "LoadLoaderVersionsTask onFinished: updating loader spinner");
+                Log.d("ZeroLauncherX", "LoadLoaderVersionsTask onFinished: updating loader spinner");
                 stopLoading();
                 updateLoaderSpinner();
             });
@@ -594,25 +594,25 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
 
     private void updateLoaderSpinner() {
         if(!isFragmentUiAvailable() || mLoaderVersionArray == null) {
-            Log.w("ZeroLauncher", "updateLoaderSpinner: skipped (UI unavailable or no loader array)");
+            Log.w("ZeroLauncherX", "updateLoaderSpinner: skipped (UI unavailable or no loader array)");
             return;
         }
         mLoaderVersionSpinner.setAlpha(0f);
         ArrayAdapter<FabricVersion> adapter = createAdapter(mLoaderVersionArray, false, true);
         if (adapter == null) {
-            Log.w("ZeroLauncher", "updateLoaderSpinner: adapter is null");
+            Log.w("ZeroLauncherX", "updateLoaderSpinner: adapter is null");
             return;
         }
-        Log.d("ZeroLauncher", "Game Version = " + mSelectedGameVersion);
-        Log.d("ZeroLauncher", "updateLoaderSpinner: created adapter with " + adapter.getCount() + " items");
+        Log.d("ZeroLauncherX", "Game Version = " + mSelectedGameVersion);
+        Log.d("ZeroLauncherX", "updateLoaderSpinner: created adapter with " + adapter.getCount() + " items");
         mLoaderVersionSpinner.setAdapter(adapter);
         mLoaderVersionSpinner.animate().alpha(1f).setDuration(250).start();
         if (mLoaderVerList != null) {
             mLoaderVerList.setAdapter(adapter);
             applyListAnimations(mLoaderVerList);
-            Log.d("ZeroLauncher", "updateLoaderSpinner: attached adapter to loader ListView");
+            Log.d("ZeroLauncherX", "updateLoaderSpinner: attached adapter to loader ListView");
         } else {
-            Log.w("ZeroLauncher", "updateLoaderSpinner: mLoaderVerList is null!");
+            Log.w("ZeroLauncherX", "updateLoaderSpinner: mLoaderVerList is null!");
         }
 
         // Auto-select latest stable loader if available, else first item
@@ -629,11 +629,11 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
             mLoaderVersionSpinner.setSelection(selectedIndex);
             mSelectedLoaderVersion = adapter.getItem(selectedIndex).version;
             mSelectedLoaderPosition = selectedIndex;
-            Log.d("ZeroLauncher", "updateLoaderSpinner: auto-selected loader " + mSelectedLoaderVersion);
+            Log.d("ZeroLauncherX", "updateLoaderSpinner: auto-selected loader " + mSelectedLoaderVersion);
         } else {
             mSelectedLoaderVersion = null;
             mSelectedLoaderPosition = -1;
-            Log.w("ZeroLauncher", "updateLoaderSpinner: adapter is empty");
+            Log.w("ZeroLauncherX", "updateLoaderSpinner: adapter is empty");
         }
 
         if (mLoaderVerList != null && adapter instanceof FabricVersionAdapter) {
@@ -648,7 +648,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
             if (!isFragmentUiAvailable() || adapterView.getAdapter() == null) return;
             mSelectedGameVersion = ((FabricVersion) adapterView.getAdapter().getItem(i)).version;
-            Log.d("ZeroLauncher", "Selected MC Version = " + mSelectedGameVersion);
+            Log.d("ZeroLauncherX", "Selected MC Version = " + mSelectedGameVersion);
             cancelFutureChecked(mLoaderVersionFuture);
             updateLoaderVersions();
         }
@@ -666,28 +666,28 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     class LoadGameVersionsTask implements SelfReferencingFuture.FutureInterface {
         @Override
         public void run(Future<?> myFuture) {
-            Log.i("ZeroLauncher", "LoadGameVersionsTask START");
+            Log.i("ZeroLauncherX", "LoadGameVersionsTask START");
             try {
                 mGameVersionArray = mFabriclikeUtils.downloadGameVersions();
                 if(mGameVersionArray != null) {
-                    Log.i("ZeroLauncher", "LoadGameVersionsTask SUCCESS: loaded " + mGameVersionArray.length + " game versions");
+                    Log.i("ZeroLauncherX", "LoadGameVersionsTask SUCCESS: loaded " + mGameVersionArray.length + " game versions");
                     onFinished(myFuture);
                 } else {
-                    Log.e("ZeroLauncher", "LoadGameVersionsTask FAILED: downloadGameVersions returned null");
+                    Log.e("ZeroLauncherX", "LoadGameVersionsTask FAILED: downloadGameVersions returned null");
                     onException(myFuture, null);
                 }
             }catch (IOException e) {
-                Log.e("ZeroLauncher", "LoadGameVersionsTask FAILED with IOException", e);
+                Log.e("ZeroLauncherX", "LoadGameVersionsTask FAILED with IOException", e);
                 onException(myFuture, e);
             }
         }
         private void onFinished(Future<?> myFuture) {
             Tools.runOnUiThread(()->{
                 if(myFuture.isCancelled() || !isFragmentUiAvailable()) {
-                    Log.w("ZeroLauncher", "LoadGameVersionsTask onFinished: skipped (cancelled or UI unavailable)");
+                    Log.w("ZeroLauncherX", "LoadGameVersionsTask onFinished: skipped (cancelled or UI unavailable)");
                     return;
                 }
-                Log.d("ZeroLauncher", "LoadGameVersionsTask onFinished: updating game spinner");
+                Log.d("ZeroLauncherX", "LoadGameVersionsTask onFinished: updating game spinner");
                 stopLoading();
                 updateGameSpinner();
             });

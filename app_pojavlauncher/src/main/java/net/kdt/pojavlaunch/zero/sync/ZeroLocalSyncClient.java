@@ -151,6 +151,9 @@ public final class ZeroLocalSyncClient implements ZeroSyncTransport {
                 if (resp.chunkBytes != null && resp.chunkBytes.length > 0) {
                     raf.write(resp.chunkBytes);
                     offset += resp.chunkBytes.length;
+                } else if (!resp.eof) {
+                    return ZeroResult.fail(ZeroError.Code.MALFORMED_DATA, COMP,
+                            "Peer returned an empty chunk before EOF for " + entry.relativePath);
                 }
                 eof = resp.eof || offset >= entry.sizeBytes;
                 if (chunkProgress != null) {
@@ -211,8 +214,13 @@ public final class ZeroLocalSyncClient implements ZeroSyncTransport {
                 byte[] dec = mPairingService.decryptAesGcm(key, respBytes);
                 resp = GSON.fromJson(new String(dec, StandardCharsets.UTF_8), ZeroLocalSyncServer.WireResponse.class);
             } catch (Throwable notEncrypted) {
-                // Server may return an unencrypted error when authentication failed pre-decrypt.
+                // Server may return an unencrypted error when authentication failed pre-decrypt,
+                // but an unauthenticated "ok" response could be injected by an on-LAN attacker.
                 resp = GSON.fromJson(new String(respBytes, StandardCharsets.UTF_8), ZeroLocalSyncServer.WireResponse.class);
+                if (resp != null && resp.ok) {
+                    return ZeroResult.fail(ZeroError.Code.UNAUTHORIZED_PEER, COMP,
+                            "Rejected unauthenticated plaintext response from peer");
+                }
             }
             if (resp == null) {
                 return ZeroResult.fail(ZeroError.Code.MALFORMED_DATA, COMP, "Empty response");

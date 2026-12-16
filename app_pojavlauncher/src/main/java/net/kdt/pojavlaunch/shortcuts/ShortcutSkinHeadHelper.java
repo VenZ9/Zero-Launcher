@@ -17,6 +17,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 
 /**
  * Downloads and caches player skin head icons from Mojang's API.
@@ -183,7 +184,7 @@ public class ShortcutSkinHeadHelper {
     @Nullable
     private static String resolveUuid(@NonNull String username)
             throws IOException {
-        String url = MOJANG_API_PROFILE + username.toLowerCase();
+        String url = MOJANG_API_PROFILE + URLEncoder.encode(username.toLowerCase(), "UTF-8");
         // Must be an HTTP fetch. Tools.read(String) opens a FileInputStream, so
         // the previous call here always threw FileNotFoundException and the skin
         // head option could never succeed.
@@ -372,6 +373,12 @@ public class ShortcutSkinHeadHelper {
     private static File getCacheFile(@NonNull Context context,
                                       @NonNull String username) {
         File dir = new File(context.getFilesDir(), CACHE_DIR);
-        return new File(dir, username.toLowerCase() + ".png");
+        // Usernames are remote-controlled data: never let them address
+        // anything outside the skin-head cache directory.
+        String safeName = username.toLowerCase().replaceAll("[^a-z0-9_.-]", "_");
+        if (safeName.isEmpty() || safeName.equals(".") || safeName.equals("..")) {
+            safeName = "_";
+        }
+        return new File(dir, safeName + ".png");
     }
 }
