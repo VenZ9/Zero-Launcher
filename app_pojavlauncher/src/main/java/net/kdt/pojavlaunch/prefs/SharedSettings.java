@@ -56,6 +56,7 @@ public final class SharedSettings {
             "disableGestures",
             "always_grab_mouse",
             "mousespeed",
+            "screenshot_mode",
             "timeLongPressTrigger",
             "resolutionRatio",
             "renderer",

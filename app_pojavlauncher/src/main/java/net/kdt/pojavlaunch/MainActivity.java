@@ -1328,6 +1328,27 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Toast.makeText(this, R.string.zero_capture_not_ready, Toast.LENGTH_SHORT).show();
             return;
         }
+        String mode = LauncherPreferences.DEFAULT_PREF.getString("screenshot_mode", "game");
+        if ("clean".equals(mode) || "full".equals(mode)) {
+            net.kdt.pojavlaunch.capture.ScreenshotHelper.Callback callback = (file, error) -> {
+                String message = file != null
+                        ? "Screenshot saved: " + file.getName()
+                        : "Screenshot failed: " + error;
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            };
+            if ("clean".equals(mode)) {
+                // Direct copy of the game surface: no touch controls, no HUD overlay.
+                net.kdt.pojavlaunch.capture.ScreenshotHelper.capture(
+                        this, minecraftGLView.getSurfaceView(), callback);
+            } else {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                    Toast.makeText(this, R.string.zero_capture_needs_android7, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                net.kdt.pojavlaunch.capture.ScreenshotHelper.captureWindow(this, getWindow(), callback);
+            }
+            return;
+        }
         // sendKeyPress() sends a down+up pair through the GLFW callback bridge,
         // which is the same path the on-screen keyboard/controls use.
         sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F2);

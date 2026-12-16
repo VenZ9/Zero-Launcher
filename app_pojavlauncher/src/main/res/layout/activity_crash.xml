@@ -191,6 +191,21 @@
                         android:fontFamily="monospace"
                         android:textColor="#FDE68A"
                         android:textSize="11sp" />
+
+                    <Button
+                        android:id="@+id/btn_disable_culprit"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_zero_log_copy_outline"
+                        android:fontFamily="sans"
+                        android:stateListAnimator="@null"
+                        android:text="Disable mod"
+                        android:textAllCaps="false"
+                        android:textColor="@color/zero_accent_light"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <TextView

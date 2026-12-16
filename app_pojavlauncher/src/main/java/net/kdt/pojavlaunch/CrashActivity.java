@@ -14,6 +14,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -41,7 +42,7 @@ public class CrashActivity extends AppCompatActivity {
     private TextView mLogView, mResultUrl;
     private ProgressBar mLoading;
     private View mCulpritCard, mUploadResultCard;
-    private Button mUploadBtn;
+    private Button mUploadBtn, mDisableCulpritBtn;
     private String mFullLog = "";
     private int mExitCode = -1;
     private CrashAnalyzer.Result mAnalysis;
@@ -61,6 +62,11 @@ public class CrashActivity extends AppCompatActivity {
         mCulpritCard = findViewById(R.id.crash_culprit_card);
         mUploadResultCard = findViewById(R.id.upload_result_card);
         mUploadBtn = findViewById(R.id.btn_upload_log);
+        mDisableCulpritBtn = findViewById(R.id.btn_disable_culprit);
+        if (mDisableCulpritBtn != null) {
+            mDisableCulpritBtn.setVisibility(View.GONE);
+            mDisableCulpritBtn.setOnClickListener(v -> confirmDisableCulprit());
+        }
         mExitCode = getIntent().getIntExtra(EXTRA_EXIT_CODE, -1);
 
         loadLog(getIntent().getStringExtra(EXTRA_LOG_PATH));
@@ -88,26 +94,100 @@ public class CrashActivity extends AppCompatActivity {
     }
 
     private void loadLog(String logPath) {
+        final File logFile = resolveLogFile(logPath);
+        final File modsDir = resolveModsDir();
+        mLoading.setVisibility(View.VISIBLE);
+        if (mUploadBtn != null) mUploadBtn.setEnabled(false);
+        new Thread(() -> {
+            String fullLog = "";
+            if (logFile != null && logFile.exists()) {
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                        new FileInputStream(logFile), StandardCharsets.UTF_8))) {
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    int lines = 0;
+                    while ((line = br.readLine()) != null && lines++ < 25000 && sb.length() < 9_500_000) {
+                        sb.append(line).append('\n');
+                    }
+                    fullLog = sb.toString();
+                } catch (Exception ignored) {
+                    fullLog = "";
+                }
+            }
+            final String loadedLog = fullLog;
+            // Regex-heavy analysis over a multi-MB log must not run on the UI thread.
+            final CrashAnalyzer.Result analysis = CrashAnalyzer.analyse(loadedLog, mExitCode);
+            CrashAnalyzer.findSuspectMod(loadedLog, modsDir, analysis);
+            final boolean found = logFile != null && logFile.exists();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                mFullLog = loadedLog;
+                mAnalysis = analysis;
+                if (found) {
+                    mLogView.setText(styleLog(mFullLog));
+                } else {
+                    mLogView.setText("No crash log was found.");
+                }
+                renderAnalysis();
+                mLoading.setVisibility(View.GONE);
+                if (mUploadBtn != null) mUploadBtn.setEnabled(true);
+            });
+        }, "CrashLogLoader").start();
+    }
+
+    @Nullable
+    private File resolveLogFile(@Nullable String logPath) {
         File logFile = logPath != null ? new File(logPath)
                 : new File(Tools.DIR_GAME_HOME, Tools.LAST_CRASH_LOG_NAME);
         if (!logFile.exists()) logFile = new File(Tools.DIR_GAME_HOME, Tools.LATEST_LOG_NAME);
-        if (logFile.exists()) {
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(
-                    new FileInputStream(logFile), StandardCharsets.UTF_8))) {
-                StringBuilder sb = new StringBuilder(); String line; int lines = 0;
-                while ((line = br.readLine()) != null && lines++ < 25000 && sb.length() < 9_500_000) {
-                    sb.append(line).append('\n');
-                }
-                mFullLog = sb.toString();
-                mLogView.setText(styleLog(mFullLog));
-            } catch (Exception e) {
-                mLogView.setText("Unable to read the crash log.");
-            }
-        } else {
-            mLogView.setText("No crash log was found.");
+        return logFile;
+    }
+
+    /** Mods folder of the profile that was being launched, or null. */
+    @Nullable
+    private File resolveModsDir() {
+        try {
+            String key = net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF.getString(
+                    net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+            net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.load();
+            net.kdt.pojavlaunch.value.launcherprofiles.MinecraftLauncherProfiles json =
+                    net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson;
+            if (json == null || json.profiles == null) return null;
+            net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile profile = json.profiles.get(key);
+            if (profile == null) return null;
+            File gameDir = Tools.getGameDirPath(profile);
+            return gameDir == null ? null : new File(gameDir, "mods");
+        } catch (Throwable ignored) {
+            return null;
         }
-        mAnalysis = CrashAnalyzer.analyse(mFullLog, mExitCode);
-        renderAnalysis();
+    }
+
+    private void confirmDisableCulprit() {
+        if (mAnalysis == null || mAnalysis.suspectModFile == null) return;
+        final File jar = mAnalysis.suspectModFile;
+        new androidx.appcompat.app.AlertDialog.Builder(this, R.style.ZeroAlertDialog)
+                .setTitle("Disable mod?")
+                .setMessage(jar.getName() + " will be renamed to " + jar.getName()
+                        + ".disabled and skipped on the next launch. You can re-enable it in Manage Mods.")
+                .setPositiveButton("Disable", (d, w) -> disableCulprit(jar))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void disableCulprit(@NonNull File jar) {
+        File disabled = new File(jar.getParentFile(), jar.getName() + ".disabled");
+        if (disabled.exists()) {
+            Toast.makeText(this, "Already disabled: " + disabled.getName(), Toast.LENGTH_LONG).show();
+            goHome();
+            return;
+        }
+        if (jar.renameTo(disabled)) {
+            Toast.makeText(this, jar.getName() + " disabled. Press Play to relaunch.",
+                    Toast.LENGTH_LONG).show();
+            goHome();
+        } else {
+            Toast.makeText(this, "Could not disable " + jar.getName(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void renderAnalysis() {
@@ -128,6 +208,16 @@ public class CrashActivity extends AppCompatActivity {
             if (i + 1 < mAnalysis.suggestions.size()) fixes.append("\n\n");
         }
         mSolutions.setText(fixes.length() == 0 ? "Open Full Log for technical details." : fixes.toString());
+        if (mDisableCulpritBtn != null) {
+            if (mAnalysis.suspectModFile != null && !mAnalysis.suspectModDisabled) {
+                String label = mAnalysis.suspectModName == null ? mAnalysis.suspectModFile.getName()
+                        : mAnalysis.suspectModName;
+                mDisableCulpritBtn.setText("Disable " + label);
+                mDisableCulpritBtn.setVisibility(View.VISIBLE);
+            } else {
+                mDisableCulpritBtn.setVisibility(View.GONE);
+            }
+        }
     }
 
     private void analyseUploadAndShare() {
@@ -141,11 +231,13 @@ public class CrashActivity extends AppCompatActivity {
         new Thread(() -> {
             try {
                 UploadResult result = uploadToMclogs(mFullLog, mExitCode);
-                if (result != null && result.insight != null && !result.insight.isEmpty()) {
-                    mAnalysis.suggestions.add(0, "mclo.gs insight: " + result.insight);
-                }
                 new Handler(Looper.getMainLooper()).post(() -> {
                     resetUploadUi();
+                    if (result != null && result.insight != null && !result.insight.isEmpty()
+                            && mAnalysis != null) {
+                        // Mutated on the UI thread: renderAnalysis reads it here.
+                        mAnalysis.suggestions.add(0, "mclo.gs insight: " + result.insight);
+                    }
                     if (result != null && result.url != null) {
                         renderAnalysis();
                         mResultUrl.setText(result.url);
@@ -266,8 +358,10 @@ public class CrashActivity extends AppCompatActivity {
 
     private static JSONObject readJsonResponse(HttpURLConnection conn) throws Exception {
         int code = conn.getResponseCode();
-        BufferedReader reader = new BufferedReader(new InputStreamReader(
-                code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream(), StandardCharsets.UTF_8));
+        java.io.InputStream stream = code >= 200 && code < 300
+                ? conn.getInputStream() : conn.getErrorStream();
+        if (stream == null) return new JSONObject();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
         StringBuilder response = new StringBuilder(); String line;
         while ((line = reader.readLine()) != null) response.append(line);
         reader.close();

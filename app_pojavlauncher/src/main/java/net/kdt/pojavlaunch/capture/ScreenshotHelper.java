@@ -101,6 +101,41 @@ public final class ScreenshotHelper {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
+    public static void captureWindow(Context context, android.view.Window window, Callback callback) {
+        if (context == null || window == null) {
+            fail(context, callback, R.string.zero_capture_no_surface);
+            return;
+        }
+        View decor = window.getDecorView();
+        if (decor.getWidth() <= 0 || decor.getHeight() <= 0) {
+            fail(context, callback, R.string.zero_capture_not_ready);
+            return;
+        }
+        Bitmap bitmap;
+        try {
+            bitmap = Bitmap.createBitmap(decor.getWidth(), decor.getHeight(), Bitmap.Config.ARGB_8888);
+        } catch (Throwable t) {
+            fail(context, callback, R.string.zero_capture_failed);
+            return;
+        }
+        try {
+            // Window-level PixelCopy composites the game surface with the
+            // Android touch-control overlay in one frame.
+            PixelCopy.request(window, bitmap, result -> {
+                if (result == PixelCopy.SUCCESS) {
+                    saveAsync(context, bitmap, callback);
+                } else {
+                    bitmap.recycle();
+                    fail(context, callback, R.string.zero_capture_failed);
+                }
+            }, new Handler(Looper.getMainLooper()));
+        } catch (Throwable t) {
+            bitmap.recycle();
+            fail(context, callback, R.string.zero_capture_failed);
+        }
+    }
+
     private static void saveAsync(Context context, Bitmap bitmap, Callback callback) {
         final Context app = context.getApplicationContext();
         final Handler main = new Handler(Looper.getMainLooper());

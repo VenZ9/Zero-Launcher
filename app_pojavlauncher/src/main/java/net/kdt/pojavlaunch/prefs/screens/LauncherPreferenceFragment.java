@@ -890,6 +890,12 @@ public class LauncherPreferenceFragment extends Fragment
                         "Keystrokes Overlay HUD", "Show live reactive WASD / LMB / RMB / Space HUD overlay in-game", false));
                 items.add(new SettingItem("hud_thermal_enabled", SettingItem.TYPE_SWITCH,
                         "Thermal & Battery Telemetry Pill", "Display live device heat & battery chip in-game", false));
+                items.add(new SettingItem("screenshot_mode", SettingItem.TYPE_DROPDOWN,
+                        "Screenshot Mode",
+                        "Game F2, a clean frame without touch controls, or the full screen including controls",
+                        "game")
+                        .setDropdownOptions(new String[]{"Game (F2)", "Clean Game Frame", "Full Screen + Controls"},
+                                new String[]{"game", "clean", "full"}));
                 break;
             default:
                 return;

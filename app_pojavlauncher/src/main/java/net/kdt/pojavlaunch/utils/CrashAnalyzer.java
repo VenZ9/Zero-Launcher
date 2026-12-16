@@ -3,6 +3,7 @@ package net.kdt.pojavlaunch.utils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,10 @@ public final class CrashAnalyzer {
         @Nullable public String culprit;
         public int confidence = 35;
         public final List<String> suggestions = new ArrayList<>();
+        /** A mod jar in the profile's mods folder that the log points at, if any. */
+        @Nullable public File suspectModFile;
+        @Nullable public String suspectModName;
+        public boolean suspectModDisabled;
     }
 
     @NonNull
@@ -141,6 +146,54 @@ public final class CrashAnalyzer {
     }
     @Nullable private static String findClassHint(String log) {
         return lastMatch(log, Pattern.compile("(?m)^\\s*at\\s+([a-zA-Z0-9_.$]+)\\("));
+    }
+
+    /**
+     * Maps the crash log onto a concrete jar in the mods folder so the crash
+     * screen can offer a one-tap "disable this mod" action.
+     */
+    @Nullable
+    public static File findSuspectMod(@Nullable String log, @Nullable File modsDir, @NonNull Result result) {
+        if (log == null || log.isEmpty() || modsDir == null || !modsDir.isDirectory()) return null;
+        File[] jars = modsDir.listFiles((dir, name) -> {
+            String n = name.toLowerCase(Locale.US);
+            return n.endsWith(".jar") || n.endsWith(".jar.disabled");
+        });
+        if (jars == null || jars.length == 0) return null;
+
+        String lower = log.toLowerCase(Locale.US);
+        String culprit = result.culprit == null ? "" : result.culprit.toLowerCase(Locale.US);
+        File best = null;
+        int bestScore = 0;
+        for (File jar : jars) {
+            String fileName = jar.getName();
+            boolean disabled = fileName.toLowerCase(Locale.US).endsWith(".disabled");
+            String base = disabled ? fileName.substring(0, fileName.length() - ".disabled".length()) : fileName;
+            if (!base.toLowerCase(Locale.US).endsWith(".jar")) continue;
+            String stem = base.substring(0, base.length() - 4);
+            String token = stem.split("[-_+.]")[0].toLowerCase(Locale.US);
+            int score = 0;
+            if (lower.contains(base.toLowerCase(Locale.US))) {
+                score = 5;
+            } else if (token.length() >= 3) {
+                boolean wordMatch = Pattern.compile("(?<![a-z0-9])" + Pattern.quote(token) + "(?![a-z0-9])")
+                        .matcher(lower).find();
+                // Short tokens ("iris", "jei") are too generic on their own; they
+                // only count when the analysed culprit class mentions them.
+                if (wordMatch && token.length() >= 5) score = 2;
+                if (wordMatch && culprit.contains(token)) score = 3;
+            }
+            if (disabled) score -= 1;
+            if (score > bestScore) {
+                bestScore = score;
+                best = jar;
+            }
+        }
+        if (bestScore < 2) return null;
+        result.suspectModFile = best;
+        result.suspectModName = best.getName();
+        result.suspectModDisabled = best.getName().toLowerCase(Locale.US).endsWith(".disabled");
+        return best;
     }
     @Nullable private static String lastMatch(String text, Pattern pattern) {
         Matcher m = pattern.matcher(text); String found = null;

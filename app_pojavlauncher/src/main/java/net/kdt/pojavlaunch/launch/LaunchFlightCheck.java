@@ -19,6 +19,7 @@ import net.kdt.pojavlaunch.utils.GLInfoUtils;
 import net.kdt.pojavlaunch.utils.ProfileDetection;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -167,6 +168,41 @@ public final class LaunchFlightCheck {
             warnings.add("OpenGL ES 3 Required: \"" + renderer + "\" needs OpenGL ES 3.0+, "
                     + "but device reported OpenGL ES " + gpu.glesMajorVersion + ".");
         }
+
+        // 3. Mod-set sanity. Filename heuristics only - cheap enough for launch,
+        // and honest about being a guess in the wording.
+        try {
+            File gameDir = Tools.getGameDirPath(profile);
+            File modsDir = gameDir == null ? null : new File(gameDir, "mods");
+            File[] jars = modsDir == null ? null : modsDir.listFiles(
+                    (d, n) -> n.toLowerCase(Locale.ROOT).endsWith(".jar"));
+            if (jars != null && jars.length > 0) {
+                boolean fabricApi = false, hasSodium = false, hasIris = false;
+                boolean hasFabricMod = false, hasForgeMod = false, hasNeoForgeMod = false;
+                for (File jar : jars) {
+                    String n = jar.getName().toLowerCase(Locale.ROOT);
+                    if (n.contains("fabric-api") || n.contains("fabric_api")) fabricApi = true;
+                    if (n.contains("sodium")) hasSodium = true;
+                    if (n.contains("iris")) hasIris = true;
+                    if (n.contains("neoforge")) hasNeoForgeMod = true;
+                    else if (n.contains("forge")) hasForgeMod = true;
+                    if (n.contains("fabric") || n.contains("quilt")) hasFabricMod = true;
+                }
+                if (hasFabricMod && (hasForgeMod || hasNeoForgeMod)) {
+                    warnings.add("Mixed mod loaders: the mods folder looks like it contains both Fabric/Quilt "
+                            + "and Forge/NeoForge mods. Only one loader family can be active - remove the others.");
+                }
+                if (hasFabricMod && !fabricApi) {
+                    warnings.add("Fabric API is not installed. Most Fabric mods fail to start without it - "
+                            + "install Fabric API for this Minecraft version.");
+                }
+                if ((hasSodium || hasIris) && renderer.startsWith("opengles")
+                        && !renderer.contains("mobileglues")) {
+                    warnings.add("Sodium/Iris detected with \"" + renderer + "\". They need a modern OpenGL "
+                            + "renderer - use MobileGlues or Zink instead of GL4ES/LTW.");
+                }
+            }
+        } catch (Throwable ignored) {}
 
         return warnings;
     }
