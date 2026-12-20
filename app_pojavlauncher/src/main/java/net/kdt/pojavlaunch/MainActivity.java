@@ -88,6 +88,7 @@ import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import org.libsdl.app.SDL;
+import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;
 import org.lwjgl.glfw.CallbackBridge;
 
@@ -193,8 +194,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 // Just in case that gets deleted off the internet:
                 // "On Android only the main executable and LD_PRELOADs are considered to be
                 // RTLD_GLOBAL, all the dependencies of the main executable remain RTLD_LOCAL." - dimitry
-                SDL.loadLibrary("SDL3", this);
-                SDL.loadLibrary("SDL2", this);
+                if (!CallbackBridge.ensureSdl3LibraryLoaded()) {
+                    SDL.loadLibrary("SDL3", this);
+                }
+                try { SDL.loadLibrary("SDL2", this); } catch (UnsatisfiedLinkError ignored) {}
                 SDL.initialize();
                 SDL.setupJNI();
                 SDL.setContext(this);
@@ -356,6 +359,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             version = version == null ? minecraftProfile.lastVersionId : version;
 
             JMinecraftVersionList.Version mVersionInfo = Tools.getVersionInfo(version);
+            if (minecraftGLView != null) {
+                minecraftGLView.setUseSdlSurface(Tools.isSdlVersion(mVersionInfo));
+            }
             isInputStackCall = mVersionInfo.arguments != null;
             CallbackBridge.nativeSetUseInputStackQueue(isInputStackCall);
 
@@ -533,7 +539,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         net.kdt.pojavlaunch.performance.PerformanceEngine.onBackground(this);
         stopFpsTicker();
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
-        if (minecraftGLView != null) minecraftGLView.onHostPause();
+        if (minecraftGLView != null) minecraftGLView.onHostStop();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 0);
         super.onStop();
     }
@@ -1209,6 +1215,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             DiscordRPC.updatePresence("Playing Minecraft", "Version: " + presenceVersion,
                     null, "Zero Launcher");
         } catch (Throwable ignored) {}
+        if (minecraftGLView != null) {
+            minecraftGLView.setUseSdlSurface(Tools.isSdlVersion(version) || Tools.isSdlVersion(versionId));
+        }
         Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
         //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
         Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
@@ -1961,6 +1970,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.setFullscreen(this, setFullscreen());
         }
         super.onWindowFocusChanged(hasFocus);
+        SDLActivity.onHostWindowFocusChanged(hasFocus);
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, hasFocus ? 1 : 0);
     }
 

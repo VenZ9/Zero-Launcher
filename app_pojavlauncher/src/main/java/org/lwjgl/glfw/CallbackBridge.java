@@ -9,6 +9,7 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Choreographer;
 import android.view.MotionEvent;
+import android.view.Surface;
 
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
@@ -308,6 +309,40 @@ public class CallbackBridge {
     // Notification actions
     private static final int INIT = 0;
     /**
+     * Load libSDL3.so through Java System.load() so ART executes JNI_OnLoad and
+     * registers SDL's nativeSetupJNI() / surface / lifecycle bindings.
+     * libSDL3.so ships inside assets/components/lwjgl-*-natives rather than
+     * jniLibs/, so System.loadLibrary("SDL3") alone fails on Android.
+     */
+    public static boolean ensureSdl3LibraryLoaded() {
+        String arch = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture());
+        String[] candidates = {
+                Tools.lwjglNativesDir != null ? Tools.lwjglNativesDir + "/libSDL3.so" : null,
+                Tools.DIR_DATA + "/lwjgl-3.4.2-natives/" + arch + "/libSDL3.so",
+                Tools.DIR_DATA + "/lwjgl-3.4.1-natives/" + arch + "/libSDL3.so"
+        };
+        for (String candidate : candidates) {
+            if (candidate == null) continue;
+            java.io.File lib = new java.io.File(candidate);
+            if (!lib.isFile()) continue;
+            try {
+                System.load(lib.getAbsolutePath());
+                Log.i("CallbackBridge", "Loaded libSDL3.so via System.load: " + lib.getAbsolutePath());
+                return true;
+            } catch (UnsatisfiedLinkError e) {
+                Log.w("CallbackBridge", "Failed System.load(" + lib.getAbsolutePath() + ")", e);
+            }
+        }
+        try {
+            System.loadLibrary("SDL3");
+            return true;
+        } catch (UnsatisfiedLinkError e) {
+            Log.e("CallbackBridge", "Unable to load libSDL3.so for SDL JNI registration", e);
+            return false;
+        }
+    }
+
+    /**
      * Used for any sort of notification that needs to be given from the JRE side
      * @return if notification successful
      */
@@ -317,17 +352,29 @@ public class CallbackBridge {
     public static boolean notifyLauncher(int type, int... action) {
         switch (type) {
             case SDL:
-                if (action[0] == INIT) {
-                    // We need to load this ourselves because some mods skip loading it due to
-                    // broken logic somewhere.
-                    try { System.loadLibrary("SDL3"); } catch (UnsatisfiedLinkError ignored) {}
+                if (action != null && action.length > 0 && action[0] == INIT) {
+                    // Load libSDL3.so through ART so JNI_OnLoad registers nativeSetupJNI().
+                    ensureSdl3LibraryLoaded();
                     try { System.loadLibrary("SDL2"); } catch (UnsatisfiedLinkError ignored) {}
-                    org.libsdl.app.SDL.setupJNI();
+                    try {
+                        org.libsdl.app.SDL.setupJNI();
+                    } catch (UnsatisfiedLinkError e) {
+                        Logger.appendToLog("Zero Launcher: SDL.setupJNI() failed: " + e.getMessage());
+                        Log.e("CallbackBridge", "SDL.setupJNI() failed", e);
+                        return false;
+                    }
+                    SDLActivity.mBrokenLibraries = false;
                     onDirectInputEnable();
                     MinecraftGLSurface.sdlEnabled = true;
-                    if (SDLActivity.getSDLSurface() != null) {
-                        // Notifies SDL of native surface res which is needed for proper input handling
-                        SDLActivity.getSDLSurface().surfaceChanged();
+                    SDLSurface sdlSurface = SDLActivity.getSDLSurface();
+                    if (sdlSurface != null) {
+                        Surface nativeSurface = SDLSurface.getNativeSurface();
+                        if (nativeSurface != null && nativeSurface.isValid()) {
+                            SDLActivity.onNativeSurfaceCreated();
+                        }
+                        // Notifies SDL of native surface res which is needed for proper input handling.
+                        // View mutations inside handleResume() are posted to the UI thread in SDLSurface.
+                        sdlSurface.surfaceChanged();
                     }
                     Logger.appendToLog("Zero Launcher: SDL support enabled!");
                     return true;

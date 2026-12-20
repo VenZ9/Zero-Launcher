@@ -506,6 +506,19 @@ public final class Tools {
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
 
+        // Minecraft 26.3 probes Vulkan at startup even when using OpenGL, triggering
+        // Adreno/Turnip linker crashes; force the OpenGL backend explicitly.
+        // Also fall back to OpenGL on 26.4+ if the device has no Vulkan support.
+        if (isSdlVersion(versionInfo)
+                && (!isSdl26_4OrHigher(versionInfo) || !checkVulkanSupport(activity.getPackageManager()))) {
+            List<String> tmpArgs = new ArrayList<>(Arrays.asList(launchArgs));
+            if (!tmpArgs.contains("--graphicsBackend")) {
+                tmpArgs.add("--graphicsBackend");
+                tmpArgs.add("opengl");
+                launchArgs = tmpArgs.toArray(new String[0]);
+            }
+        }
+
 
         String launchClasspath = generateLaunchClasspath(versionInfo, versionId);
 
@@ -1005,9 +1018,8 @@ public final class Tools {
     public static String generateLaunchClasspath(JMinecraftVersionList.Version info, String actualname) {
         StringBuilder launchClasspath = new StringBuilder(); //versnDir + "/" + version + "/" + version + ".jar:";
         String libClasspath = getLibClasspath(info); // Sets lwjglVersion, janky, but we can't get it any simpler
-        // Match the Zero Launcher packaged bridge selection: 3.4.1 is the newest
-        // bundled component and serves current modern snapshots.
-        String internalLwjglVersion = iLwjglVersion >= 341 ? "3.4.1" : "3.3.3";
+        String internalLwjglVersion = iLwjglVersion >= 342 ? "3.4.2"
+                : (iLwjglVersion >= 341 ? "3.4.1" : "3.3.3");
         File lwjgl3Folder = new File(Tools.DIR_GAME_HOME, "lwjgl3/"+internalLwjglVersion);
         String lwjglCore = lwjgl3Folder.getAbsolutePath() + "/lwjgl.jar";
         String lwjglMerged = lwjgl3Folder.getAbsolutePath() + "/lwjgl-"+internalLwjglVersion+"-merged-modules.jar";
@@ -1299,7 +1311,27 @@ public final class Tools {
         return isVersionAtLeast26_3(version.id) || isVersionAtLeast26_3(version.inheritsFrom);
     }
 
+    public static boolean isSdl26_4OrHigher(@Nullable String versionId) {
+        if (versionId == null || versionId.isEmpty()) return false;
+        try {
+            JMinecraftVersionList.Version version = getVersionInfo(versionId);
+            if (version != null) {
+                return isSdl26_4OrHigher(version);
+            }
+        } catch (Throwable ignored) {}
+        return isVersionAtLeast(versionId, 26, 4);
+    }
+
+    public static boolean isSdl26_4OrHigher(@Nullable JMinecraftVersionList.Version version) {
+        if (version == null) return false;
+        return isVersionAtLeast(version.id, 26, 4) || isVersionAtLeast(version.inheritsFrom, 26, 4);
+    }
+
     private static boolean isVersionAtLeast26_3(String versionId) {
+        return isVersionAtLeast(versionId, 26, 3);
+    }
+
+    private static boolean isVersionAtLeast(String versionId, int minMajor, int minMinor) {
         if (versionId == null) return false;
         String trimmed = versionId.trim();
         int sep = trimmed.indexOf('.');
@@ -1310,7 +1342,7 @@ public final class Tools {
             while (minorEnd < trimmed.length() && Character.isDigit(trimmed.charAt(minorEnd))) minorEnd++;
             if (minorEnd == sep + 1) return false;
             int minor = Integer.parseInt(trimmed.substring(sep + 1, minorEnd));
-            return major > 26 || (major == 26 && minor >= 3);
+            return major > minMajor || (major == minMajor && minor >= minMinor);
         } catch (NumberFormatException ignored) {
             return false;
         }
@@ -1407,9 +1439,21 @@ public final class Tools {
         }
         // Scary message, but we aren't getting LWJGL 1.9.9 or 3.10.100 any time soon
         if (iLwjglVersion < 200 || iLwjglVersion > 999) throw new RuntimeException("Unable to determine LWJGL version, JSON may be corrupt.");
-        sLwjglVersion = iLwjglVersion >= 341 ? "3.4.1" : "3.3.3";
+        sLwjglVersion = iLwjglVersion >= 342 ? "3.4.2" : (iLwjglVersion >= 341 ? "3.4.1" : "3.3.3");
         sLegacyLwjgl = iLwjglVersion <= 299;
-        lwjglNativesDir = String.format("%s/lwjgl-%s-natives/%s", Tools.DIR_DATA, sLwjglVersion, archAsStringAndroid(getDeviceArchitecture()));
+        String arch = archAsStringAndroid(getDeviceArchitecture());
+        String candidateNativesDir = String.format("%s/lwjgl-%s-natives/%s", Tools.DIR_DATA, sLwjglVersion, arch);
+        // LWJGL 3.4.2 JARs share the ABI-compatible 3.4.1 native binaries when no
+        // dedicated lwjgl-3.4.2-natives bundle is shipped in the APK.
+        if ("3.4.2".equals(sLwjglVersion)
+                && !new File(candidateNativesDir, "liblwjgl.so").isFile()) {
+            String fallbackNativesDir = String.format("%s/lwjgl-3.4.1-natives/%s", Tools.DIR_DATA, arch);
+            if (new File(fallbackNativesDir, "liblwjgl.so").isFile()) {
+                Logger.appendToLog("LWJGL 3.4.2: reusing bundled 3.4.1 natives at " + fallbackNativesDir);
+                candidateNativesDir = fallbackNativesDir;
+            }
+        }
+        lwjglNativesDir = candidateNativesDir;
         // Validate that the resolved native library directory actually contains the
         // essential .so files. If it doesn't, throw a clear error so the user knows
         // to restart the launcher (which triggers AsyncAssetManager re-extraction).

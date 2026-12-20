@@ -84,6 +84,10 @@ EXTERNAL_API void pojavTerminate() {
 }
 
 JNIEXPORT void JNICALL Java_net_kdt_pojavlaunch_utils_JREUtils_setupBridgeWindow(JNIEnv* env, ABI_COMPAT jclass clazz, jobject surface) {
+    if (getenv("AMETHYST_SDL3_ACTIVE") != NULL) {
+        printf("EGLBridge: AMETHYST_SDL3_ACTIVE set; skipping setupBridgeWindow so SDL3 owns Surface exclusively\n");
+        return;
+    }
     pojav_environ->pojavWindow = ANativeWindow_fromSurface(env, surface);
     if(br_setup_window != NULL) br_setup_window();
 }
@@ -285,6 +289,9 @@ EXTERNAL_API void* pojavCreateContext(void* contextSrc) {
 }
 
 void* maybe_load_vulkan() {
+    if (getenv("AMETHYST_DISABLE_VULKAN") != NULL) {
+        return NULL;
+    }
     // We use the env var because
     // 1. it's easier to do that
     // 2. it won't break if something will try to load vulkan and osmesa simultaneously

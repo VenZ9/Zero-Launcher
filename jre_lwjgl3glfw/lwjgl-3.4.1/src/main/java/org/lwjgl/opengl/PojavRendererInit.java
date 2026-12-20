@@ -24,6 +24,7 @@ public class PojavRendererInit {
         if(!isValidString(rendererName)) {
             System.out.println("PojavRendererInit: Failed to find Pojav renderer name! " +
                                 "Renderer-specific initialization may not work properly");
+            return;
         }
         // NOTE: hardcoded gl4es libnames - libgl4es_115.so is legacy GL4ES,
         // libng_gl4es.so is Krypton Wrapper. Both are gl4es-based and need this init.

@@ -9,6 +9,7 @@
 #include <sys/user.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <linux/limits.h>
 #include <errno.h>
 #include <unistd.h>
@@ -19,8 +20,10 @@
 
 /* upper 6 bits of an ARM64 instruction are the instruction name */
 #define OP_MS 0b11111100000000000000000000000000
-/* Branch Label instruction opcode and immediate mask */
+/* Branch Label and unconditional Branch opcodes and immediate mask */
 #define BL_OP 0b10010100000000000000000000000000
+#define B_OP  0b00010100000000000000000000000000
+#define RET_OP 0xD65F03C0u
 #define BL_IM 0b00000011111111111111111111111111
 /* Library search path */
 #define SEARCH_PATH "/system/lib64"
@@ -52,31 +55,62 @@ struct android_namespace_t* local_android_create_namespace(
     return android_create_namespace(name, ld_library_path, default_library_path, type, permitted_when_isolated_path, parent, caller);
 }
 
-// Find the first "branch to label" function in the function provided in func_start
-static void* find_branch_label(void* func_start) {
-    long page_size = sysconf(_SC_PAGESIZE);
-    // round down the pointer to get the start of the function's page
-    void* func_page_start = (void*)(((uintptr_t)func_start) & ~(page_size-1));
-    // remap to r-x to bypass "execute only" protections on MIUI
-    mprotect(func_page_start, page_size, PROT_READ | PROT_EXEC);
-    uint32_t* bl_addr = func_start;
-    // search for the "branch to label" opcode
-    while((*bl_addr & OP_MS) != BL_OP) {
-        bl_addr++; // walk through memory until we find it or die
-    }
-    // offset the address to find where the "branch to label" instrunction
-    // points to.
-    return ((char*)bl_addr) + (*bl_addr & BL_IM) * 4;
+#ifdef ADRENO_POSSIBLE
+static void* decode_branch_target(const uint32_t* branch_addr) {
+    uint32_t raw26 = *branch_addr & BL_IM;
+    int32_t imm26 = (raw26 & 0x02000000u) ? (int32_t)(raw26 | 0xFC000000u) : (int32_t)raw26;
+    return ((char*)branch_addr) + ((intptr_t)imm26 * 4);
 }
+
+// Find the first "branch to label" (or tail-call branch) instruction in func_start
+static void* find_branch_label(void* func_start) {
+    if (func_start == NULL) return NULL;
+    long page_size = sysconf(_SC_PAGESIZE);
+    if (page_size <= 0) return NULL;
+    // round down the pointer to get the start of the function's page
+    uintptr_t page_mask = (uintptr_t)page_size - 1;
+    void* func_page_start = (void*)(((uintptr_t)func_start) & ~page_mask);
+    uintptr_t page_end = (uintptr_t)func_page_start + (uintptr_t)page_size;
+    // remap to r-x to bypass "execute only" protections on MIUI
+    if (mprotect(func_page_start, (size_t)page_size, PROT_READ | PROT_EXEC) != 0) {
+        return NULL;
+    }
+    uint32_t* bl_addr = (uint32_t*)func_start;
+    uint32_t* tail_b_addr = NULL;
+    for (int i = 0; i < 64 && ((uintptr_t)bl_addr + sizeof(uint32_t)) <= page_end; i++, bl_addr++) {
+        uint32_t insn = *bl_addr;
+        if ((insn & OP_MS) == BL_OP) {
+            return decode_branch_target(bl_addr);
+        }
+        if (tail_b_addr == NULL && (insn & OP_MS) == B_OP) {
+            tail_b_addr = bl_addr;
+        }
+        if (insn == RET_OP) {
+            break;
+        }
+    }
+    if (tail_b_addr != NULL) {
+        return decode_branch_target(tail_b_addr);
+    }
+    return NULL;
+}
+#endif
 
 bool linker_ns_load(const char* lib_search_path) {
     long page_size = sysconf(_SC_PAGESIZE);
 #ifndef ADRENO_POSSIBLE
     return false;
 #else
+    if (lib_search_path == NULL || page_size <= 0) {
+        return false;
+    }
     loader_dlopen_t loader_dlopen = find_branch_label(&dlopen);
-    // reprotecting the functions removes protection from indirect jumps
-    mprotect(loader_dlopen, page_size, PROT_WRITE | PROT_READ | PROT_EXEC);
+    if (loader_dlopen == NULL) {
+        return false;
+    }
+    // page-align before mprotect so it cannot fail with EINVAL
+    void* loader_page_start = (void*)(((uintptr_t)loader_dlopen) & ~((uintptr_t)page_size - 1));
+    mprotect(loader_page_start, (size_t)page_size, PROT_READ | PROT_EXEC);
     void* ld_android_handle = loader_dlopen("ld-android.so", RTLD_LAZY, &dlopen);
     if(ld_android_handle == NULL) {
         return false;
@@ -96,6 +130,10 @@ bool linker_ns_load(const char* lib_search_path) {
                                                       full_path,
                                                       3 /* TYPE_SHAFED | TYPE_ISOLATED */,
                                                       "/system/:/data/:/vendor/:/apex/", NULL);
+    if (driver_namespace == NULL) {
+        dlclose(ld_android_handle);
+        return false;
+    }
     // THIS IS VERY IMPORTANT and how I trolled FoldCraft:
     // You need to link the new driver_namespace with NULL and and add ld-android.so
     // in the link list, to pass through the driver_namespace correctly.
@@ -120,6 +158,9 @@ void* linker_ns_dlopen(const char* name, int flag) {
 #ifndef ADRENO_POSSIBLE
     return NULL;
 #else
+    if (name == NULL || driver_namespace == NULL) {
+        return NULL;
+    }
     android_dlextinfo dlextinfo;
     dlextinfo.flags = ANDROID_DLEXT_USE_NAMESPACE;
     dlextinfo.library_namespace = driver_namespace;
@@ -128,17 +169,16 @@ void* linker_ns_dlopen(const char* name, int flag) {
 }
 
 bool patch_elf_soname(int patchfd, int realfd, uint16_t patchid) {
+    if (patchfd < 0 || realfd < 0) return false;
     struct stat realstat;
-    if(fstat(realfd, &realstat)) return false;
+    if(fstat(realfd, &realstat) != 0 || realstat.st_size < (off_t)sizeof(ELF_EHDR)) return false;
     if(ftruncate64(patchfd, realstat.st_size) == -1) return false;
     char* target = mmap(NULL, realstat.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, patchfd, 0);
-    if(!target) return false;
+    if(target == MAP_FAILED) return false;
     if(read(realfd, target, realstat.st_size) != realstat.st_size) {
         munmap(target, realstat.st_size);
         return false;
     }
-    close(realfd);
-
 
     ELF_EHDR *ehdr = (ELF_EHDR*)target;
     ELF_SHDR *shdr = (ELF_SHDR*)(target + ehdr->e_shoff);
@@ -152,15 +192,18 @@ bool patch_elf_soname(int patchfd, int realfd, uint16_t patchid) {
                 ELF_DYN* dynEntry = &dynEntries[k];
                 if(dynEntry->d_tag == DT_SONAME) {
                     char* soname = strtab + dynEntry->d_un.d_val;
-                    char sprb[4];
-                    snprintf(sprb, 4, "%03x", patchid);
-                    memcpy(soname, sprb, 3);
+                    if (strlen(soname) >= 3) {
+                        char sprb[4];
+                        snprintf(sprb, 4, "%03x", patchid);
+                        memcpy(soname, sprb, 3);
+                    }
                     munmap(target, realstat.st_size);
                     return true;
                 }
             }
         }
     }
+    munmap(target, realstat.st_size);
     return false;
 }
 
@@ -168,10 +211,14 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
 #ifndef ADRENO_POSSIBLE
     return NULL;
 #else
+    if (tmpdir == NULL || name == NULL || driver_namespace == NULL) {
+        return NULL;
+    }
     char pathbuf[PATH_MAX];
     static uint16_t patch_id;
     int patch_fd, real_fd;
-    snprintf(pathbuf,PATH_MAX,"%s/%d_p.so", tmpdir, patch_id);
+    uint16_t cur_id = patch_id++;
+    snprintf(pathbuf, PATH_MAX, "%s/%u_p.so", tmpdir, (unsigned)cur_id);
     patch_fd = open(pathbuf, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR);
     if(patch_fd == -1) return NULL;
     snprintf(pathbuf,PATH_MAX,"%s/%s", SEARCH_PATH, name);
@@ -180,9 +227,10 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
         close(patch_fd);
         return NULL;
     }
-    if(!patch_elf_soname(patch_fd, real_fd, patch_id)) {
+    bool patched = patch_elf_soname(patch_fd, real_fd, cur_id);
+    close(real_fd);
+    if(!patched) {
         close(patch_fd);
-        close(real_fd);
         return NULL;
     }
     android_dlextinfo extinfo;
@@ -190,6 +238,8 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
     extinfo.library_fd = patch_fd;
     extinfo.library_namespace = driver_namespace;
     snprintf(pathbuf, PATH_MAX, "/proc/self/fd/%d", patch_fd);
-    return android_dlopen_ext(pathbuf, flags, &extinfo);
+    void* res = android_dlopen_ext(pathbuf, flags, &extinfo);
+    close(patch_fd);
+    return res;
 #endif
 }

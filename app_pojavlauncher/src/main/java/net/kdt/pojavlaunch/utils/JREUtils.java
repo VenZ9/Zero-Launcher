@@ -211,6 +211,54 @@ public class JREUtils {
     }
 
     public static void setJavaEnvironment(Activity activity, String jreHome) throws Throwable {
+        setJavaEnvironment(activity, jreHome, null);
+    }
+
+    @Nullable
+    private static String getCurrentLaunchVersionId() {
+        String versionId = Tools.getActiveLaunchVersionId();
+        if (versionId == null) {
+            try {
+                MinecraftProfile profile = LauncherProfiles.getCurrentProfile();
+                if (profile != null) versionId = profile.lastVersionId;
+            } catch (Throwable ignored) {}
+        }
+        return versionId;
+    }
+
+    private static boolean isCurrentLaunchSdl() {
+        String versionId = getCurrentLaunchVersionId();
+        if (versionId == null) return false;
+        try {
+            JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
+            if (versionInfo != null) {
+                return Tools.isSdlVersion(versionInfo);
+            }
+        } catch (Throwable ignored) {}
+        return Tools.isSdlVersion(versionId);
+    }
+
+    private static boolean isCurrentLaunch26_4OrHigher() {
+        return Tools.isSdl26_4OrHigher(getCurrentLaunchVersionId());
+    }
+
+    private static String resolveSdlGraphicsLibPath(String graphicsLib) {
+        File nativeLib = new File(NATIVE_LIB_DIR, graphicsLib);
+        if (nativeLib.isFile()) {
+            return nativeLib.getAbsolutePath();
+        }
+        if (LD_LIBRARY_PATH != null) {
+            for (String dir : LD_LIBRARY_PATH.split(":")) {
+                File candidate = new File(dir, graphicsLib);
+                if (candidate.isFile()) {
+                    return candidate.getAbsolutePath();
+                }
+            }
+        }
+        return NATIVE_LIB_DIR + "/" + graphicsLib;
+    }
+
+    public static void setJavaEnvironment(Activity activity, String jreHome, @Nullable String graphicsLib) throws Throwable {
         Map<String, String> envMap = new ArrayMap<>();
         envMap.put("POJAV_NATIVEDIR", NATIVE_LIB_DIR);
         envMap.put("JAVA_HOME", jreHome);
@@ -346,9 +394,59 @@ public class JREUtils {
             }
         }
 
-        if(info.isAdreno() && !PREF_ZINK_PREFER_SYSTEM_DRIVER) {
+        boolean isSdlLaunch = isCurrentLaunchSdl();
+        boolean isSdl26_4Plus = isSdlLaunch && isCurrentLaunch26_4OrHigher();
+        boolean deviceHasVulkan = activity != null && Tools.checkVulkanSupport(activity.getPackageManager());
+        boolean isSdlOpenGlOnly = isSdlLaunch && (!isSdl26_4Plus || !deviceHasVulkan);
+        boolean isZinkRenderer = LOCAL_RENDERER != null && LOCAL_RENDERER.toLowerCase().contains("zink");
+
+        // Do NOT load Turnip on 26.3 (or 26.4+ when device lacks Vulkan): stay on OpenGL without hitting Vulkan linker.
+        if (info.isAdreno() && !PREF_ZINK_PREFER_SYSTEM_DRIVER && !isSdlOpenGlOnly) {
             envMap.put("POJAV_LOAD_TURNIP", "1");
         }
+
+        if (isSdlLaunch) {
+            envMap.put("AMETHYST_SDL3_ACTIVE", "1");
+            if (isSdlOpenGlOnly && !isZinkRenderer) {
+                envMap.put("AMETHYST_DISABLE_VULKAN", "1");
+            } else {
+                // Keep SDL_VULKAN_LIBRARY pointing at the loader name "libvulkan.so" so
+                // sdl_hook.c's custom_dlopen intercepts it and returns maybe_load_vulkan()
+                // (Turnip + patched loader on Adreno, system libvulkan.so otherwise).
+                // Never point SDL_VULKAN_LIBRARY directly at the freedreno ICD .so, which
+                // lacks Vulkan loader entry points like vkCreateInstance.
+                envMap.put("SDL_VULKAN_LIBRARY", "libvulkan.so");
+            }
+            if (graphicsLib != null) {
+                String resolvedGraphicsLib = resolveSdlGraphicsLibPath(graphicsLib);
+                envMap.put("SDL_OPENGL_LIBRARY", resolvedGraphicsLib);
+                if ("libmobileglues.so".equals(graphicsLib) || "libltw.so".equals(graphicsLib)) {
+                    envMap.put("SDL_EGL_LIBRARY", resolvedGraphicsLib);
+                } else if ("libgl4es_115.so".equals(graphicsLib)
+                        || "libgl4es_114.so".equals(graphicsLib)
+                        || "libng_gl4es.so".equals(graphicsLib)) {
+                    envMap.put("SDL_EGL_LIBRARY", "libEGL.so");
+                    envMap.put("SDL_VIDEO_EGL_ALLOW_GETDISPLAY_FALLBACK", "1");
+                } else {
+                    Logger.appendToLog("WARN: SDL3 + Zink is experimental and may not work. Consider using MobileGlues for 26.3+");
+                }
+                if (!graphicsLib.startsWith("libgl4es")
+                        && !graphicsLib.startsWith("libng_gl4es")
+                        && !"opengles2".equals(LOCAL_RENDERER)
+                        && !"opengles2_5".equals(LOCAL_RENDERER)
+                        && !"opengles3".equals(LOCAL_RENDERER)
+                        && !"opengles3_KW".equals(LOCAL_RENDERER)) {
+                    envMap.put("LIBGL_ES", "3");
+                }
+            }
+        }
+        Logger.appendToLog("SDL3 environment: AMETHYST_SDL3_ACTIVE=" + envMap.get("AMETHYST_SDL3_ACTIVE")
+                + ", AMETHYST_DISABLE_VULKAN=" + envMap.get("AMETHYST_DISABLE_VULKAN")
+                + ", POJAV_LOAD_TURNIP=" + envMap.get("POJAV_LOAD_TURNIP")
+                + ", SDL_VULKAN_LIBRARY=" + envMap.get("SDL_VULKAN_LIBRARY")
+                + ", SDL_OPENGL_LIBRARY=" + envMap.get("SDL_OPENGL_LIBRARY")
+                + ", SDL_EGL_LIBRARY=" + envMap.get("SDL_EGL_LIBRARY")
+                + ", LIBGL_ES=" + envMap.get("LIBGL_ES"));
 
         readCustomEnv(envMap); // Must be last so it overrides anything the user sets for obvious reasons.
 
@@ -573,7 +671,7 @@ public class JREUtils {
             Logger.appendToLog("=== LAUNCH: no renderer selected, continuing ===");
         }
         Logger.appendToLog("=== LAUNCH: applying Java environment ===");
-        setJavaEnvironment(activity, runtimeHome);
+        setJavaEnvironment(activity, runtimeHome, graphicsLib);
         Logger.appendToLog("=== LAUNCH: Java environment ready ===");
         List<String> userArgs = getJavaArgs(activity, runtimeHome, userArgsString);
         Logger.appendToLog("=== LAUNCH: Java args parsed ===");
@@ -671,6 +769,15 @@ public class JREUtils {
         userArgs.add("-Doshi.os.unix.whocommand=true");
         userArgs.add("-Dfullscreen=false");
         userArgs.add("-Dsodium.checks.issue2561=false");
+
+        if (isCurrentLaunchSdl()) {
+            boolean hasVulkan = activity != null && Tools.checkVulkanSupport(activity.getPackageManager());
+            if (!isCurrentLaunch26_4OrHigher() || !hasVulkan) {
+                purgeArg(userArgs, "-Drenderpearl.backend");
+                userArgs.add("-Drenderpearl.backend=opengl");
+                Logger.appendToLog("SDL3: forcing OpenGL backend (-Drenderpearl.backend=opengl)");
+            }
+        }
 
         if (graphicsLib != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
 
@@ -1096,6 +1203,25 @@ public class JREUtils {
         }
 
         if (!dlopen(renderLibrary) && !dlopen(findInLdLibPath(renderLibrary))) {
+            boolean isSdlLaunch = isCurrentLaunchSdl();
+            if (isSdlLaunch) {
+                // GL4ES / Krypton Wrapper are incompatible with SDL3 (26.x+); fall back
+                // to MobileGlues or LTW instead of stranding SDL3 on libng_gl4es.so.
+                Log.e("RENDER_LIBRARY", "Failed to load renderer " + renderLibrary + " for SDL3. Falling back to MobileGlues/LTW");
+                String[] sdlFallbacks = {"opengles_mobileglues", "libmobileglues.so", "opengles3_ltw", "libltw.so"};
+                for (int i = 0; i < sdlFallbacks.length; i += 2) {
+                    String candidateId = sdlFallbacks[i];
+                    String candidateLib = sdlFallbacks[i + 1];
+                    if (dlopen(candidateLib) || dlopen(findInLdLibPath(candidateLib)) || dlopen(NATIVE_LIB_DIR + "/" + candidateLib)) {
+                        LOCAL_RENDERER = candidateId;
+                        return candidateLib;
+                    }
+                }
+                Log.e("RENDER_LIBRARY", "No SDL3-compatible fallback renderer loaded");
+                RendererSafety.handleNativeFailure(activity,
+                        new UnsatisfiedLinkError("Failed to load " + renderLibrary + " or SDL3 fallbacks (MobileGlues/LTW)"));
+                return null;
+            }
             // Never strand the user on legacy GL4ES 1.1.4 — it cannot run Sodium on
             // modern Minecraft (invisible chunks/blocks). Krypton Wrapper is the
             // maintained GL4ES successor and is bundled with the launcher.

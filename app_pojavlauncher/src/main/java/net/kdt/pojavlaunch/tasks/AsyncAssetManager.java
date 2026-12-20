@@ -90,6 +90,7 @@ public class AsyncAssetManager {
                         CompletableFuture.runAsync(() -> { try { unpackLwjglNatives(ctx); } catch (IOException e) { throw new RuntimeException(e); } }, sExecutorService),
                         CompletableFuture.runAsync(() -> { try { unpackComponent(ctx, "lwjgl3/3.3.3", false); } catch (IOException e) { throw new RuntimeException(e); } }, sExecutorService),
                         CompletableFuture.runAsync(() -> { try { unpackComponent(ctx, "lwjgl3/3.4.1", false); } catch (IOException e) { throw new RuntimeException(e); } }, sExecutorService),
+                        CompletableFuture.runAsync(() -> { try { unpackComponent(ctx, "lwjgl3/3.4.2", false); } catch (IOException e) { throw new RuntimeException(e); } }, sExecutorService),
                         CompletableFuture.runAsync(() -> { try { unpackComponent(ctx, "security", true); } catch (IOException e) { throw new RuntimeException(e); } }, sExecutorService),
                         CompletableFuture.runAsync(() -> { try { unpackComponent(ctx, "arc_dns_injector", true); } catch (IOException e) { throw new RuntimeException(e); } }, sExecutorService),
                         CompletableFuture.runAsync(() -> { try { unpackComponent(ctx, "methods_injector_agent", true); } catch (IOException e) { throw new RuntimeException(e); } }, sExecutorService),
@@ -111,7 +112,7 @@ public class AsyncAssetManager {
         String rootDir = Tools.DIR_DATA;
         String sArch = archAsStringAndroid(getDeviceArchitecture());
 
-        String[] lwjglVersions = {"3.3.3", "3.4.1"};
+        String[] lwjglVersions = {"3.3.3", "3.4.1", "3.4.2"};
         for (String lwjglVer : lwjglVersions) {
             String pathToLwjglNatives = String.format("lwjgl-%s-natives/", lwjglVer) + sArch;
             File nativesTargetDir = new File(rootDir, pathToLwjglNatives);
