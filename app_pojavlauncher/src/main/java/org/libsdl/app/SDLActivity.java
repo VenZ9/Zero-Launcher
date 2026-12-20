@@ -340,54 +340,10 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         mCursors = new Hashtable<Integer, PointerIcon>();
         mLastCursorID = 0;
         mSDLThread = null;
-        mIsResumedCalled = true;
+        mIsResumedCalled = false;
         mHasFocus = true;
         mNextNativeState = NativeState.INIT;
         mCurrentNativeState = NativeState.INIT;
-        mBrokenLibraries = false;
-    }
-
-    public static void onHostPause() {
-        mIsResumedCalled = false;
-        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
-        if (!mHasMultiWindow) {
-            mNextNativeState = NativeState.PAUSED;
-            handleNativeState();
-        }
-    }
-
-    public static void onHostStop() {
-        mIsResumedCalled = false;
-        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
-        if (mHasMultiWindow) {
-            mNextNativeState = NativeState.PAUSED;
-            handleNativeState();
-        }
-    }
-
-    public static void onHostResume() {
-        mIsResumedCalled = true;
-        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
-        mNextNativeState = NativeState.RESUMED;
-        handleNativeState();
-    }
-
-    public static void onHostWindowFocusChanged(boolean hasFocus) {
-        mHasFocus = hasFocus;
-        if (!MinecraftGLSurface.sdlEnabled || mBrokenLibraries) return;
-        if (hasFocus) {
-            mIsResumedCalled = true;
-            mNextNativeState = NativeState.RESUMED;
-            getMotionListener().reclaimRelativeMouseModeIfNeeded();
-            handleNativeState();
-            nativeFocusChanged(true);
-        } else {
-            nativeFocusChanged(false);
-            if (!mHasMultiWindow) {
-                mNextNativeState = NativeState.PAUSED;
-                handleNativeState();
-            }
-        }
     }
 
     public static void externalInitialize(SDLSurface surface, ViewGroup layout, Surface nativeSurface) {
